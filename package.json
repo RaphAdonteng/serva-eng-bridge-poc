@@ -1,18 +1,26 @@
 {
-  "name": "serva-eng-bridge-poc",
+  "name": "serva-eng-bridge",
   "version": "0.1.0",
-  "description": "Serva Engineering Bridge - local proof of concept (2BB -> mock Acumatica review workflow)",
   "private": true,
-  "type": "commonjs",
-  "main": "src/server.js",
+  "workspaces": [
+    "server",
+    "web"
+  ],
   "scripts": {
-    "start": "node --no-warnings src/server.js",
-    "reset": "node --no-warnings src/reset.js"
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run db:migrate --workspace=server",
+    "db:seed": "npm run db:seed --workspace=server",
+    "replay:week": "npm run replay:week --workspace=server",
+    "dev:server": "npm run dev --workspace=server",
+    "dev:web": "npm run dev --workspace=web",
+    "dev": "concurrently -n server,web -c blue,magenta \"npm:dev:server\" \"npm:dev:web\"",
+    "setup": "npm install && npm run db:up && npm run db:migrate && npm run db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
   },
   "engines": {
-    "node": ">=22.5.0"
-  },
-  "dependencies": {
-    "express": "^4.19.2"
+    "node": ">=20.0.0"
   }
 }

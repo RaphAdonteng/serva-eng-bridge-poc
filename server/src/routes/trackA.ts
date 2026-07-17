@@ -1,0 +1,50 @@
+import { Router } from 'express';
+import type { Database } from '../db/client.js';
+import * as trackA from '../services/trackA.js';
+import { buildApprovedImportCsv } from '../services/exportCsv.js';
+import { requireRole } from '../middleware/auth.js';
+
+function sendError(res: import('express').Response, status: number, err: unknown) {
+  res.status(status).json({ error: err instanceof Error ? err.message : String(err) });
+}
+
+export function buildTrackARouter(db: Database): Router {
+  const router = Router();
+
+  router.get('/candidates', requireRole('engineer', 'admin'), async (_req, res) => {
+    res.json(await trackA.getCandidateQueue(db));
+  });
+
+  router.get('/excluded', requireRole('engineer', 'admin'), async (_req, res) => {
+    res.json(await trackA.getExcludedQueue(db));
+  });
+
+  router.get('/lookup/:partNumber', requireRole('engineer', 'admin'), async (req, res) => {
+    const result = await trackA.lookupItem(db, req.params.partNumber);
+    if (!result) return sendError(res, 404, `Item "${req.params.partNumber}" was not found.`);
+    res.json(result);
+  });
+
+  router.post('/decisions', requireRole('engineer', 'admin'), async (req, res) => {
+    try {
+      await trackA.recordDecision(db, { ...req.body, reviewer: req.user!.displayName });
+      res.json({ ok: true, latestDecision: await trackA.getLatestReviewRow(db, req.body.partNumber) });
+    } catch (err) {
+      sendError(res, 400, err);
+    }
+  });
+
+  router.get('/export', requireRole('engineer', 'admin'), async (req, res) => {
+    const { csv, includedCount, skipped } = await buildApprovedImportCsv(db);
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('X-Included-Count', String(includedCount));
+    res.setHeader('X-Skipped-Count', String(skipped.length));
+    if (req.query.download === '1') {
+      res.setHeader('Content-Disposition', 'attachment; filename="acumatica_item_import.csv"');
+      return res.send(csv);
+    }
+    res.json({ csv, includedCount, skipped });
+  });
+
+  return router;
+}

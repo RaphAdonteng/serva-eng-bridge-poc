@@ -1,0 +1,488 @@
+import {
+  pgTable,
+  pgEnum,
+  serial,
+  bigserial,
+  text,
+  integer,
+  bigint,
+  boolean,
+  numeric,
+  date,
+  timestamp,
+  jsonb,
+  uuid,
+  uniqueIndex,
+  index,
+} from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+export const itemDeltaStatusEnum = pgEnum('item_delta_status', [
+  'NEW',
+  'UNCHANGED',
+  'FORMAT_ONLY',
+  'CHANGED_REVIEW',
+  'AMBIGUOUS_MATCH',
+  'FAILED_CHECK',
+  'PENDING_MAPPING',
+]);
+
+export const bomDeltaStatusEnum = pgEnum('bom_delta_status', [
+  'NEW',
+  'UNCHANGED',
+  'CHANGED_REVIEW',
+  'AMBIGUOUS_MATCH',
+  'FAILED_CHECK',
+  'PENDING_MAPPING',
+]);
+
+export const matchProvenanceEnum = pgEnum('match_provenance', ['EXACT_BI', 'STRUCTURAL', 'NONE']);
+export const matchConfidenceEnum = pgEnum('match_confidence', ['HIGH', 'MEDIUM', 'LOW']);
+
+export const attributionStatusEnum = pgEnum('attribution_status', [
+  'SERVA',
+  'MANUFACTURER',
+  'UNKNOWN',
+  'CONFLICTING',
+]);
+
+export const syncStatusEnum = pgEnum('sync_status', [
+  'In Sync',
+  'MBOM Missing',
+  'EBOM Revision Ahead',
+  'Item Blocker',
+  'Validation or Import Failed',
+  'Manually Deferred',
+]);
+
+export const reviewStatusEnum = pgEnum('review_status', [
+  'pending',
+  'approved',
+  'rejected',
+  'deferred',
+  'needs_clarification',
+  'promoted_exception',
+]);
+
+export const roleNameEnum = pgEnum('role_name', ['engineer', 'manufacturer', 'admin']);
+
+// ---------------------------------------------------------------------------
+// Ingestion / lineage
+// ---------------------------------------------------------------------------
+
+// One row per calendar daily delivery — a single batchId covers BOTH the Item and BOM file pair
+// (plus their IControl/BControl counts), matching how the real 2BB feed groups them.
+export const importBatches = pgTable('import_batches', {
+  batchId: text('batch_id').primaryKey(), // e.g. '20260712-1', matches source batch_id field
+  sourceExtractId: text('source_extract_id').notNull(),
+  sourceDate: date('source_date').notNull(),
+  declaredItemCount: integer('declared_item_count'),
+  actualItemCount: integer('actual_item_count'),
+  declaredBomCount: integer('declared_bom_count'),
+  actualBomCount: integer('actual_bom_count'),
+  itemControlMismatch: boolean('item_control_mismatch').notNull().default(false),
+  bomControlMismatch: boolean('bom_control_mismatch').notNull().default(false),
+  ingestedAt: timestamp('ingested_at', { withTimezone: true }).notNull().defaultNow(),
+  ingestedBy: text('ingested_by'), // 'system' for scheduled, user id for manual replay
+  status: text('status').notNull().default('COMPLETE'), // RUNNING | COMPLETE | FAILED
+});
+
+// Full raw mirror of every daily Item_*.txt row, forever — the delta-detection substrate.
+export const rawItemBatchRows = pgTable(
+  'raw_item_batch_rows',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    batchId: text('batch_id').notNull().references(() => importBatches.batchId),
+    sourceRowNumber: integer('source_row_number').notNull(),
+    partNumber: text('part_number').notNull(),
+    itemField6Unknown: text('item_field_6_unknown'), // observed A/C, business meaning NOT confirmed
+    description1: text('description_1'),
+    description2: text('description_2'),
+    description3: text('description_3'),
+    uom: text('uom'),
+    itemField12Unknown: text('item_field_12_unknown'), // revision-shaped but NOT business-confirmed
+    rawLine: text('raw_line').notNull(),
+  },
+  (table) => ({
+    batchRowUnique: uniqueIndex('uq_raw_item_batch_rows_batch_row').on(table.batchId, table.sourceRowNumber),
+    partNumberIdx: index('idx_raw_item_batch_rows_pn').on(table.partNumber, table.batchId),
+  }),
+);
+
+export const rawBomBatchRows = pgTable(
+  'raw_bom_batch_rows',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    batchId: text('batch_id').notNull().references(() => importBatches.batchId),
+    sourceRowNumber: integer('source_row_number').notNull(),
+    parentPartNumber: text('parent_part_number').notNull(),
+    componentPartNumber: text('component_part_number').notNull(),
+    bomSequence: text('bom_sequence').notNull(), // zero-padded string, NOT numeric
+    quantityPer: numeric('quantity_per', { precision: 18, scale: 6 }).notNull(),
+    uom: text('uom'),
+    bomReferenceUnknown: text('bom_reference_unknown'),
+    isZeroQty: boolean('is_zero_qty').notNull().default(false), // flag, never a rejection
+    rawLine: text('raw_line').notNull(),
+  },
+  (table) => ({
+    batchRowUnique: uniqueIndex('uq_raw_bom_batch_rows_batch_row').on(table.batchId, table.sourceRowNumber),
+    parentIdx: index('idx_raw_bom_batch_rows_parent').on(table.parentPartNumber, table.batchId),
+  }),
+);
+
+// ---------------------------------------------------------------------------
+// Materialized "current state" (refreshed after each batch ingestion)
+// ---------------------------------------------------------------------------
+
+export const itemsCurrent = pgTable(
+  'items_current',
+  {
+    itemId: uuid('item_id').primaryKey().default(sql`gen_random_uuid()`),
+    partNumber: text('part_number').notNull(),
+    // true if part_number resolves to >1 Bronze row — do NOT rely on part_number uniqueness then
+    isAmbiguousKey: boolean('is_ambiguous_key').notNull().default(false),
+    latestBatchId: text('latest_batch_id').notNull().references(() => importBatches.batchId),
+    description1: text('description_1'),
+    description2: text('description_2'),
+    description3: text('description_3'),
+    uom: text('uom'),
+    itemField6Unknown: text('item_field_6_unknown'),
+    itemField12Unknown: text('item_field_12_unknown'),
+    normalizedKeyHash: text('normalized_key_hash').notNull(),
+    attributionStatus: attributionStatusEnum('attribution_status').notNull().default('UNKNOWN'),
+    attributionSourceField: text('attribution_source_field'),
+    firstSeenBatchId: text('first_seen_batch_id').references(() => importBatches.batchId),
+    lastSeenBatchId: text('last_seen_batch_id').references(() => importBatches.batchId),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    // Deliberately NOT a plain unique constraint on part_number (see is_ambiguous_key above).
+    unambiguousPartNumberIdx: uniqueIndex('uq_items_current_pn_unambiguous')
+      .on(table.partNumber)
+      .where(sql`${table.isAmbiguousKey} = false`),
+  }),
+);
+
+export const bomLinesCurrent = pgTable(
+  'bom_lines_current',
+  {
+    bomLineId: uuid('bom_line_id').primaryKey().default(sql`gen_random_uuid()`),
+    parentPartNumber: text('parent_part_number').notNull(),
+    componentPartNumber: text('component_part_number').notNull(),
+    bomSequence: text('bom_sequence').notNull(),
+    quantityPer: numeric('quantity_per', { precision: 18, scale: 6 }).notNull(),
+    isZeroQty: boolean('is_zero_qty').notNull().default(false),
+    uom: text('uom'),
+    latestBatchId: text('latest_batch_id').notNull().references(() => importBatches.batchId),
+    firstSeenBatchId: text('first_seen_batch_id').references(() => importBatches.batchId),
+    lastSeenBatchId: text('last_seen_batch_id').references(() => importBatches.batchId),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    parentSeqUnique: uniqueIndex('uq_bom_lines_current_parent_seq').on(table.parentPartNumber, table.bomSequence),
+    parentIdx: index('idx_bom_lines_current_parent').on(table.parentPartNumber),
+    componentIdx: index('idx_bom_lines_current_component').on(table.componentPartNumber),
+  }),
+);
+
+// ---------------------------------------------------------------------------
+// Bronze comparison cache + delta results
+// ---------------------------------------------------------------------------
+
+// Thin cache of the last Bronze lookup per part number — NOT a full mirror. Bronze is Athena/Glue
+// backed and only refreshed monthly in reality; mirroring it locally would add a second staleness
+// clock nobody asked for.
+export const bronzeReferenceSnapshot = pgTable(
+  'bronze_reference_snapshot',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    partNumber: text('part_number').notNull(),
+    bronzePn: text('bronze_pn'),
+    bronzePa: text('bronze_pa'),
+    revision: text('revision'),
+    revisionDate: date('revision_date'),
+    ed: text('ed'),
+    engDescription: text('eng_description'),
+    status: text('status'),
+    approvedBy: text('approved_by'),
+    approvedDate: date('approved_date'),
+    // Backend-only attribution fields (docs Section 3a) — never surfaced as default UI columns.
+    luser: text('luser'),
+    ownerRaw: text('owner_raw'),
+    originRaw: text('origin_raw'),
+    sourceCompany: text('source_company'),
+    companyEvidence: text('company_evidence'),
+    engineeringGroup: text('engineering_group'),
+    matchCount: integer('match_count').notNull().default(1), // >1 => AMBIGUOUS_MATCH
+    fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    partNumberIdx: index('idx_bronze_ref_snapshot_pn').on(table.partNumber),
+  }),
+);
+
+export const itemDeltaResults = pgTable(
+  'item_delta_results',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    batchId: text('batch_id').notNull().references(() => importBatches.batchId),
+    partNumber: text('part_number').notNull(),
+    comparedAgainstBatchId: text('compared_against_batch_id').references(() => importBatches.batchId),
+    status: itemDeltaStatusEnum('status').notNull(),
+    fieldDiffs: jsonb('field_diffs'), // [{ field, previous, current }]
+    bronzeSnapshotId: bigint('bronze_snapshot_id', { mode: 'number' }).references(() => bronzeReferenceSnapshot.id),
+    detectedAt: timestamp('detected_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    batchPartUnique: uniqueIndex('uq_item_delta_results_batch_part').on(table.batchId, table.partNumber),
+  }),
+);
+
+export const bomDeltaResults = pgTable(
+  'bom_delta_results',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    batchId: text('batch_id').notNull().references(() => importBatches.batchId),
+    parentPartNumber: text('parent_part_number').notNull(),
+    componentPartNumber: text('component_part_number').notNull(),
+    bomSequence: text('bom_sequence').notNull(),
+    status: bomDeltaStatusEnum('status').notNull(),
+    matchProvenance: matchProvenanceEnum('match_provenance').notNull().default('NONE'),
+    matchConfidence: matchConfidenceEnum('match_confidence'),
+    fieldDiffs: jsonb('field_diffs'),
+    detectedAt: timestamp('detected_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    batchLineUnique: uniqueIndex('uq_bom_delta_results_batch_line').on(
+      table.batchId,
+      table.parentPartNumber,
+      table.bomSequence,
+    ),
+  }),
+);
+
+// ---------------------------------------------------------------------------
+// BOM cycle detection (real data: 120 cycle occurrences across 8 affected roots)
+// ---------------------------------------------------------------------------
+
+export const bomCycleDetections = pgTable('bom_cycle_detections', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  batchId: text('batch_id').notNull().references(() => importBatches.batchId),
+  rootPartNumber: text('root_part_number').notNull(),
+  cyclePath: text('cycle_path').array().notNull(),
+  detectedAt: timestamp('detected_at', { withTimezone: true }).notNull().defaultNow(),
+  resolved: boolean('resolved').notNull().default(false),
+  resolvedBy: text('resolved_by'),
+  resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  resolutionNote: text('resolution_note'),
+});
+
+// ---------------------------------------------------------------------------
+// Track A / Track B business tables
+// ---------------------------------------------------------------------------
+
+export const reviewQueue = pgTable('review_queue', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  itemId: uuid('item_id').notNull().references(() => itemsCurrent.itemId),
+  batchId: text('batch_id').notNull().references(() => importBatches.batchId),
+  deltaStatus: itemDeltaStatusEnum('delta_status').notNull(),
+  inclusionReasons: text('inclusion_reasons').array().notNull(), // e.g. {released_serva, on_released_ebom, ...}
+  status: reviewStatusEnum('status').notNull().default('pending'),
+  assignedReviewer: text('assigned_reviewer'),
+  decisionReason: text('decision_reason'),
+  ownerOrQuestion: text('owner_or_question'), // Needs Clarification
+  followUpDate: date('follow_up_date'), // Defer
+  // Gates Manufacturer visibility of related Track B rows until Engineering approves (docs §4.1).
+  engineeringApprovedAt: timestamp('engineering_approved_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  decidedAt: timestamp('decided_at', { withTimezone: true }),
+});
+
+export const bomAlignmentQueue = pgTable(
+  'bom_alignment_queue',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    parentPartNumber: text('parent_part_number').notNull(),
+    branch: text('branch').notNull().default('1550'), // real branch list unconfirmed (docs §3)
+    ebomRevision: text('ebom_revision'),
+    ebomReleaseStatus: text('ebom_release_status'),
+    effectiveDate: date('effective_date'), // future-effective engineering changes (Jul 14 meeting)
+    mbomId: text('mbom_id'),
+    mbomRevision: text('mbom_revision'),
+    syncStatus: syncStatusEnum('sync_status').notNull(),
+    blockingItemIds: uuid('blocking_item_ids').array(),
+    actionOwner: text('action_owner'),
+    notes: text('notes'),
+    lastModifiedEbom: timestamp('last_modified_ebom', { withTimezone: true }),
+    lastModifiedMbom: timestamp('last_modified_mbom', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+  },
+  (table) => ({
+    parentBranchMbomUnique: uniqueIndex('uq_bom_alignment_parent_branch_mbom').on(
+      table.parentPartNumber,
+      table.branch,
+      table.mbomId,
+    ),
+    syncStatusIdx: index('idx_bom_alignment_sync_status').on(table.syncStatus),
+  }),
+);
+
+export const exceptionLookupHistory = pgTable('exception_lookup_history', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  partNumber: text('part_number').notNull(),
+  lookedUpBy: text('looked_up_by').notNull(),
+  lookedUpAt: timestamp('looked_up_at', { withTimezone: true }).notNull().defaultNow(),
+  originalExclusionReason: text('original_exclusion_reason'),
+  promoted: boolean('promoted').notNull().default(false),
+  overrideReason: text('override_reason'),
+});
+
+// Append-only. No UPDATE/DELETE grants for the app role on this table in production; enforced at
+// the application layer here (see services/auditLog.ts) and left as an explicit follow-up to also
+// enforce via a DB-level REVOKE once a dedicated app role exists (docs/open_questions.md).
+export const auditLog = pgTable('audit_log', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  track: text('track').notNull(), // 'A' | 'B' | 'IMPORT' | 'SYSTEM'
+  entityType: text('entity_type').notNull(),
+  entityKey: text('entity_key').notNull(),
+  action: text('action').notNull(),
+  actor: text('actor').notNull(),
+  reason: text('reason'),
+  followUpDate: date('follow_up_date'),
+  ownerOrQuestion: text('owner_or_question'),
+  beforeState: jsonb('before_state'),
+  afterState: jsonb('after_state'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ---------------------------------------------------------------------------
+// Acumatica mirror + import execution
+// ---------------------------------------------------------------------------
+
+export const acumaticaItems = pgTable('acumatica_items', {
+  itemNumber: text('item_number').primaryKey(),
+  description: text('description'),
+  revision: text('revision'),
+  itemClass: text('item_class'),
+  postingClass: text('posting_class'),
+  uom: text('uom'),
+  stockFlag: boolean('stock_flag'),
+  branch: text('branch'),
+  activeStatus: text('active_status'),
+  holdStatus: boolean('hold_status'),
+  lastSyncedAt: timestamp('last_synced_at', { withTimezone: true }),
+  sourceMode: text('source_mode').notNull().default('MOCK'), // MOCK | API | MANUAL_FILE
+});
+
+export const acumaticaMboms = pgTable(
+  'acumatica_mboms',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    parentItemNumber: text('parent_item_number').notNull(),
+    mbomId: text('mbom_id').notNull(),
+    branch: text('branch').notNull(),
+    mbomRevision: text('mbom_revision'),
+    componentItemNumber: text('component_item_number').notNull(),
+    quantityPer: numeric('quantity_per', { precision: 18, scale: 6 }),
+    uom: text('uom'),
+    lineRef: text('line_ref'),
+    lastSyncedAt: timestamp('last_synced_at', { withTimezone: true }),
+  },
+  (table) => ({
+    lineUnique: uniqueIndex('uq_acumatica_mboms_line').on(
+      table.parentItemNumber,
+      table.branch,
+      table.mbomId,
+      table.componentItemNumber,
+    ),
+  }),
+);
+
+export const importRecords = pgTable(
+  'import_records',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    importBatchRef: text('import_batch_ref').notNull(), // distinct from ingestion import_batches — this is the OUTBOUND batch
+    entityType: text('entity_type').notNull(), // ITEM | MBOM
+    entityKey: text('entity_key').notNull(),
+    payload: jsonb('payload').notNull(), // what was submitted, mapped via field_mapping_config
+    status: text('status').notNull(), // PENDING | SUCCESS | FAILED
+    rawResponse: jsonb('raw_response'),
+    submittedBy: text('submitted_by').notNull(),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  },
+  (table) => ({
+    statusIdx: index('idx_import_records_status').on(table.status),
+  }),
+);
+
+// ---------------------------------------------------------------------------
+// Users / roles / permissions
+// ---------------------------------------------------------------------------
+
+export const users = pgTable('users', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  email: text('email').notNull().unique(),
+  displayName: text('display_name').notNull(),
+  authProvider: text('auth_provider').notNull().default('dev-fixed'), // dev-fixed | azure-ad
+  providerSubject: text('provider_subject'), // OIDC 'sub' claim once Azure AD is wired in
+  active: boolean('active').notNull().default(true),
+});
+
+export const roles = pgTable('roles', {
+  id: serial('id').primaryKey(),
+  name: roleNameEnum('name').notNull().unique(),
+});
+
+export const permissions = pgTable('permissions', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull().unique(), // e.g. 'erp_import_execute'
+});
+
+export const userRoles = pgTable(
+  'user_roles',
+  {
+    userId: bigint('user_id', { mode: 'number' }).notNull().references(() => users.id),
+    roleId: integer('role_id').notNull().references(() => roles.id),
+  },
+  (table) => ({
+    pk: uniqueIndex('pk_user_roles').on(table.userId, table.roleId),
+  }),
+);
+
+export const userPermissions = pgTable(
+  'user_permissions',
+  {
+    userId: bigint('user_id', { mode: 'number' }).notNull().references(() => users.id),
+    permissionId: integer('permission_id').notNull().references(() => permissions.id),
+  },
+  (table) => ({
+    pk: uniqueIndex('pk_user_permissions').on(table.userId, table.permissionId),
+  }),
+);
+
+// ---------------------------------------------------------------------------
+// Config-driven field mapping / validation (docs §7)
+// ---------------------------------------------------------------------------
+
+// DB table, not a static file — must be admin-editable at runtime without a deploy, and Admin
+// already has a config UI slice; a file would need a redeploy per edit.
+export const fieldMappingConfig = pgTable('field_mapping_config', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  entityType: text('entity_type').notNull(), // ITEM | MBOM
+  sourceField: text('source_field'), // null when this target field has no direct 2BB source (pure default)
+  targetField: text('target_field').notNull(),
+  defaultValue: text('default_value'),
+  requirementLevel: text('requirement_level').notNull(), // hard_required | soft_required | optional
+  transform: text('transform'), // name of a registered transform fn, e.g. 'concat_descriptions'
+  active: boolean('active').notNull().default(true),
+  version: integer('version').notNull().default(1),
+  updatedBy: text('updated_by'),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});

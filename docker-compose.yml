@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bridge
+      POSTGRES_PASSWORD: bridge_dev_only
+      POSTGRES_DB: serva_bridge
+    ports:
+      - "5432:5432"
+    volumes:
+      - bridge_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bridge -d serva_bridge"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  bridge_pg_data:

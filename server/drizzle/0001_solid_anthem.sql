@@ -1,0 +1,1 @@
+ALTER TABLE "field_mapping_config" ALTER COLUMN "source_field" DROP NOT NULL;

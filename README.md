@@ -1,104 +1,120 @@
-# Serva Engineering Bridge — POC
+# Serva Engineering Bridge
 
-A local proof-of-concept demonstrating the workflow and logic of the Serva Engineering Bridge: moving
-engineering item and BOM data from 2BB into a mock Acumatica, through a reviewer-controlled queue.
-See `prompt.md` for the full build brief and `docs/mvp_source.md` for the underlying business rules.
-There is **no live connection to 2BB or Acumatica anywhere in this code** — both are simulated from
-flat-file extracts (see `docs/data_dictionary.md` for exactly what was observed vs. assumed).
+A working build of the Serva Engineering Bridge: moving engineering item and BOM data from the
+legacy PLM ("2BB") into ERP ("Acumatica") through a role-based, reviewer-controlled workflow, with
+real multi-day delta detection against a simulated Bronze reference layer. See `prompt-new.md` for
+the full build brief (supersedes `prompt.md`, the earlier POC brief).
+
+There is **no live connection to 2BB, AWS Bronze/Athena, Azure AD, or the real Acumatica API** —
+all are simulated behind swappable adapter interfaces. See `docs/open_questions.md` for exactly
+what's stubbed vs. real, and `docs/data_dictionary.md` for the real file formats and schema this
+build is based on.
+
+## Stack
+
+- **Backend**: TypeScript, Express, Drizzle ORM, PostgreSQL 16 (via Docker Compose)
+- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, Radix UI primitives, TanStack Query, React Router, Recharts
 
 ## Requirements
 
-- Node.js 22.5+ (uses the built-in `node:sqlite` module — no native dependencies to compile).
+- Node.js 20+
+- Docker (for local Postgres)
 
 ## Run it
 
 ```bash
-npm install
-npm start
+npm run setup   # installs deps, starts Postgres, runs migrations, seeds demo data
+npm run dev     # starts the API server (:4000) and the Vite dev server (:5173) together
 ```
 
-Then open **http://localhost:3000**. The first run parses `data/raw/*.txt` into a local SQLite
-database (`data/bridge.db`) and builds the mock Acumatica dataset (`data/mock_acumatica/*.csv`).
-Subsequent runs reuse the same database (decisions persist across restarts).
+Then open **http://localhost:5173** and pick a dev role (Engineer / Manufacturer / Admin) — this
+build's auth is a header/session-based dev stand-in (`DevFixedUserProvider`), not real SSO.
 
-To wipe the database and start the demo over from scratch:
+To replay the real week-of-data delta detection independently:
 
 ```bash
-npm run reset
-npm start
+npm run replay:week
+```
+
+See `docs/replay_week_output.md` for a captured real run's output.
+
+To reset the database and reseed from scratch:
+
+```bash
+npm run db:down && npm run db:up && npm run db:migrate && npm run db:seed
 ```
 
 ## Project layout
 
-- `data/raw/` — the real 2BB sample extracts (flat files) and the 7000046734 E/M BOM work-order pair.
-- `data/mock_acumatica/` — generated mock "current Acumatica" item and MBOM CSVs (regenerated on every start).
-- `data/bridge.db` — local SQLite staging + audit database (gitignored; delete or `npm run reset` to rebuild).
-- `docs/mvp_source.md` — the full MVP business-rules document, saved verbatim.
-- `docs/data_dictionary.md` — actual observed file schemas and every assumption made where the source data was ambiguous.
-- `src/` — ingestion, mock data generation, Track A/B logic, audit log, Express server.
-- `public/` — the review UI (static HTML/CSS/vanilla JS, no build step).
+```
+docker-compose.yml       # local Postgres 16 only
+package.json             # root workspace orchestration (server + web)
+server/                  # Express + Drizzle API
+  src/db/                # schema, migrations, seed script
+  src/adapters/          # DataLakeAdapter, BronzeAdapter, AcumaticaAdapter, AuthProvider (+ mocks/stubs)
+  src/services/          # delta detection, Track A/B logic, validation, import sequencing/execution
+  src/routes/            # Express route handlers
+web/                     # React + Vite frontend
+  src/design-system/     # status tokens, chart colors
+  src/pages/             # dashboards, Track A/B queues + detail slide-overs, admin config
+  src/lib/                # React Query hooks per API resource
+data/raw/week/           # 8 real daily 2BB extracts (2026-07-05–2026-07-12)
+docs/                    # data dictionary, open questions, real sample-data guides
+```
 
 ## Demo walkthrough
 
-This walks through every review decision and every Track B sync status using real data from the
-sample extracts. A fresh database (`npm run reset && npm start`) will reproduce these exact results.
+A fresh `npm run setup` reproduces this exactly.
 
-### Track A — Item Review
+### Engineer — Item Review (Track A)
 
-Open the **Track A — Item Review** tab. The candidate queue shows 513 of the 473 sample items as
-candidates (OR-based logic — most pass because the POC treats every item as Serva-created/released;
-see `docs/data_dictionary.md` Section 2 for why). Use the filter box to jump to a specific item number
-rather than scrolling.
+Log in as **Engineer (Dev)**. The dashboard shows live KPIs (pending / approved / aging / failed
+imports) computed from real delta-classified items. Open **Item Review**:
 
-1. **Approve** — filter for `B01-26-065`, click Decide, choose Approve, submit. No reason required.
-2. **Reject** — filter for `B01-26-066`, choose Reject, reason: `Not needed for this program`.
-3. **Defer** — filter for `B01-26-069`, choose Defer, reason: `Waiting on drawing update`, follow-up date: any future date.
-4. **Needs Clarification** — filter for `B11-61-242`, choose Needs Clarification, owner/question: `Confirm UoM with Engineering`.
-5. **Promote Exception (manual lookup)** — in the "Manual Lookup / Exception Promotion" box, look up
-   `278464` (a real item excluded because its `status_code` marks it not-yet-released and it's not
-   referenced on any released EBOM line — see the "Recently Excluded" list below it). The lookup shows
-   why it wasn't originally selected; choose Promote Exception, reason: `Used on active Serva EBOM`.
-   Then approve it too (so it shows up in the export below).
+- The candidate queue is OR-based inclusion logic against real Bronze delta status — not a blind
+  dump of the daily extract. Filter by item number or description.
+- Click **Decide** on any row to expand an inline decision form: **Approve**, **Reject**, **Defer**
+  (requires a follow-up date), **Needs Clarification** (requires an owner/question), or **Promote
+  Exception** (requires a reason) — server-side validation re-checks hard-required fields on
+  Approve regardless of what the client already checked.
+- **Manual Lookup / Exception Promotion**: look up any item not on the candidate list, see why it
+  was excluded, and promote it with an override reason.
 
-### Export
+### Manufacturer — EBOM/MBOM Alignment (Track B)
 
-Open the **Export** tab and click **Preview**. Only `B01-26-065` and `278464` (the two Approved
-records above) appear — every other decision type is correctly excluded, and any Approved record
-missing a required field (`item_number`/`description`/`uom`) would be listed separately as skipped
-rather than silently included. Click **Download CSV** to get the file.
+Log in as **Manufacturer (Dev)**. The dashboard shows sync-status breakdown and blocker counts.
+Open **EBOM/MBOM Alignment** — all six sync statuses are reachable via the filter chips:
 
-### Track B — EBOM-to-MBOM Alignment
+1. **In Sync** — `B01-26-065`: matches the mock Acumatica MBOM exactly.
+2. **MBOM Missing** — an item exists in Acumatica but has no MBOM yet.
+3. **EBOM Revision Ahead** — the real `7000046734` (WO75742) work-order pair: a genuine quantity
+   mismatch on component `7000043343` (qty 1 in the E-BOM vs. qty 4 in the M-BOM), plus 6 E-BOM
+   lines the M-BOM hasn't picked up yet.
+4. **Item Blocker** — `B11-61-244`: its MBOM references a component missing from Acumatica.
+5. **Validation or Import Failed** — a real EBOM line with `qty_per = 0.00`, or a BOM cycle
+   quarantined by import sequencing.
+6. **Manually Deferred** — click **View** on any parent, enter a reason and follow-up date, click
+   **Manually Defer**; **Resume Review** reverts it to the computed status.
 
-Open the **Track B — EBOM/MBOM Alignment** tab. All six sync statuses are reachable:
+Click **View** on any row to open the routed line-diff slide-over (bookmarkable, back-button-safe).
+Note: an item only appears here once Engineering has approved it in Track A — this is a deliberate
+visibility gate, not a bug (see `server/src/services/trackB.ts`).
 
-1. **In Sync** — `B01-26-065`: matches the mock Acumatica MBOM exactly (same revision, same 2 components).
-2. **MBOM Missing** — `B11-61-242`: exists in Acumatica as an item, but no MBOM has been created yet.
-3. **EBOM Revision Ahead** — `7000046734` (the real work-order sample): 2BB EBOM revision `R2` vs.
-   Acumatica MBOM revision `R1`. Click **View** to see the full line diff — it surfaces a real quantity
-   mismatch (component `7000043343`: qty 1 in the EBOM vs. qty 4 in the MBOM) and 6 EBOM lines the MBOM
-   hasn't picked up yet, plus a reviewer-editable draft MBOM prefilled from the 2BB side.
-4. **Item Blocker** — `B01-26-069`: its MBOM references component `B01-26-071`, which doesn't exist in
-   the mock Acumatica item list yet.
-5. **Validation or Import Failed** — `B11-61-246`: one of its real EBOM lines has `qty_per = 0.00` — a
-   genuinely suspicious-but-valid value in the sample data, treated here as a simulated Acumatica
-   import validation failure (there is no real Acumatica import engine to fail against).
-6. **Manually Deferred** — open any parent (e.g. `B11-61-242`, currently MBOM Missing), enter a reason
-   and follow-up date, and click **Manually Defer**. The status becomes "Manually Deferred" and sticks
-   until you click **Resume Review (un-defer)**, which reverts it to the computed status.
+### Admin
 
-### Audit Log
+Log in as **Admin (Dev)**. The combined dashboard shows ingestion/import health across both
+tracks, plus the **open questions checklist** rendered as real UI rows (mirrors
+`docs/open_questions.md`). **Configuration** exposes the field-mapping/validation rules
+(`hard_required` / `soft_required` / `optional` per target field) as an editable table — changes
+take effect immediately, no redeploy.
 
-Open the **Audit Log** tab — every decision from both tracks is listed with reviewer, timestamp,
-action, and reason/follow-up/owner where applicable. Click **Export CSV** to download it.
+## Known limitations
 
-## Known limitations (see `docs/data_dictionary.md` for full detail)
+See `docs/open_questions.md` for the full list. Explicitly out of scope this pass: real Azure
+AD/OIDC, a real Acumatica sandbox connection, a real Athena/Glue Bronze adapter, full dark-theme
+visual QA, a formal accessibility audit, and UAT against a real Acumatica sandbox.
 
-- Branch/site is simplified to a single default value (`1550`) — no branch column exists in the sample extracts.
-- "2BB EBOM revision" is approximated as the parent item's revision in the item master, since the flat
-  BOM extract has no EBOM-header-level revision field of its own.
-- The Track B queue is scoped to parents with at least some existing footprint in the mock Acumatica
-  data (see the comment at the top of `src/trackB.js`) — otherwise nearly all 1,250+ distinct BOM
-  items in the full sample would trivially show as "Item Blocker" against a small, deliberately curated
-  mock Acumatica dataset.
-- The `7000046734 MULTI LEVEL BOM WO75742.xlsx` sample file could not be converted by the fetch tooling
-  used to retrieve it and was not incorporated; the E/M BOM pair alone fully covers the required Track B demo.
+The Track A candidate/excluded queue endpoints classify every item server-side on each request
+(no materialized queue table) — against the full ~2,900-item real dataset this takes several
+seconds. Acceptable for this build's scale; would need pagination pushed into the query or a
+materialized queue for a much larger corpus.
