@@ -23,7 +23,44 @@ export function buildTrackBRouter(db: Database): Router {
     if (!classification) return sendError(res, 404, `"${req.params.parentPartNumber}" has no 2BB EBOM lines.`);
     const lineDiff = trackB.buildLineDiff(classification);
     const draftMbom = ['MBOM Missing', 'EBOM Revision Ahead'].includes(classification.status) ? trackB.buildDraftMbom(classification) : null;
-    res.json({ ...classification, lineDiff, draftMbom });
+    const exportReadiness = await trackB.getExportReadiness(db, req.params.parentPartNumber, branch);
+    res.json({ ...classification, lineDiff, draftMbom, exportReadiness });
+  });
+
+  router.get('/revisions/:parentPartNumber', requireRole('manufacturer', 'engineer', 'admin'), async (req, res) => {
+    res.json(await trackB.getBomRevisionHistory(db, req.params.parentPartNumber));
+  });
+
+  router.get('/manufacturing-steps/:parentPartNumber', requireRole('manufacturer', 'engineer', 'admin'), async (req, res) => {
+    const branch = (req.query.branch as string) || trackB.DEFAULT_BRANCH;
+    res.json(await trackB.listManufacturingSteps(db, req.params.parentPartNumber, branch));
+  });
+
+  // Manufacturing-process authoring is Manufacturer's own domain — Engineer is explicitly blocked
+  // (should not be able to edit an MBOM), even though Engineer can read Track B and its steps.
+  router.post('/manufacturing-steps/:parentPartNumber', requireRole('manufacturer', 'admin'), async (req, res) => {
+    try {
+      const { branch, operationSequence, workCenter, description, setupRunMinutes } = req.body as {
+        branch?: string;
+        operationSequence: string;
+        workCenter: string;
+        description?: string;
+        setupRunMinutes?: number;
+      };
+      const row = await trackB.addManufacturingStep(db, req.params.parentPartNumber, branch, { operationSequence, workCenter, description, setupRunMinutes }, req.user!.displayName);
+      res.json(row);
+    } catch (err) {
+      sendError(res, 400, err);
+    }
+  });
+
+  router.delete('/manufacturing-steps/:id', requireRole('manufacturer', 'admin'), async (req, res) => {
+    try {
+      await trackB.removeManufacturingStep(db, Number(req.params.id), req.user!.displayName);
+      res.json({ ok: true });
+    } catch (err) {
+      sendError(res, 400, err);
+    }
   });
 
   // MBOM/work-order write actions (Manually Deferred, Resume Review) — Manufacturer's own domain;

@@ -34,12 +34,33 @@ export function buildTrackARouter(db: Database): Router {
     }
   });
 
+  router.put('/items/:partNumber', requireRole('engineer', 'admin'), async (req, res) => {
+    try {
+      const { description, uom } = req.body as { description?: string; uom?: string };
+      res.json(await trackA.updateItemOverride(db, req.params.partNumber, { description, uom }, req.user!.displayName));
+    } catch (err) {
+      sendError(res, 400, err);
+    }
+  });
+
+  router.post('/ready-for-manufacturing', requireRole('engineer', 'admin'), async (req, res) => {
+    try {
+      res.json(await trackA.markReadyForManufacturing(db, req.body.partNumber, req.user!.displayName));
+    } catch (err) {
+      sendError(res, 400, err);
+    }
+  });
+
+  router.get('/revisions/:partNumber', requireRole('engineer', 'admin'), async (req, res) => {
+    res.json(await trackA.getItemRevisionHistory(db, req.params.partNumber));
+  });
+
   router.get('/export', requireRole('engineer', 'admin'), async (req, res) => {
     const { csv, includedCount, skipped } = await buildApprovedImportCsv(db);
-    res.setHeader('Content-Type', 'text/csv');
     res.setHeader('X-Included-Count', String(includedCount));
     res.setHeader('X-Skipped-Count', String(skipped.length));
     if (req.query.download === '1') {
+      res.setHeader('Content-Type', 'text/csv');
       res.setHeader('Content-Disposition', 'attachment; filename="acumatica_item_import.csv"');
       return res.send(csv);
     }

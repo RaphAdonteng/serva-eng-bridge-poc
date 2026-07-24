@@ -24,7 +24,10 @@ export function useAuthMutations() {
 
   const logout = useMutation({
     mutationFn: () => api.post('/auth/logout'),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: AUTH_ME_KEY }),
+    // Clear synchronously (not invalidateQueries, which only schedules a background refetch) so the
+    // cached user is already gone by the time the caller's onSuccess navigates to /login — otherwise
+    // the still-stale cached user bounces the login route straight back to the dashboard.
+    onSuccess: () => queryClient.removeQueries({ queryKey: AUTH_ME_KEY }),
   });
 
   return { login, logout };
@@ -42,8 +45,8 @@ export function useAuth() {
   return { user: query.data, isLoading: query.isLoading, isError: query.isError, login, logout };
 }
 
-export const DEV_USERS: { email: string; label: string; role: RoleName }[] = [
-  { email: 'engineer@servagroup.com', label: 'Engineer (Dev)', role: 'engineer' },
-  { email: 'manufacturer@servagroup.com', label: 'Manufacturer (Dev)', role: 'manufacturer' },
-  { email: 'admin@servagroup.com', label: 'Admin (Dev)', role: 'admin' },
+export const DEV_USERS: { email: string; name: string; role: RoleName }[] = [
+  { email: 'engineer@servagroup.com', name: 'James Mitchell', role: 'engineer' },
+  { email: 'manufacturer@servagroup.com', name: 'Sarah Chen', role: 'manufacturer' },
+  { email: 'admin@servagroup.com', name: 'Michael Torres', role: 'admin' },
 ];

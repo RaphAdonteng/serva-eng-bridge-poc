@@ -1,11 +1,36 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Search } from 'lucide-react';
-import { useCandidateQueue, useExcludedQueue, useItemLookup, useRecordDecision, DECISIONS, type ItemClassification, type RecordDecisionInput } from '../lib/trackA.js';
-import { TrackAStatusBadge } from '../components/StatusBadge.js';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import { Search, Download, FileWarning, Pencil, Check, X, GitCompare, Send, CheckCircle2 } from 'lucide-react';
+import {
+  useCandidateQueue,
+  useExcludedQueue,
+  useItemLookup,
+  useRecordDecision,
+  useExportPreview,
+  useUpdateItem,
+  useMarkReadyForManufacturing,
+  useItemRevisionHistory,
+  DECISIONS,
+  type ItemClassification,
+  type RecordDecisionInput,
+} from '../lib/trackA.js';
+import { TrackAStatusBadge, TrackBStatusBadge } from '../components/StatusBadge.js';
 import { Input } from '../components/ui/Input.js';
 import { Button } from '../components/ui/Button.js';
+import { Badge } from '../components/ui/Badge.js';
 import { Sheet, SheetContent } from '../components/ui/Sheet.js';
+import { Tabs } from '../components/ui/Tabs.js';
+import { RevisionHistory } from '../components/RevisionHistory.js';
+
+function downloadCsv(csv: string, filename: string) {
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 const PAGE_SIZE = 25;
 
@@ -22,10 +47,10 @@ function DecisionForm({ partNumber, onDone }: { partNumber: string; onDone?: () 
   const needsOwner = decision === 'Needs Clarification';
 
   return (
-    <div className="rounded-md border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-800/50">
       <div className="flex flex-wrap items-center gap-2">
         <select
-          className="h-8 rounded-sm border border-neutral-300 bg-white px-2 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+          className="h-8 rounded-xl border border-neutral-300 bg-white px-2 text-xs dark:border-neutral-700 dark:bg-neutral-900"
           value={decision}
           onChange={(e) => setDecision(e.target.value as RecordDecisionInput['decision'])}
         >
@@ -63,15 +88,20 @@ function DecisionForm({ partNumber, onDone }: { partNumber: string; onDone?: () 
 function CandidateRow({ item, expanded, onToggle }: { item: ItemClassification; expanded: boolean; onToggle: () => void }) {
   return (
     <>
-      <tr className="border-b border-neutral-100 text-sm hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900">
-        <td className="py-2 pr-3 font-medium tabular-nums">{item.partNumber}</td>
-        <td className="py-2 pr-3 text-neutral-600 dark:text-neutral-400">{item.description}</td>
-        <td className="py-2 pr-3 text-xs text-neutral-500">{item.matchedRules.join(', ') || '(manual)'}</td>
-        <td className="py-2 pr-3">{item.latestDecision ? <TrackAStatusBadge status={item.latestDecision.status} /> : <span className="text-xs text-neutral-400">—</span>}</td>
-        <td className="py-2 pr-3">
-          <Button size="sm" variant="outline" onClick={onToggle}>
-            Decide
-          </Button>
+      <tr className="border-b border-neutral-100 text-sm hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-800/60">
+        <td className="py-2.5 pr-3 font-mono tabular-nums text-neutral-800 dark:text-neutral-100">{item.partNumber}</td>
+        <td className="py-2.5 pr-3 text-neutral-600 dark:text-neutral-400">{item.description}</td>
+        <td className="py-2.5 pr-3 text-xs text-neutral-500">{item.matchedRules.join(', ') || '(manual)'}</td>
+        <td className="py-2.5 pr-3">{item.latestDecision ? <TrackAStatusBadge status={item.latestDecision.status} /> : <span className="text-xs text-neutral-400">—</span>}</td>
+        <td className="py-2.5 pr-3">
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="outline" asChild>
+              <Link to={`/engineering/queue/${item.partNumber}`}>View</Link>
+            </Button>
+            <Button size="sm" variant="outline" onClick={onToggle}>
+              Decide
+            </Button>
+          </div>
         </td>
       </tr>
       {expanded && (
@@ -98,37 +128,39 @@ function QueueTable({ items }: { items: ItemClassification[] }) {
   const shown = filter.trim() ? filtered : filtered.slice(0, PAGE_SIZE);
 
   return (
-    <div>
+    <div className="rounded-2xl bg-white p-4 shadow-card dark:bg-neutral-900">
       <div className="mb-3 flex items-center gap-2">
         <div className="relative max-w-sm flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
-          <Input className="pl-8" placeholder="Filter by item number or description…" value={filter} onChange={(e) => setFilter(e.target.value)} />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
+          <Input className="pl-9" placeholder="Filter by item number or description…" value={filter} onChange={(e) => setFilter(e.target.value)} />
         </div>
         <span className="text-xs text-neutral-500">
           {filter.trim() ? `${filtered.length} of ${items.length} match` : `Showing first ${shown.length} of ${items.length}`}
         </span>
       </div>
-      <table className="w-full border-collapse text-left">
-        <thead>
-          <tr className="border-b border-neutral-200 text-xs font-medium uppercase tracking-wide text-neutral-500 dark:border-neutral-800">
-            <th className="py-2 pr-3">Item</th>
-            <th className="py-2 pr-3">Description</th>
-            <th className="py-2 pr-3">Matched Rules</th>
-            <th className="py-2 pr-3">Latest Decision</th>
-            <th className="py-2 pr-3"></th>
-          </tr>
-        </thead>
-        <tbody>
-          {shown.map((item) => (
-            <CandidateRow
-              key={item.partNumber}
-              item={item}
-              expanded={expandedRow === item.partNumber}
-              onToggle={() => setExpandedRow(expandedRow === item.partNumber ? null : item.partNumber)}
-            />
-          ))}
-        </tbody>
-      </table>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left">
+          <thead>
+            <tr className="border-b border-neutral-200 text-xs font-medium uppercase tracking-wide text-neutral-400 dark:border-neutral-800">
+              <th className="py-2 pr-3">Item</th>
+              <th className="py-2 pr-3">Description</th>
+              <th className="py-2 pr-3">Matched Rules</th>
+              <th className="py-2 pr-3">Latest Decision</th>
+              <th className="py-2 pr-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((item) => (
+              <CandidateRow
+                key={item.partNumber}
+                item={item}
+                expanded={expandedRow === item.partNumber}
+                onToggle={() => setExpandedRow(expandedRow === item.partNumber ? null : item.partNumber)}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
       {shown.length === 0 && <p className="py-6 text-center text-sm text-neutral-400">No items.</p>}
     </div>
   );
@@ -140,10 +172,10 @@ function ManualLookup() {
   const lookup = useItemLookup(active);
 
   return (
-    <div className="mt-8">
+    <div className="mt-6 rounded-2xl bg-white p-4 shadow-card dark:bg-neutral-900">
       <h2 className="font-display text-sm font-semibold text-neutral-900 dark:text-white">Manual Lookup / Exception Promotion</h2>
       <p className="mt-1 text-xs text-neutral-500">Look up any 2BB item not shown above, see why it wasn't selected, and promote it with an override reason.</p>
-      <div className="mt-2 flex max-w-sm items-center gap-2">
+      <div className="mt-3 flex max-w-sm items-center gap-2">
         <Input placeholder="2BB item number, e.g. 278464" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && setActive(query)} />
         <Button variant="primary" size="sm" onClick={() => setActive(query)}>
           Look up
@@ -151,9 +183,14 @@ function ManualLookup() {
       </div>
       {active && lookup.isError && <p className="mt-3 text-sm text-danger">Item "{active}" was not found.</p>}
       {active && lookup.data && (
-        <div className="mt-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-          <div className="text-sm font-medium">
-            {lookup.data.partNumber} — {lookup.data.description || '(no description)'}
+        <div className="mt-3 rounded-2xl border border-neutral-200 p-3 dark:border-neutral-800">
+          <div className="flex items-center justify-between">
+            <div className="font-mono text-sm font-medium tabular-nums">
+              {lookup.data.partNumber} — <span className="font-sans font-normal text-neutral-600 dark:text-neutral-400">{lookup.data.description || '(no description)'}</span>
+            </div>
+            <Button size="sm" variant="outline" asChild>
+              <Link to={`/engineering/queue/${lookup.data.partNumber}`}>View full details</Link>
+            </Button>
           </div>
           <div className="mt-1 text-xs text-neutral-500">
             {lookup.data.isCandidate ? (
@@ -162,7 +199,7 @@ function ManualLookup() {
               <>Not currently a candidate — no Bronze-worthy delta, not on a released EBOM, and no Acumatica mismatch found.</>
             )}
           </div>
-          <div className="mt-2">
+          <div className="mt-3">
             <DecisionForm partNumber={lookup.data.partNumber} />
           </div>
         </div>
@@ -171,46 +208,176 @@ function ManualLookup() {
   );
 }
 
+function EditableField({ label, value, onSave }: { label: string; value: string; onSave: (next: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+
+  if (!editing) {
+    return (
+      <div className="group flex items-center gap-1.5">
+        <span>{value}</span>
+        <button
+          className="opacity-0 transition-opacity group-hover:opacity-100"
+          onClick={() => {
+            setDraft(value);
+            setEditing(true);
+          }}
+          aria-label={`Edit ${label}`}
+        >
+          <Pencil className="h-3 w-3 text-neutral-400 hover:text-primary-600" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <Input className="h-7 max-w-[220px] text-xs" value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
+      <button
+        onClick={() => {
+          onSave(draft);
+          setEditing(false);
+        }}
+        aria-label={`Save ${label}`}
+      >
+        <Check className="h-4 w-4 text-success" />
+      </button>
+      <button onClick={() => setEditing(false)} aria-label="Cancel">
+        <X className="h-4 w-4 text-neutral-400" />
+      </button>
+    </div>
+  );
+}
+
 function DetailSlideOver() {
   const { partNumber } = useParams();
   const navigate = useNavigate();
   const lookup = useItemLookup(partNumber);
+  const revisions = useItemRevisionHistory(partNumber);
+  const updateItem = useUpdateItem();
+  const markReady = useMarkReadyForManufacturing();
+  const [readyError, setReadyError] = useState<string | null>(null);
+
+  const data = lookup.data;
+  const isApproved = data?.latestDecision?.status === 'approved';
+  const isReadyForMfg = Boolean(data?.latestDecision?.readyForManufacturingAt);
 
   return (
     <Sheet open={Boolean(partNumber)} onOpenChange={(open) => !open && navigate('/engineering/queue')}>
       <SheetContent onClose={() => navigate('/engineering/queue')}>
         <div className="flex-1 overflow-y-auto p-6">
-          {lookup.data && (
+          {data && (
             <>
-              <h2 className="font-display text-lg font-semibold">{lookup.data.partNumber}</h2>
-              <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{lookup.data.description}</p>
-              <div className="mt-4 grid grid-cols-2 gap-4 rounded-md border border-neutral-200 p-4 text-sm dark:border-neutral-800">
-                <div className="rounded-sm bg-neutral-50 p-2 dark:bg-neutral-900">
-                  <div className="text-xs text-neutral-400">2BB (read-only)</div>
-                  <div className="mt-1">UoM: {lookup.data.uom}</div>
-                  <div>Delta status: {lookup.data.deltaStatus}</div>
+              <div className="flex items-center gap-2">
+                <h2 className="font-mono text-lg font-semibold tabular-nums">{data.partNumber}</h2>
+                {data.hasOverride && <Badge tone="info">Edited</Badge>}
+              </div>
+              <div className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+                <EditableField label="description" value={data.description} onSave={(next) => updateItem.mutate({ partNumber: data.partNumber, description: next })} />
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                <div className="rounded-xl bg-neutral-50 p-3 dark:bg-neutral-800">
+                  <div className="text-xs font-medium uppercase tracking-wide text-neutral-400">2BB (read-only)</div>
+                  <div className="mt-1.5">
+                    Description: <span>{data.original.description}</span>
+                  </div>
+                  <div>
+                    UoM: <span className="font-mono">{data.original.uom}</span>
+                  </div>
+                  <div>Delta status: {data.deltaStatus}</div>
                 </div>
-                <div className="rounded-sm bg-primary-100 p-2 dark:bg-neutral-800">
-                  <div className="text-xs text-neutral-500">Acumatica match</div>
-                  {lookup.data.acumaticaMatch ? (
+                <div className="rounded-xl bg-primary-50 p-3 dark:bg-primary-600/10">
+                  <div className="text-xs font-medium uppercase tracking-wide text-neutral-500">Acumatica match</div>
+                  {data.acumaticaMatch ? (
                     <>
-                      <div className="mt-1">{lookup.data.acumaticaMatch.description}</div>
-                      <div>Revision: {lookup.data.acumaticaMatch.revision}</div>
+                      <div className="mt-1.5">{data.acumaticaMatch.description}</div>
+                      <div>
+                        Revision: <span className="font-mono">{data.acumaticaMatch.revision}</span>
+                      </div>
                     </>
                   ) : (
-                    <div className="mt-1 text-neutral-400">No existing Acumatica item</div>
+                    <div className="mt-1.5 text-neutral-400">No existing Acumatica item</div>
                   )}
                 </div>
               </div>
-              {lookup.data.mismatchDetails.length > 0 && (
+
+              <div className="mt-3 flex items-center gap-2 text-sm">
+                <span className="text-neutral-500">UoM (editable):</span>
+                <EditableField label="uom" value={data.uom ?? ''} onSave={(next) => updateItem.mutate({ partNumber: data.partNumber, uom: next })} />
+              </div>
+
+              {data.mismatchDetails.length > 0 && (
                 <ul className="mt-3 list-inside list-disc text-sm text-warning">
-                  {lookup.data.mismatchDetails.map((m) => (
+                  {data.mismatchDetails.map((m) => (
                     <li key={m}>{m}</li>
                   ))}
                 </ul>
               )}
+
+              <div className="mt-4 rounded-2xl border border-neutral-200 p-3 dark:border-neutral-800">
+                {isReadyForMfg ? (
+                  <div className="flex items-center gap-1.5 text-sm font-medium text-success">
+                    <CheckCircle2 className="h-4 w-4" /> Ready for Manufacturing — forwarded, Manufacturing has been notified
+                  </div>
+                ) : (
+                  <>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      disabled={!isApproved || markReady.isPending}
+                      onClick={() => {
+                        setReadyError(null);
+                        markReady.mutate(data.partNumber, { onError: (err) => setReadyError(err instanceof Error ? err.message : String(err)) });
+                      }}
+                    >
+                      <Send className="h-3.5 w-3.5" /> Mark Ready for Manufacturing
+                    </Button>
+                    {!isApproved && <p className="mt-1.5 text-xs text-neutral-400">Approve this item first.</p>}
+                    {readyError && <p className="mt-1.5 text-xs text-danger">{readyError}</p>}
+                  </>
+                )}
+              </div>
+
               <div className="mt-4">
-                <DecisionForm partNumber={lookup.data.partNumber} onDone={() => navigate('/engineering/queue')} />
+                <DecisionForm partNumber={data.partNumber} onDone={() => navigate('/engineering/queue')} />
+              </div>
+
+              {data.bomComparison && (
+                <div className="mt-6">
+                  <h3 className="flex items-center gap-1.5 font-display text-sm font-semibold text-neutral-800 dark:text-neutral-100">
+                    <GitCompare className="h-4 w-4 text-neutral-400" /> MBOM in Acumatica (read-only)
+                  </h3>
+                  <div className="mt-2">
+                    <TrackBStatusBadge status={data.bomComparison.status} />
+                  </div>
+                  <div className="mt-2 overflow-x-auto rounded-xl border border-neutral-100 dark:border-neutral-800">
+                    <table className="w-full border-collapse text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-neutral-100 text-xs uppercase text-neutral-400 dark:border-neutral-800">
+                          <th className="py-1.5 pl-3 pr-2">Component</th>
+                          <th className="py-1.5 pr-2">EBOM Qty</th>
+                          <th className="py-1.5 pr-3">MBOM Qty</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {data.bomComparison.lineDiff.map((l) => (
+                          <tr key={l.componentPartNumber} className="border-b border-neutral-50 last:border-0 dark:border-neutral-900">
+                            <td className="py-1.5 pl-3 pr-2 font-mono tabular-nums">{l.componentPartNumber}</td>
+                            <td className="py-1.5 pr-2 font-mono tabular-nums">{l.ebomQty ?? '—'}</td>
+                            <td className="py-1.5 pr-3 font-mono tabular-nums">
+                              {l.mbomQty ?? '—'} {l.qtyMismatch && <span className="ml-1 font-sans text-xs font-semibold text-warning">MISMATCH</span>}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-6">
+                <RevisionHistory entries={revisions.data} />
               </div>
             </>
           )}
@@ -220,21 +387,120 @@ function DetailSlideOver() {
   );
 }
 
+function ExportPanel() {
+  const exportPreview = useExportPreview();
+
+  return (
+    <div className="mt-6 rounded-2xl bg-white p-4 shadow-card dark:bg-neutral-900">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="font-display text-sm font-semibold text-neutral-900 dark:text-white">Export to Acumatica</h2>
+          <p className="mt-1 text-xs text-neutral-500">Only Approved records with all hard-required fields present are included.</p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => exportPreview.mutate()} disabled={exportPreview.isPending}>
+          {exportPreview.isPending ? 'Building…' : 'Preview Export'}
+        </Button>
+      </div>
+
+      {exportPreview.data && (
+        <div className="mt-4">
+          <div className="flex items-center justify-between rounded-xl bg-success-bg px-3 py-2 text-sm text-success">
+            <span>{exportPreview.data.includedCount} record(s) ready for import</span>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => downloadCsv(exportPreview.data!.csv, 'track_a_export.csv')}
+            >
+              <Download className="h-3.5 w-3.5" /> Download CSV
+            </Button>
+          </div>
+
+          {exportPreview.data.skipped.length > 0 && (
+            <div className="mt-3 rounded-xl bg-warning-bg p-3 text-sm text-warning">
+              <div className="flex items-center gap-1.5 font-medium">
+                <FileWarning className="h-4 w-4" /> {exportPreview.data.skipped.length} skipped — missing hard-required fields
+              </div>
+              <ul className="mt-1.5 space-y-1 text-xs">
+                {exportPreview.data.skipped.map((s) => (
+                  <li key={s.partNumber}>
+                    <span className="font-mono font-medium">{s.partNumber}</span>: {s.missingFields.join(', ')}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+type StatusTabKey = 'unreviewed' | 'approved' | 'rejected' | 'deferred' | 'needs_clarification' | 'promoted_exception' | 'ready_for_manufacturing';
+
+function matchesTab(item: ItemClassification, tab: StatusTabKey): boolean {
+  if (tab === 'unreviewed') return !item.latestDecision;
+  if (tab === 'ready_for_manufacturing') return Boolean(item.latestDecision?.readyForManufacturingAt);
+  return item.latestDecision?.status === tab;
+}
+
 export function EngineeringQueue() {
   const candidates = useCandidateQueue();
   const excluded = useExcludedQueue();
+  const [tab, setTab] = useState<string | null>(null);
+
+  const tabbedCandidates = useMemo(() => {
+    if (!candidates.data) return candidates.data;
+    if (!tab) return candidates.data;
+    return candidates.data.filter((item) => matchesTab(item, tab as StatusTabKey));
+  }, [candidates.data, tab]);
+
+  const counts = useMemo(() => {
+    const c: Record<StatusTabKey, number> = {
+      unreviewed: 0,
+      approved: 0,
+      rejected: 0,
+      deferred: 0,
+      needs_clarification: 0,
+      promoted_exception: 0,
+      ready_for_manufacturing: 0,
+    };
+    for (const item of candidates.data ?? []) {
+      (Object.keys(c) as StatusTabKey[]).forEach((key) => {
+        if (matchesTab(item, key)) c[key] += 1;
+      });
+    }
+    return c;
+  }, [candidates.data]);
 
   return (
     <div>
       <h1 className="font-display text-xl font-semibold text-neutral-900 dark:text-white">Candidate Review Queue</h1>
       <p className="mt-1 text-sm text-neutral-500">Items flagged by OR-based inclusion logic — not a blind dump of the 2BB extract.</p>
-      <div className="mt-4">{candidates.data && <QueueTable items={candidates.data} />}</div>
+
+      <div className="mt-4">
+        <Tabs
+          items={[
+            { key: 'unreviewed', label: 'Unreviewed', count: counts.unreviewed },
+            { key: 'approved', label: 'Approved', count: counts.approved },
+            { key: 'ready_for_manufacturing', label: 'Ready for Mfg', count: counts.ready_for_manufacturing },
+            { key: 'rejected', label: 'Rejected', count: counts.rejected },
+            { key: 'deferred', label: 'Deferred', count: counts.deferred },
+            { key: 'needs_clarification', label: 'Needs Clarification', count: counts.needs_clarification },
+            { key: 'promoted_exception', label: 'Promoted Exception', count: counts.promoted_exception },
+          ]}
+          active={tab}
+          onSelect={setTab}
+        />
+      </div>
+
+      <div className="mt-4">{tabbedCandidates && <QueueTable items={tabbedCandidates} />}</div>
 
       <ManualLookup />
+      <ExportPanel />
 
-      <div className="mt-8">
-        <h2 className="font-display text-sm font-semibold text-neutral-900 dark:text-white">Recently Excluded</h2>
-        <div className="mt-2">{excluded.data && <QueueTable items={excluded.data} />}</div>
+      <div className="mt-6">
+        <h2 className="mb-3 font-display text-sm font-semibold text-neutral-900 dark:text-white">Recently Excluded</h2>
+        {excluded.data && <QueueTable items={excluded.data} />}
       </div>
 
       <DetailSlideOver />

@@ -4,7 +4,7 @@
 // specifics are confirmed (docs/open_questions.md).
 import { eq } from 'drizzle-orm';
 import type { Database } from '../db/client.js';
-import { fieldMappingConfig, itemsCurrent } from '../db/schema.js';
+import { fieldMappingConfig, itemsCurrent, itemOverrides } from '../db/schema.js';
 
 export interface ValidationResult {
   targetField: string;
@@ -70,12 +70,15 @@ export async function validateRecord(
 
 // Builds the candidate field set for an ITEM record from items_current, matching the source-field
 // names referenced by the seeded field_mapping_config rows (part_number, full_description, uom).
+// Engineer-entered item_overrides win when present, so Approve/export/the edit form all validate
+// against the same effective record.
 export async function buildItemCandidate(db: Database, partNumber: string): Promise<Record<string, unknown> | null> {
   const [item] = await db.select().from(itemsCurrent).where(eq(itemsCurrent.partNumber, partNumber));
   if (!item) return null;
+  const [override] = await db.select().from(itemOverrides).where(eq(itemOverrides.partNumber, partNumber));
   return {
     part_number: item.partNumber,
-    full_description: fullDescription(item),
-    uom: item.uom,
+    full_description: override?.description ?? fullDescription(item),
+    uom: override?.uom ?? item.uom,
   };
 }

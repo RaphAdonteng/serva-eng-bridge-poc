@@ -1,55 +1,82 @@
 import { Link } from 'react-router-dom';
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Boxes, Link2, Hourglass } from 'lucide-react';
 import { useManufacturingDashboard } from '../lib/dashboards.js';
 import { KpiTile } from '../components/KpiTile.js';
-import { TRACK_B_STATUS_HEX, AGE_BUCKET_HEX } from '../design-system/chartColors.js';
+import { ChartTooltip } from '../components/ChartTooltip.js';
+import { TRACK_B_STATUS_HEX, AGE_BUCKET_HEX, CHART_HEX } from '../design-system/chartColors.js';
 
 export function ManufacturingDashboard() {
   const { data } = useManufacturingDashboard();
   if (!data) return null;
+
+  const totalTracked = data.syncStatusBreakdown.reduce((sum, s) => sum + s.count, 0);
 
   return (
     <div>
       <h1 className="font-display text-xl font-semibold text-neutral-900 dark:text-white">Manufacturing / PM Dashboard</h1>
 
       <div className="mt-4 grid grid-cols-3 gap-3">
-        <KpiTile label="Total tracked parents" value={data.syncStatusBreakdown.reduce((sum, s) => sum + s.count, 0)} />
+        <KpiTile label="Total tracked parents" value={totalTracked} icon={Boxes} tone="primary" />
         <KpiTile
-          label="Item Blockers"
+          label="Item blockers"
           value={
-            <Link to="/engineering/queue" className="underline">
+            <Link to="/engineering/queue" className="hover:underline">
               {data.itemBlockerCount}
             </Link>
           }
           sublabel="click to resolve in Track A"
+          icon={Link2}
+          tone="danger"
         />
-        <KpiTile label="Missing / behind (>5d)" value={data.agingBreakdown.find((b) => b.bucket === '>5d')?.count ?? 0} />
+        <KpiTile
+          label="Missing / behind (>5d)"
+          value={data.agingBreakdown.find((b) => b.bucket === '>5d')?.count ?? 0}
+          icon={Hourglass}
+          tone="warning"
+        />
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-4">
-        <div className="col-span-2 rounded-md border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-          <h2 className="mb-2 text-sm font-semibold">Sync status breakdown — how far behind is Manufacturing right now</h2>
-          <ResponsiveContainer width="100%" height={240}>
-            <PieChart>
-              <Pie data={data.syncStatusBreakdown} dataKey="count" nameKey="status" innerRadius={60} outerRadius={95} paddingAngle={2}>
-                {data.syncStatusBreakdown.map((s) => (
-                  <Cell key={s.status} fill={TRACK_B_STATUS_HEX[s.status] ?? '#475569'} />
-                ))}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
+        <div className="col-span-2 rounded-2xl bg-white p-4 shadow-card dark:bg-neutral-900">
+          <h2 className="mb-3 text-sm font-semibold text-neutral-800 dark:text-neutral-100">
+            Sync status breakdown — how far behind is Manufacturing right now
+          </h2>
+          <div className="relative">
+            <ResponsiveContainer width="100%" height={260}>
+              <PieChart>
+                <Pie data={data.syncStatusBreakdown} dataKey="count" nameKey="status" innerRadius={64} outerRadius={98} paddingAngle={3} cornerRadius={6}>
+                  {data.syncStatusBreakdown.map((s) => (
+                    <Cell key={s.status} fill={TRACK_B_STATUS_HEX[s.status] ?? CHART_HEX['neutral-status']} stroke="none" />
+                  ))}
+                </Pie>
+                <Tooltip content={<ChartTooltip />} />
+                <Legend
+                  layout="vertical"
+                  verticalAlign="middle"
+                  align="right"
+                  iconType="circle"
+                  iconSize={8}
+                  formatter={(value: string) => <span className="text-xs text-neutral-600 dark:text-neutral-300">{value}</span>}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pr-[30%]">
+              <div className="font-display text-2xl font-bold tabular-nums text-neutral-900 dark:text-white">{totalTracked}</div>
+              <div className="text-[11px] text-neutral-400">parents</div>
+            </div>
+          </div>
         </div>
 
-        <div className="rounded-md border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-          <h2 className="mb-2 text-sm font-semibold">Aging: MBOM Missing / EBOM Revision Ahead</h2>
+        <div className="rounded-2xl bg-white p-4 shadow-card dark:bg-neutral-900">
+          <h2 className="mb-3 text-sm font-semibold text-neutral-800 dark:text-neutral-100">Aging: MBOM Missing / EBOM Revision Ahead</h2>
           <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={data.agingBreakdown}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#DEE2E7" />
-              <XAxis dataKey="bucket" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-              <Tooltip />
-              <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+            <BarChart data={data.agingBreakdown} barCategoryGap="30%">
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148,163,184,0.25)" />
+              <XAxis dataKey="bucket" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: '#94A3B8' }} allowDecimals={false} axisLine={false} tickLine={false} />
+              <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(99,102,241,0.06)' }} />
+              <Bar dataKey="count" radius={[8, 8, 0, 0]} maxBarSize={48}>
                 {data.agingBreakdown.map((b) => (
                   <Cell key={b.bucket} fill={AGE_BUCKET_HEX[b.bucket]} />
                 ))}
@@ -58,12 +85,16 @@ export function ManufacturingDashboard() {
           </ResponsiveContainer>
         </div>
 
-        <div className="rounded-md border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-          <h2 className="mb-2 text-sm font-semibold">Recent activity</h2>
-          <ul className="max-h-48 space-y-1.5 overflow-y-auto text-xs">
+        <div className="rounded-2xl bg-white p-4 shadow-card dark:bg-neutral-900">
+          <h2 className="mb-3 text-sm font-semibold text-neutral-800 dark:text-neutral-100">Recent activity</h2>
+          <ul className="max-h-48 space-y-1 overflow-y-auto text-xs">
             {data.activity.map((a) => (
-              <li key={a.id} className="border-b border-neutral-100 pb-1.5 dark:border-neutral-800">
-                <span className="font-medium">{a.action}</span> on <span className="tabular-nums">{a.entityKey}</span> by {a.actor}
+              <li key={a.id} className="flex items-center justify-between gap-2 border-b border-neutral-100 py-2 last:border-0 dark:border-neutral-800">
+                <span className="text-neutral-600 dark:text-neutral-300">
+                  <span className="font-semibold text-neutral-900 dark:text-white">{a.action}</span> on{' '}
+                  <span className="font-mono tabular-nums text-neutral-700 dark:text-neutral-200">{a.entityKey}</span>
+                </span>
+                <span className="shrink-0 text-neutral-400">{a.actor}</span>
               </li>
             ))}
             {data.activity.length === 0 && <li className="text-neutral-400">No decisions recorded yet.</li>}

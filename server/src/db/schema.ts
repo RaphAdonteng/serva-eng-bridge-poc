@@ -298,8 +298,23 @@ export const reviewQueue = pgTable('review_queue', {
   followUpDate: date('follow_up_date'), // Defer
   // Gates Manufacturer visibility of related Track B rows until Engineering approves (docs §4.1).
   engineeringApprovedAt: timestamp('engineering_approved_at', { withTimezone: true }),
+  // Distinct, explicit handoff step — set only once status is already 'approved'. This (not
+  // engineeringApprovedAt/status alone) is what actually gates Manufacturer visibility now.
+  readyForManufacturingAt: timestamp('ready_for_manufacturing_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   decidedAt: timestamp('decided_at', { withTimezone: true }),
+});
+
+// Engineer-entered corrections layered on top of the 2BB-sourced item record. Kept separate from
+// items_current (rather than overwritten in place) so the original 2BB value stays visible for
+// comparison — buildItemCandidate() merges this on top before validation/export.
+export const itemOverrides = pgTable('item_overrides', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  partNumber: text('part_number').notNull().unique(),
+  description: text('description'),
+  uom: text('uom'),
+  updatedBy: text('updated_by').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const bomAlignmentQueue = pgTable(
@@ -329,6 +344,27 @@ export const bomAlignmentQueue = pgTable(
       table.mbomId,
     ),
     syncStatusIdx: index('idx_bom_alignment_sync_status').on(table.syncStatus),
+  }),
+);
+
+// Manufacturer-entered steps for converting an EBOM into an MBOM. The bridge never auto-authors
+// routing/work-center data (docs/mvp_source.md §2/§12) — these rows only exist when a human enters
+// them, attached to the draft MBOM for a given (parent, branch).
+export const mbomManufacturingSteps = pgTable(
+  'mbom_manufacturing_steps',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    parentPartNumber: text('parent_part_number').notNull(),
+    branch: text('branch').notNull().default('1550'),
+    operationSequence: text('operation_sequence').notNull(),
+    workCenter: text('work_center').notNull(),
+    description: text('description'),
+    setupRunMinutes: numeric('setup_run_minutes', { precision: 10, scale: 2 }),
+    createdBy: text('created_by').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    stepUnique: uniqueIndex('uq_mbom_mfg_steps_parent_branch_seq').on(table.parentPartNumber, table.branch, table.operationSequence),
   }),
 );
 
@@ -464,6 +500,25 @@ export const userPermissions = pgTable(
   },
   (table) => ({
     pk: uniqueIndex('pk_user_permissions').on(table.userId, table.permissionId),
+  }),
+);
+
+// In-app notification center — fanned out per-recipient (not per-role) at creation time so a real
+// multi-user-per-role deployment works the same way as this build's single fixed dev user per role.
+export const notifications = pgTable(
+  'notifications',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    recipientUserId: bigint('recipient_user_id', { mode: 'number' }).notNull().references(() => users.id),
+    type: text('type').notNull(), // e.g. 'EBOM_READY_FOR_MFG'
+    entityType: text('entity_type').notNull(),
+    entityKey: text('entity_key').notNull(),
+    message: text('message').notNull(),
+    read: boolean('read').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    recipientIdx: index('idx_notifications_recipient').on(table.recipientUserId, table.read),
   }),
 );
 

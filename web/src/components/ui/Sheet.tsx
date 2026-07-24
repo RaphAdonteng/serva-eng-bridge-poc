@@ -15,14 +15,14 @@ export function SheetContent({ className, children, onClose }: { className?: str
       <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-neutral-900/30 data-[state=open]:animate-in data-[state=open]:fade-in" />
       <DialogPrimitive.Content
         className={cn(
-          'fixed inset-y-0 right-0 z-50 flex w-full max-w-3xl flex-col border-l border-neutral-200 bg-white shadow-2xl dark:border-neutral-800 dark:bg-neutral-950',
+          'fixed inset-y-3 right-3 z-50 flex w-full max-w-3xl flex-col rounded-3xl bg-white shadow-floating dark:bg-neutral-900',
           className,
         )}
         onEscapeKeyDown={onClose}
         onPointerDownOutside={onClose}
       >
         <DialogPrimitive.Close
-          className="absolute right-4 top-4 rounded-sm p-1 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+          className="absolute right-5 top-5 rounded-xl p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
           onClick={onClose}
         >
           <X className="h-4 w-4" />

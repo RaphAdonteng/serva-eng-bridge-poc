@@ -35,9 +35,9 @@ async function seedRolesAndUsers() {
   await db.insert(permissions).values([{ name: 'erp_import_execute' }]).onConflictDoNothing();
 
   const seedUsers = [
-    { email: 'engineer@servagroup.com', displayName: 'Engineer (Dev)', role: 'engineer' as const, grantImportPermission: true },
-    { email: 'manufacturer@servagroup.com', displayName: 'Manufacturer (Dev)', role: 'manufacturer' as const, grantImportPermission: false },
-    { email: 'admin@servagroup.com', displayName: 'Admin (Dev)', role: 'admin' as const, grantImportPermission: true },
+    { email: 'engineer@servagroup.com', displayName: 'James Mitchell', role: 'engineer' as const, grantImportPermission: true },
+    { email: 'manufacturer@servagroup.com', displayName: 'Sarah Chen', role: 'manufacturer' as const, grantImportPermission: false },
+    { email: 'admin@servagroup.com', displayName: 'Michael Torres', role: 'admin' as const, grantImportPermission: true },
   ];
 
   for (const u of seedUsers) {

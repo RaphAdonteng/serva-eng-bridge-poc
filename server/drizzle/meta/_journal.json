@@ -15,6 +15,13 @@
       "when": 1784211647954,
       "tag": "0001_solid_anthem",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1784537333672,
+      "tag": "0002_spooky_marauders",
+      "breakpoints": true
     }
   ]
 }

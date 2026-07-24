@@ -1,12 +1,12 @@
 // Recharts needs literal color values, not Tailwind classes — kept in sync with tailwind.config.ts
 // and statusTokens.ts so a chart segment always matches its badge's color everywhere else in the app.
 export const CHART_HEX: Record<string, string> = {
-  success: '#15803D',
-  warning: '#B45309',
-  info: '#1D4ED8',
-  danger: '#B91C1C',
-  question: '#6D28D9',
-  'neutral-status': '#475569',
+  success: '#16A34A',
+  warning: '#D97706',
+  info: '#2563EB',
+  danger: '#DC2626',
+  question: '#7C3AED',
+  'neutral-status': '#64748B',
 };
 
 export const TRACK_A_STATUS_HEX: Record<string, string> = {
@@ -33,4 +33,4 @@ export const AGE_BUCKET_HEX: Record<string, string> = {
   '>5d': CHART_HEX.danger,
 };
 
-export const PRIMARY_HEX = '#1C5573';
+export const PRIMARY_HEX = '#4F46E5';

@@ -14,9 +14,20 @@
 //   4. MBOM Missing           — no acumatica_mboms rows exist for (parent, branch)
 //   5. EBOM Revision Ahead    — an MBOM exists, but its revision differs from the 2BB side
 //   6. In Sync                — an MBOM exists and revisions match
-import { eq, and, sql } from 'drizzle-orm';
+import { eq, and, or, sql, desc } from 'drizzle-orm';
 import type { Database } from '../db/client.js';
-import { bomLinesCurrent, itemsCurrent, acumaticaItems, acumaticaMboms, auditLog, reviewQueue, bomCycleDetections } from '../db/schema.js';
+import {
+  bomLinesCurrent,
+  itemsCurrent,
+  acumaticaItems,
+  acumaticaMboms,
+  auditLog,
+  reviewQueue,
+  bomCycleDetections,
+  bomDeltaResults,
+  importBatches,
+  mbomManufacturingSteps,
+} from '../db/schema.js';
 
 export const DEFAULT_BRANCH = '1550';
 
@@ -164,13 +175,13 @@ export interface GetQueueOptions {
 }
 
 // Engineering-gates-Manufacturer visibility: a Manufacturer's Track B queue excludes any parent that
-// is itself a Track A candidate (a genuine open concern per trackA.classifyItem) but hasn't cleared
-// Engineering approval yet (prompt-new.md §8: "Engineer... is effectively a gate that must clear
-// before an item/BOM is visible to Manufacturing at all"). Parents that were never flagged as Track A
-// candidates in the first place (nothing for Engineering to review) are unaffected — the gate only
-// withholds items with an actual unresolved concern, not everything by default. Enforced here as a
-// query-level filter, not a route guard — a Manufacturer CAN reach the endpoint, but ungated records
-// are filtered out of the result set, not blocked at the door.
+// is itself a Track A candidate (a genuine open concern per trackA.classifyItem) but hasn't been
+// explicitly marked Ready for Manufacturing yet (a distinct, later step than Approve — see
+// trackA.markReadyForManufacturing). Parents that were never flagged as Track A candidates in the
+// first place (nothing for Engineering to review) are unaffected — the gate only withholds items
+// with an actual unresolved concern, not everything by default. Enforced here as a query-level
+// filter, not a route guard — a Manufacturer CAN reach the endpoint, but ungated records are
+// filtered out of the result set, not blocked at the door.
 export async function getComparisonQueue(db: Database, options: GetQueueOptions = {}): Promise<TrackBClassification[]> {
   const branch = options.branch ?? DEFAULT_BRANCH;
   const parents = await listEbomParents(db);
@@ -193,7 +204,7 @@ export async function getComparisonQueue(db: Database, options: GetQueueOptions 
     }
     const [parentItem] = await db.select().from(itemsCurrent).where(eq(itemsCurrent.partNumber, c.parentPartNumber));
     const [review] = parentItem ? await db.select().from(reviewQueue).where(eq(reviewQueue.itemId, parentItem.itemId)).limit(1) : [];
-    if (review?.status === 'approved') gated.push(c);
+    if (review?.readyForManufacturingAt != null) gated.push(c);
   }
   return gated;
 }
@@ -261,7 +272,7 @@ export function buildDraftMbom(classification: TrackBClassification): { parentPa
 export interface RecordTrackBDecisionInput {
   parentPartNumber: string;
   branch?: string;
-  action: 'Manually Deferred' | 'Resume Review';
+  action: 'Manually Deferred' | 'Resume Review' | 'Ready for Export' | 'Not Ready';
   reason?: string;
   followUpDate?: string;
   reviewer: string;
@@ -281,5 +292,118 @@ export async function recordTrackBDecision(db: Database, input: RecordTrackBDeci
     actor: input.reviewer,
     reason: input.reason ?? null,
     followUpDate: input.followUpDate ?? null,
+  });
+}
+
+export type ExportReadiness = 'ready' | 'not_ready';
+
+// "Mark MBOMs as ready for Export to Acumatica or Not Ready" — a hard gate on Import Execution
+// (services/importExecution.ts), not just an informational label. Reuses audit_log as the single
+// source of truth exactly like "Manually Deferred" already does, via its own targeted query rather
+// than the "latest row overall" one so the two concerns never cross-contaminate. Defaults to
+// 'not_ready' (nothing exports until explicitly marked, matching the MVP doc's "never automatic").
+export async function getExportReadiness(db: Database, parentPartNumber: string, branch = DEFAULT_BRANCH): Promise<ExportReadiness> {
+  const [row] = await db
+    .select()
+    .from(auditLog)
+    .where(
+      and(
+        eq(auditLog.track, 'B'),
+        eq(auditLog.entityKey, entityKey(parentPartNumber, branch)),
+        or(eq(auditLog.action, 'Ready for Export'), eq(auditLog.action, 'Not Ready')),
+      ),
+    )
+    .orderBy(desc(auditLog.id))
+    .limit(1);
+  return row?.action === 'Ready for Export' ? 'ready' : 'not_ready';
+}
+
+export interface BomRevisionEntry {
+  batchId: string;
+  sourceDate: string;
+  status: string;
+  matchProvenance: string;
+  matchConfidence: string | null;
+  fieldDiffs: unknown;
+}
+
+// See all revisions of the EBOM for comparison (docs) — bom_delta_results already accumulates one
+// row per batch this parent appeared in; this reads that history back in order.
+export async function getBomRevisionHistory(db: Database, parentPartNumber: string): Promise<BomRevisionEntry[]> {
+  const rows = await db
+    .select({
+      batchId: bomDeltaResults.batchId,
+      sourceDate: importBatches.sourceDate,
+      status: bomDeltaResults.status,
+      matchProvenance: bomDeltaResults.matchProvenance,
+      matchConfidence: bomDeltaResults.matchConfidence,
+      fieldDiffs: bomDeltaResults.fieldDiffs,
+    })
+    .from(bomDeltaResults)
+    .innerJoin(importBatches, eq(importBatches.batchId, bomDeltaResults.batchId))
+    .where(eq(bomDeltaResults.parentPartNumber, parentPartNumber))
+    .orderBy(desc(importBatches.sourceDate));
+
+  return rows;
+}
+
+export interface ManufacturingStepInput {
+  operationSequence: string;
+  workCenter: string;
+  description?: string;
+  setupRunMinutes?: number;
+}
+
+// Manufacturer-entered manufacturing-process steps for converting an EBOM into an MBOM (docs) — the
+// bridge never auto-authors routing/work-center data (docs/mvp_source.md §2/§12), so these rows only
+// exist once a human enters them.
+export async function listManufacturingSteps(db: Database, parentPartNumber: string, branch = DEFAULT_BRANCH) {
+  return db
+    .select()
+    .from(mbomManufacturingSteps)
+    .where(and(eq(mbomManufacturingSteps.parentPartNumber, parentPartNumber), eq(mbomManufacturingSteps.branch, branch)))
+    .orderBy(mbomManufacturingSteps.operationSequence);
+}
+
+export async function addManufacturingStep(db: Database, parentPartNumber: string, branch: string | undefined, input: ManufacturingStepInput, actor: string) {
+  const resolvedBranch = branch ?? DEFAULT_BRANCH;
+  const [row] = await db
+    .insert(mbomManufacturingSteps)
+    .values({
+      parentPartNumber,
+      branch: resolvedBranch,
+      operationSequence: input.operationSequence,
+      workCenter: input.workCenter,
+      description: input.description ?? null,
+      setupRunMinutes: input.setupRunMinutes != null ? String(input.setupRunMinutes) : null,
+      createdBy: actor,
+    })
+    .returning();
+
+  await db.insert(auditLog).values({
+    track: 'B',
+    entityType: 'mbom_manufacturing_step',
+    entityKey: entityKey(parentPartNumber, resolvedBranch),
+    action: 'Add Manufacturing Step',
+    actor,
+    afterState: input,
+  });
+
+  return row;
+}
+
+export async function removeManufacturingStep(db: Database, id: number, actor: string) {
+  const [row] = await db.select().from(mbomManufacturingSteps).where(eq(mbomManufacturingSteps.id, id));
+  if (!row) throw new Error('Manufacturing step not found.');
+
+  await db.delete(mbomManufacturingSteps).where(eq(mbomManufacturingSteps.id, id));
+
+  await db.insert(auditLog).values({
+    track: 'B',
+    entityType: 'mbom_manufacturing_step',
+    entityKey: entityKey(row.parentPartNumber, row.branch),
+    action: 'Remove Manufacturing Step',
+    actor,
+    beforeState: { operationSequence: row.operationSequence, workCenter: row.workCenter },
   });
 }

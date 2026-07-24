@@ -13,6 +13,21 @@
 body {
   margin: 0;
   font-feature-settings: 'tnum' 1;
+  background: radial-gradient(120% 140% at 100% 0%, #EEF0FF 0%, #F5F6FA 45%, #F7F8FC 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: radial-gradient(120% 140% at 100% 0%, #1A1B2E 0%, #121320 45%, #0A0B12 100%);
+  }
+}
+
+:root[data-theme='dark'] body {
+  background: radial-gradient(120% 140% at 100% 0%, #1A1B2E 0%, #121320 45%, #0A0B12 100%);
+}
+
+:root[data-theme='light'] body {
+  background: radial-gradient(120% 140% at 100% 0%, #EEF0FF 0%, #F5F6FA 45%, #F7F8FC 100%);
 }
 
 .tabular-nums {

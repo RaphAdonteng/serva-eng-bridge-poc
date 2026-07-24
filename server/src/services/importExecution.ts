@@ -64,7 +64,12 @@ export async function executeImport(db: Database, acumatica: AcumaticaAdapter, s
   const classifications = (await Promise.all(parents.map((p) => trackB.classifyParent(db, p)))).filter(
     (c): c is trackB.TrackBClassification => Boolean(c),
   );
-  const importable = classifications.filter((c) => c.status === 'MBOM Missing' || c.status === 'EBOM Revision Ahead');
+  // Hard gate: only parents a Manufacturer has explicitly marked "Ready for Export" are included,
+  // never just anything eligible-by-status — matches the MVP doc's "reviewer-controlled, never
+  // automatic" principle (docs).
+  const eligible = classifications.filter((c) => c.status === 'MBOM Missing' || c.status === 'EBOM Revision Ahead');
+  const readiness = await Promise.all(eligible.map((c) => trackB.getExportReadiness(db, c.parentPartNumber, c.branch)));
+  const importable = eligible.filter((_, i) => readiness[i] === 'ready');
 
   const edges: BomEdge[] = importable.flatMap((c) => c.ebomLines.map((l) => ({ parent: c.parentPartNumber, component: l.componentPartNumber })));
   const { order, cycles, quarantined } = computeImportOrder(edges);

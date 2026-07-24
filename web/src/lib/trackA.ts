@@ -6,12 +6,33 @@ export interface ItemClassification {
   itemId: string;
   description: string;
   uom: string | null;
+  original: { description: string; uom: string | null };
+  hasOverride: boolean;
   deltaStatus: string | null;
   isCandidate: boolean;
   matchedRules: string[];
   acumaticaMatch: { description: string | null; revision: string | null } | null;
   mismatchDetails: string[];
-  latestDecision: { status: string; assignedReviewer: string | null; decisionReason: string | null; followUpDate: string | null; ownerOrQuestion: string | null } | null;
+  latestDecision:
+    | { status: string; assignedReviewer: string | null; decisionReason: string | null; followUpDate: string | null; ownerOrQuestion: string | null; readyForManufacturingAt: string | null }
+    | null;
+}
+
+export interface BomComparisonSummary {
+  status: string;
+  ebomRevision: string | null;
+  lineDiff: { componentPartNumber: string; inEbom: boolean; inMbom: boolean; ebomQty: number | null; mbomQty: number | null; qtyMismatch: boolean }[];
+}
+
+export interface ItemLookupResult extends ItemClassification {
+  bomComparison: BomComparisonSummary | null;
+}
+
+export interface ItemRevisionEntry {
+  batchId: string;
+  sourceDate: string;
+  status: string;
+  fieldDiffs: unknown;
 }
 
 export const DECISIONS = ['Approve', 'Reject', 'Defer', 'Needs Clarification', 'Promote Exception'] as const;
@@ -25,11 +46,42 @@ export function useExcludedQueue() {
 }
 
 export function useItemLookup(partNumber: string | undefined) {
-  return useQuery<ItemClassification>({
+  return useQuery<ItemLookupResult>({
     queryKey: ['track-a', 'lookup', partNumber],
     queryFn: () => api.get(`/track-a/lookup/${encodeURIComponent(partNumber!)}`),
     enabled: Boolean(partNumber),
     retry: false,
+  });
+}
+
+export function useItemRevisionHistory(partNumber: string | undefined) {
+  return useQuery<ItemRevisionEntry[]>({
+    queryKey: ['track-a', 'revisions', partNumber],
+    queryFn: () => api.get(`/track-a/revisions/${encodeURIComponent(partNumber!)}`),
+    enabled: Boolean(partNumber),
+  });
+}
+
+export function useUpdateItem() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ partNumber, ...body }: { partNumber: string; description?: string; uom?: string }) => api.put(`/track-a/items/${encodeURIComponent(partNumber)}`, body),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['track-a'] });
+      queryClient.invalidateQueries({ queryKey: ['track-a', 'lookup', variables.partNumber] });
+    },
+  });
+}
+
+export function useMarkReadyForManufacturing() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (partNumber: string) => api.post('/track-a/ready-for-manufacturing', { partNumber }),
+    onSuccess: (_data, partNumber) => {
+      queryClient.invalidateQueries({ queryKey: ['track-a'] });
+      queryClient.invalidateQueries({ queryKey: ['track-a', 'lookup', partNumber] });
+      queryClient.invalidateQueries({ queryKey: ['track-b'] });
+    },
   });
 }
 

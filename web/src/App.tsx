@@ -8,6 +8,8 @@ import { ManufacturingDashboard } from './pages/ManufacturingDashboard.js';
 import { ManufacturingQueue } from './pages/ManufacturingQueue.js';
 import { AdminDashboard } from './pages/AdminDashboard.js';
 import { AdminConfig } from './pages/AdminConfig.js';
+import { AuditLog } from './pages/AuditLog.js';
+import { ImportExecution } from './pages/ImportExecution.js';
 
 function HomeRedirect() {
   const { user } = useAuth();
@@ -36,6 +38,8 @@ export default function App() {
           <Route path="/manufacturing/queue/:parentPartNumber?" element={<ManufacturingQueue />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/config" element={<AdminConfig />} />
+          <Route path="/admin/import" element={<ImportExecution />} />
+          <Route path="/audit-log" element={<AuditLog />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       )}

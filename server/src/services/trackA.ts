@@ -9,10 +9,11 @@
 //   Rule 2 (referenced on a released EBOM line): item appears as parent or component in bom_lines_current.
 //   Rule 3 (manually requested via lookup): not automatic — see lookupItem()/promoteException() below.
 //   Rule 4 (exists in Acumatica but mismatched): description/revision differs vs. acumatica_items.
-import { eq, or, sql } from 'drizzle-orm';
+import { eq, or, sql, desc } from 'drizzle-orm';
 import type { Database } from '../db/client.js';
-import { itemsCurrent, itemDeltaResults, bomLinesCurrent, acumaticaItems, reviewQueue, auditLog } from '../db/schema.js';
+import { itemsCurrent, itemDeltaResults, bomLinesCurrent, acumaticaItems, reviewQueue, auditLog, itemOverrides, importBatches } from '../db/schema.js';
 import { validateRecord, buildItemCandidate } from './validationEngine.js';
+import { notifyRole } from './notifications.js';
 
 export const DECISIONS = ['Approve', 'Reject', 'Defer', 'Needs Clarification', 'Promote Exception'] as const;
 export type Decision = (typeof DECISIONS)[number];
@@ -24,6 +25,8 @@ export interface ItemClassification {
   itemId: string;
   description: string;
   uom: string | null;
+  original: { description: string; uom: string | null };
+  hasOverride: boolean;
   deltaStatus: string | null;
   isCandidate: boolean;
   matchedRules: string[];
@@ -53,13 +56,17 @@ export async function classifyItem(db: Database, partNumber: string): Promise<It
     .limit(1);
 
   const [acumaticaMatch] = await db.select().from(acumaticaItems).where(eq(acumaticaItems.itemNumber, partNumber));
+  const [override] = await db.select().from(itemOverrides).where(eq(itemOverrides.partNumber, partNumber));
 
   const matchedRules: string[] = [];
   if (latestDelta && DELTA_WORTHY_STATUSES.has(latestDelta.status)) matchedRules.push('bronze_delta_worthy');
   if (onEbom) matchedRules.push('on_released_ebom');
 
+  const original2bbDescription = fullDescription(item);
+  const description = override?.description ?? original2bbDescription;
+  const uom = override?.uom ?? item.uom;
+
   const mismatchDetails: string[] = [];
-  const description = fullDescription(item);
   if (acumaticaMatch) {
     if ((acumaticaMatch.description || '') !== description) {
       mismatchDetails.push(`description differs: 2BB="${description}" vs Acumatica="${acumaticaMatch.description}"`);
@@ -74,7 +81,9 @@ export async function classifyItem(db: Database, partNumber: string): Promise<It
     partNumber,
     itemId: item.itemId,
     description,
-    uom: item.uom,
+    uom,
+    original: { description: original2bbDescription, uom: item.uom },
+    hasOverride: Boolean(override),
     deltaStatus: latestDelta?.status ?? null,
     isCandidate: matchedRules.length > 0,
     matchedRules,
@@ -116,7 +125,16 @@ export async function getExcludedQueue(db: Database) {
 export async function lookupItem(db: Database, partNumber: string) {
   const classification = await classifyItem(db, partNumber);
   if (!classification) return null;
-  return { ...classification, latestDecision: await getLatestReviewRow(db, partNumber) };
+
+  // Read-only "last MBOM in Acumatica" comparison, reusing Track B's own classification/line-diff
+  // logic rather than duplicating it — only present when this item is itself a BOM parent.
+  const trackB = await import('./trackB.js');
+  const parentClassification = await trackB.classifyParent(db, partNumber);
+  const bomComparison = parentClassification
+    ? { status: parentClassification.status, ebomRevision: parentClassification.ebomRevision, lineDiff: trackB.buildLineDiff(parentClassification) }
+    : null;
+
+  return { ...classification, latestDecision: await getLatestReviewRow(db, partNumber), bomComparison };
 }
 
 function validateDecisionInput(decision: Decision, input: { reason?: string; followUpDate?: string; ownerOrQuestion?: string }): string[] {
@@ -215,4 +233,104 @@ export async function recordDecision(db: Database, input: RecordDecisionInput) {
     followUpDate: input.followUpDate ?? null,
     ownerOrQuestion: input.ownerOrQuestion ?? null,
   });
+}
+
+export interface ItemOverrideInput {
+  description?: string;
+  uom?: string;
+}
+
+// Engineer field edits (docs: "an engineer should be able to... edit it where necessary"). Layered
+// on top of items_current rather than overwriting it — the 2BB source stays visible for comparison,
+// and buildItemCandidate() merges the override in before validation/export.
+export async function updateItemOverride(db: Database, partNumber: string, updates: ItemOverrideInput, actor: string) {
+  const [item] = await db.select().from(itemsCurrent).where(eq(itemsCurrent.partNumber, partNumber));
+  if (!item) throw new Error(`Item "${partNumber}" was not found.`);
+
+  const [existing] = await db.select().from(itemOverrides).where(eq(itemOverrides.partNumber, partNumber));
+  const before = existing ? { description: existing.description, uom: existing.uom } : { description: null, uom: null };
+
+  if (existing) {
+    await db
+      .update(itemOverrides)
+      .set({
+        description: updates.description ?? existing.description,
+        uom: updates.uom ?? existing.uom,
+        updatedBy: actor,
+        updatedAt: new Date(),
+      })
+      .where(eq(itemOverrides.id, existing.id));
+  } else {
+    await db.insert(itemOverrides).values({
+      partNumber,
+      description: updates.description ?? null,
+      uom: updates.uom ?? null,
+      updatedBy: actor,
+    });
+  }
+
+  await db.insert(auditLog).values({
+    track: 'A',
+    entityType: 'item',
+    entityKey: partNumber,
+    action: 'Edit Item',
+    actor,
+    beforeState: before,
+    afterState: { description: updates.description ?? before.description, uom: updates.uom ?? before.uom },
+  });
+
+  return lookupItem(db, partNumber);
+}
+
+// Distinct, explicit handoff step (docs: "mark an EBOM as ready for manufacturing and document when
+// forwarded to manufacturing with notification") — only callable once the item is already Approved,
+// and this (not the Approve status alone) is what gates Manufacturer visibility from here on.
+export async function markReadyForManufacturing(db: Database, partNumber: string, actor: string) {
+  const review = await getLatestReviewRow(db, partNumber);
+  if (!review || review.status !== 'approved') {
+    throw new Error('Only an Approved item can be marked Ready for Manufacturing.');
+  }
+
+  const now = new Date();
+  await db.update(reviewQueue).set({ readyForManufacturingAt: now }).where(eq(reviewQueue.id, review.id));
+
+  await db.insert(auditLog).values({
+    track: 'A',
+    entityType: 'item',
+    entityKey: partNumber,
+    action: 'Ready for Manufacturing',
+    actor,
+  });
+
+  const message = `${partNumber} was marked Ready for Manufacturing by ${actor}.`;
+  await notifyRole(db, 'manufacturer', { type: 'EBOM_READY_FOR_MFG', entityType: 'item', entityKey: partNumber, message });
+  await notifyRole(db, 'admin', { type: 'EBOM_READY_FOR_MFG', entityType: 'item', entityKey: partNumber, message });
+
+  return lookupItem(db, partNumber);
+}
+
+export interface ItemRevisionEntry {
+  batchId: string;
+  sourceDate: string;
+  status: string;
+  fieldDiffs: unknown;
+}
+
+// Compare with previous versions (docs): item_delta_results already accumulates one row per batch
+// this part number appeared in, each carrying its own fieldDiffs — this just reads that history back
+// in order, joined with import_batches for a human-readable date. No new schema needed.
+export async function getItemRevisionHistory(db: Database, partNumber: string): Promise<ItemRevisionEntry[]> {
+  const rows = await db
+    .select({
+      batchId: itemDeltaResults.batchId,
+      sourceDate: importBatches.sourceDate,
+      status: itemDeltaResults.status,
+      fieldDiffs: itemDeltaResults.fieldDiffs,
+    })
+    .from(itemDeltaResults)
+    .innerJoin(importBatches, eq(importBatches.batchId, itemDeltaResults.batchId))
+    .where(eq(itemDeltaResults.partNumber, partNumber))
+    .orderBy(desc(importBatches.sourceDate));
+
+  return rows;
 }

@@ -1,7 +1,11 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, ListChecks, Settings, LogOut } from 'lucide-react';
+import { NavLink, Outlet } from 'react-router-dom';
+import { LayoutDashboard, ListChecks, Settings, LogOut, Search, Bell, ChevronDown, Sun, Moon, ScrollText, UploadCloud } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
 import { useAuth } from '../lib/useAuth.js';
+import { useTheme } from '../lib/useTheme.js';
+import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead } from '../lib/notifications.js';
 import { cn } from '../lib/cn.js';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from './ui/DropdownMenu.js';
 
 const NAV_BY_ROLE: Record<string, { to: string; label: string; icon: typeof LayoutDashboard }[]> = {
   engineer: [
@@ -16,58 +20,209 @@ const NAV_BY_ROLE: Record<string, { to: string; label: string; icon: typeof Layo
     { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/engineering/queue', label: 'Item Review', icon: ListChecks },
     { to: '/manufacturing/queue', label: 'EBOM/MBOM Alignment', icon: ListChecks },
-    { to: '/admin/config', label: 'Configuration', icon: Settings },
   ],
 };
 
+const SYSTEM_NAV_BY_ROLE: Record<string, { to: string; label: string; icon: typeof LayoutDashboard }[]> = {
+  engineer: [{ to: '/audit-log', label: 'Audit Log', icon: ScrollText }],
+  manufacturer: [{ to: '/audit-log', label: 'Audit Log', icon: ScrollText }],
+  admin: [
+    { to: '/admin/config', label: 'Configuration', icon: Settings },
+    { to: '/admin/import', label: 'Import Execution', icon: UploadCloud },
+    { to: '/audit-log', label: 'Audit Log', icon: ScrollText },
+  ],
+};
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/);
+  return (parts[0]?.[0] ?? '').concat(parts[1]?.[0] ?? '').toUpperCase();
+}
+
+function NotificationBell() {
+  const { data: items } = useNotifications();
+  const markRead = useMarkNotificationRead();
+  const markAllRead = useMarkAllNotificationsRead();
+  const unreadCount = items?.filter((n) => !n.read).length ?? 0;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label="Notifications"
+          className="relative flex h-10 w-10 items-center justify-center rounded-xl text-neutral-500 transition-colors hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+        >
+          <Bell className="h-4 w-4" />
+          {unreadCount > 0 && (
+            <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-danger text-[9px] font-semibold text-white">
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
+          )}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-80 p-0">
+        <div className="flex items-center justify-between px-3 py-2.5">
+          <span className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">Notifications</span>
+          {unreadCount > 0 && (
+            <button className="text-xs font-medium text-primary-600 hover:underline" onClick={() => markAllRead.mutate()}>
+              Mark all read
+            </button>
+          )}
+        </div>
+        <DropdownMenuSeparator className="my-0" />
+        <div className="max-h-80 overflow-y-auto p-1.5">
+          {items && items.length > 0 ? (
+            items.map((n) => (
+              <button
+                key={n.id}
+                onClick={() => !n.read && markRead.mutate(n.id)}
+                className={cn(
+                  'flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800',
+                  !n.read && 'bg-primary-50 dark:bg-primary-600/10',
+                )}
+              >
+                {!n.read && <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-600" />}
+                <span className={cn('flex-1', n.read && 'pl-3.5 text-neutral-500 dark:text-neutral-400', !n.read && 'text-neutral-800 dark:text-neutral-100')}>
+                  {n.message}
+                  <div className="mt-0.5 text-[11px] text-neutral-400">{formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}</div>
+                </span>
+              </button>
+            ))
+          ) : (
+            <p className="px-2.5 py-4 text-center text-xs text-neutral-400">No notifications yet.</p>
+          )}
+        </div>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function NavItem({ to, label, icon: Icon }: { to: string; label: string; icon: typeof LayoutDashboard }) {
+  return (
+    <NavLink
+      to={to}
+      end={to === '/engineering' || to === '/manufacturing' || to === '/admin'}
+      className={({ isActive }) =>
+        cn(
+          'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800',
+          isActive && 'bg-primary-600 text-white shadow-card hover:bg-primary-600 dark:bg-primary-600 dark:hover:bg-primary-600',
+        )
+      }
+    >
+      <Icon className="h-4 w-4" />
+      {label}
+    </NavLink>
+  );
+}
+
 export function AppShell() {
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { theme, toggleTheme } = useTheme();
+
+  // Hard navigation, not react-router's navigate(): logout must land on a completely fresh app boot
+  // (fresh QueryClient, no chance of a stale cached user racing the redirect and bouncing back).
+  const switchUser = () => logout.mutate(undefined, { onSuccess: () => (window.location.href = '/login') });
 
   if (!user) return null;
   const primaryRole = user.roles.includes('admin') ? 'admin' : user.roles[0];
   const navItems = NAV_BY_ROLE[primaryRole] ?? [];
+  const systemNavItems = SYSTEM_NAV_BY_ROLE[primaryRole] ?? [];
 
   return (
-    <div className="flex h-screen flex-col bg-neutral-50 dark:bg-neutral-950">
-      <header className="flex h-14 items-center justify-between border-b border-neutral-200 bg-primary-700 px-5 dark:border-neutral-800">
-        <div className="flex items-center gap-3">
-          <span className="font-display text-base font-semibold text-white">Serva Engineering Bridge</span>
-          <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-white/90">
-            {primaryRole}
-          </span>
-        </div>
-        <div className="flex items-center gap-3 text-sm text-white/90">
-          <span>{user.displayName}</span>
-          <button
-            className="flex items-center gap-1 rounded-sm px-2 py-1 hover:bg-white/10"
-            onClick={() => logout.mutate(undefined, { onSuccess: () => navigate('/login') })}
-          >
-            <LogOut className="h-3.5 w-3.5" /> Switch user
-          </button>
-        </div>
-      </header>
-      <div className="flex flex-1 overflow-hidden">
-        <nav className="flex w-56 shrink-0 flex-col gap-1 border-r border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
-          {navItems.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800',
-                  isActive && 'bg-primary-100 text-primary-700 dark:bg-neutral-800 dark:text-white',
-                )
-              }
+    <div className="flex h-screen items-stretch p-3">
+      <div className="flex w-full overflow-hidden rounded-3xl bg-white shadow-floating dark:bg-neutral-900">
+        <aside className="flex w-64 shrink-0 flex-col border-r border-neutral-100 dark:border-neutral-800">
+          <div className="flex h-16 items-center gap-2.5 px-5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 font-display text-sm font-bold text-white">
+              SB
+            </div>
+            <div className="leading-tight">
+              <div className="font-display text-sm font-semibold text-neutral-900 dark:text-white">Serva Bridge</div>
+              <div className="text-[11px] uppercase tracking-wide text-neutral-400">{primaryRole}</div>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-3 pb-4 pt-2">
+            <div className="px-2.5 pb-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">Main menu</div>
+            <nav className="flex flex-col gap-1">
+              {navItems.map((item) => (
+                <NavItem key={item.to} {...item} />
+              ))}
+            </nav>
+
+            {systemNavItems.length > 0 && (
+              <>
+                <div className="mt-5 px-2.5 pb-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">System</div>
+                <nav className="flex flex-col gap-1">
+                  {systemNavItems.map((item) => (
+                    <NavItem key={item.to} {...item} />
+                  ))}
+                </nav>
+              </>
+            )}
+          </div>
+
+          <div className="border-t border-neutral-100 p-3 dark:border-neutral-800">
+            <button
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-danger dark:text-neutral-400 dark:hover:bg-neutral-800"
+              onClick={switchUser}
             >
-              <Icon className="h-4 w-4" />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-        <main className="flex-1 overflow-y-auto p-6">
-          <Outlet />
-        </main>
+              <LogOut className="h-4 w-4" /> Switch user
+            </button>
+          </div>
+        </aside>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-neutral-100 px-6 dark:border-neutral-800">
+            <div className="relative w-full max-w-sm">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+              <input
+                type="text"
+                placeholder="Search item or parent number…"
+                className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 text-sm text-neutral-700 placeholder:text-neutral-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
+              />
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                aria-label="Toggle theme"
+                onClick={toggleTheme}
+                className="flex h-10 w-10 items-center justify-center rounded-xl text-neutral-500 transition-colors hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+              >
+                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+
+              <NotificationBell />
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex items-center gap-2 rounded-xl py-1.5 pl-1.5 pr-2.5 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-semibold text-primary-700 dark:bg-neutral-700 dark:text-white">
+                      {initials(user.displayName)}
+                    </div>
+                    <span className="text-left leading-tight">
+                      <span className="block text-sm font-semibold text-neutral-800 dark:text-neutral-100">{user.displayName}</span>
+                      <span className="block text-[11px] capitalize text-neutral-400">{primaryRole}</span>
+                    </span>
+                    <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={switchUser}>
+                    <LogOut className="h-4 w-4" /> Switch user
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </header>
+
+          <main className="flex-1 overflow-y-auto bg-neutral-50/60 p-6 dark:bg-neutral-950/40">
+            <Outlet />
+          </main>
+        </div>
       </div>
     </div>
   );

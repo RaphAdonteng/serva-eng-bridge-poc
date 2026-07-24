@@ -12,6 +12,7 @@ import { buildDashboardsRouter } from './routes/dashboards.js';
 import { buildAdminRouter } from './routes/admin.js';
 import { buildImportExecutionRouter } from './routes/importExecution.js';
 import { buildAuditRouter } from './routes/audit.js';
+import { buildNotificationsRouter } from './routes/notifications.js';
 
 // pino-http ships CJS-style `export =` typings that don't interop cleanly under NodeNext ESM;
 // loading it via createRequire sidesteps that friction without pulling in a second HTTP logger.
@@ -36,6 +37,7 @@ app.use('/api/dashboards', buildDashboardsRouter(db));
 app.use('/api/admin', buildAdminRouter(db));
 app.use('/api/import', buildImportExecutionRouter(db, acumatica));
 app.use('/api/audit', buildAuditRouter(db));
+app.use('/api/notifications', buildNotificationsRouter(db));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 
