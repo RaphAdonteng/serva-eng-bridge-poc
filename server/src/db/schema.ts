@@ -317,6 +317,11 @@ export const itemOverrides = pgTable('item_overrides', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Acumatica-side / user-entered item attributes (item-bridge-poc-revision-plan.md §3) — layered on
+// top of items_current exactly like item_overrides, since these fields are never 2BB-sourced (Item
+// Class/Posting Class/Type/Is a Kit/Valuation Method/Tax Category/Lot-Serial Class/UOM sub-fields/
+// Revision Number). Item Class and Lot/Serial Class have a derived-default rule keyed off Valuation
+// Method (services/itemAttributes.ts deriveDefaults()) but always stay user-overridable.
 export const itemAcumaticaAttributes = pgTable('item_acumatica_attributes', {
   id: bigserial('id', { mode: 'number' }).primaryKey(),
   partNumber: text('part_number').notNull().unique(),
@@ -386,6 +391,12 @@ export const mbomManufacturingSteps = pgTable(
   }),
 );
 
+// ---------------------------------------------------------------------------
+// EBOM -> MBOM builder (item-bridge-poc-revision-plan.md §4) — new, additive UI surface, not a
+// modification of mbom_manufacturing_steps/bom_alignment_queue above. Work centers organize MBOM
+// parts per branch; sub-sequences are operations under a work center (Acumatica has no native
+// subsequence field and auto-renumbers on production-order conversion — sequenceNumber here is this
+// build's own bridge-side numbering, surfaced with a UI note per the revision plan).
 export const workCenters = pgTable(
   'work_centers',
   {
@@ -396,7 +407,9 @@ export const workCenters = pgTable(
     createdBy: text('created_by').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => ({ branchNameUnique: uniqueIndex('uq_work_centers_branch_name').on(table.branch, table.name) }),
+  (table) => ({
+    branchNameUnique: uniqueIndex('uq_work_centers_branch_name').on(table.branch, table.name),
+  }),
 );
 
 export const mbomSubSequences = pgTable(
@@ -406,13 +419,17 @@ export const mbomSubSequences = pgTable(
     workCenterId: bigint('work_center_id', { mode: 'number' })
       .notNull()
       .references(() => workCenters.id),
-    sequenceNumber: integer('sequence_number').notNull(),
+    sequenceNumber: integer('sequence_number').notNull(), // 10, 11, 12... within the work center
     description: text('description'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => ({ workCenterSeqUnique: uniqueIndex('uq_mbom_sub_sequences_wc_seq').on(table.workCenterId, table.sequenceNumber) }),
+  (table) => ({
+    workCenterSeqUnique: uniqueIndex('uq_mbom_sub_sequences_wc_seq').on(table.workCenterId, table.sequenceNumber),
+  }),
 );
 
+// One row per EBOM component under a given (parent, branch) MBOM-in-progress. workCenterId null =
+// still on the Step 8 "unassigned parts" list.
 export const mbomComponentAssignments = pgTable(
   'mbom_component_assignments',
   {
@@ -422,7 +439,7 @@ export const mbomComponentAssignments = pgTable(
     componentPartNumber: text('component_part_number').notNull(),
     workCenterId: bigint('work_center_id', { mode: 'number' }).references(() => workCenters.id),
     subSequenceId: bigint('sub_sequence_id', { mode: 'number' }).references(() => mbomSubSequences.id),
-    isOutsideProcess: boolean('is_outside_process').notNull().default(false),
+    isOutsideProcess: boolean('is_outside_process').notNull().default(false), // flag stub, §12 — no handling logic yet
     updatedBy: text('updated_by').notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

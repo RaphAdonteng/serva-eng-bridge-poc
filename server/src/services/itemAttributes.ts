@@ -1,25 +1,24 @@
-// Section 3 field set (item-bridge-poc-revision-plan.md) — Acumatica-side item attributes layered
-// on top of the pristine 2BB-sourced items_current record, same pattern as item_overrides.
+// Acumatica-side item attributes (item-bridge-poc-revision-plan.md §3) — layered on top of the
+// pristine 2BB-sourced items_current record, same pattern as item_overrides.
 import { eq } from 'drizzle-orm';
 import type { Database } from '../db/client.js';
 import { itemAcumaticaAttributes } from '../db/schema.js';
 
 export const VALUATION_METHODS = ['Average', 'Specific'] as const;
+export type ValuationMethod = (typeof VALUATION_METHODS)[number];
 
 export interface DerivedDefaults {
   itemClass: string;
   lotSerialClass: string;
 }
 
-// Placeholder rule (item-bridge-poc-revision-plan.md §6 open question) — always user-overridable.
-export function deriveDefaults(valuationMethod: string | undefined): DerivedDefaults {
-  if (valuationMethod === 'Specific') return { itemClass: 'Serialized Stock Item', lotSerialClass: 'Serial Numbered' };
+// Placeholder derivation rule (revision plan §6, open question — real rule TBD from Jeffrey/God
+// Save). Always user-overridable; never locks the dropdown.
+export function deriveDefaults(valuationMethod: string | null | undefined): DerivedDefaults {
+  if (valuationMethod === 'Specific') {
+    return { itemClass: 'Serialized Stock Item', lotSerialClass: 'Serial Numbered' };
+  }
   return { itemClass: 'Standard Stock Item', lotSerialClass: 'Not Tracked' };
-}
-
-export async function getItemAttributes(db: Database, partNumber: string) {
-  const [row] = await db.select().from(itemAcumaticaAttributes).where(eq(itemAcumaticaAttributes.partNumber, partNumber));
-  return row ?? null;
 }
 
 export interface ItemAttributesInput {
@@ -36,18 +35,40 @@ export interface ItemAttributesInput {
   revisionNumber?: string;
 }
 
-// UOM 3-way default: Sales/Purchase Unit default to Base Unit unless explicitly set different.
-export async function upsertItemAttributes(db: Database, partNumber: string, input: ItemAttributesInput, actor: string) {
-  const salesUnit = input.salesUnit ?? input.baseUnit;
-  const purchaseUnit = input.purchaseUnit ?? input.baseUnit;
+export async function getItemAttributes(db: Database, partNumber: string) {
+  const [row] = await db.select().from(itemAcumaticaAttributes).where(eq(itemAcumaticaAttributes.partNumber, partNumber));
+  return row ?? null;
+}
 
-  await db
-    .insert(itemAcumaticaAttributes)
-    .values({ partNumber, ...input, salesUnit, purchaseUnit, updatedBy: actor })
-    .onConflictDoUpdate({
-      target: itemAcumaticaAttributes.partNumber,
-      set: { ...input, salesUnit, purchaseUnit, updatedBy: actor, updatedAt: new Date() },
-    });
+export async function upsertItemAttributes(db: Database, partNumber: string, input: ItemAttributesInput, actor: string) {
+  const [existing] = await db.select().from(itemAcumaticaAttributes).where(eq(itemAcumaticaAttributes.partNumber, partNumber));
+
+  // UOM defaulting rule (§3): Sales/Purchase Unit default to Base Unit unless explicitly different.
+  const baseUnit = input.baseUnit ?? existing?.baseUnit ?? null;
+  const salesUnit = input.salesUnit ?? existing?.salesUnit ?? baseUnit;
+  const purchaseUnit = input.purchaseUnit ?? existing?.purchaseUnit ?? baseUnit;
+
+  const values = {
+    itemClass: input.itemClass ?? existing?.itemClass ?? null,
+    postingClass: input.postingClass ?? existing?.postingClass ?? null,
+    type: input.type ?? existing?.type ?? null,
+    isKit: input.isKit ?? existing?.isKit ?? false,
+    valuationMethod: input.valuationMethod ?? existing?.valuationMethod ?? null,
+    taxCategory: input.taxCategory ?? existing?.taxCategory ?? null,
+    lotSerialClass: input.lotSerialClass ?? existing?.lotSerialClass ?? null,
+    baseUnit,
+    salesUnit,
+    purchaseUnit,
+    revisionNumber: input.revisionNumber ?? existing?.revisionNumber ?? null,
+    updatedBy: actor,
+    updatedAt: new Date(),
+  };
+
+  if (existing) {
+    await db.update(itemAcumaticaAttributes).set(values).where(eq(itemAcumaticaAttributes.id, existing.id));
+  } else {
+    await db.insert(itemAcumaticaAttributes).values({ partNumber, ...values });
+  }
 
   return getItemAttributes(db, partNumber);
 }

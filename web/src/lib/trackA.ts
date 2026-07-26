@@ -22,12 +22,12 @@ export interface ItemClassification {
   uom: string | null;
   original: { description: string; uom: string | null };
   hasOverride: boolean;
+  attributes: ItemAttributesShape;
   deltaStatus: string | null;
   isCandidate: boolean;
   matchedRules: string[];
   acumaticaMatch: { description: string | null; revision: string | null } | null;
   mismatchDetails: string[];
-  attributes: ItemAttributesShape;
   latestDecision:
     | { status: string; assignedReviewer: string | null; decisionReason: string | null; followUpDate: string | null; ownerOrQuestion: string | null; readyForManufacturingAt: string | null }
     | null;

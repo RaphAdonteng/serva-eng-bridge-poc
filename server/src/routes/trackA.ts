@@ -2,8 +2,8 @@ import { Router } from 'express';
 import type { Database } from '../db/client.js';
 import * as trackA from '../services/trackA.js';
 import { buildApprovedImportCsv } from '../services/exportCsv.js';
+import { upsertItemAttributes, deriveDefaults, VALUATION_METHODS } from '../services/itemAttributes.js';
 import { requireRole } from '../middleware/auth.js';
-import * as itemAttributes from '../services/itemAttributes.js';
 
 function sendError(res: import('express').Response, status: number, err: unknown) {
   res.status(status).json({ error: err instanceof Error ? err.message : String(err) });
@@ -56,6 +56,23 @@ export function buildTrackARouter(db: Database): Router {
     res.json(await trackA.getItemRevisionHistory(db, req.params.partNumber));
   });
 
+  router.put('/attributes/:partNumber', requireRole('engineer', 'admin'), async (req, res) => {
+    try {
+      const row = await upsertItemAttributes(db, req.params.partNumber, req.body, req.user!.displayName);
+      res.json(row);
+    } catch (err) {
+      sendError(res, 400, err);
+    }
+  });
+
+  router.get('/attributes/derive-defaults', requireRole('engineer', 'admin'), (req, res) => {
+    res.json(deriveDefaults(req.query.valuationMethod as string | undefined));
+  });
+
+  router.get('/attributes/valuation-methods', requireRole('engineer', 'admin'), (_req, res) => {
+    res.json(VALUATION_METHODS);
+  });
+
   router.get('/export', requireRole('engineer', 'admin'), async (req, res) => {
     const { csv, includedCount, skipped } = await buildApprovedImportCsv(db);
     res.setHeader('X-Included-Count', String(includedCount));
@@ -66,22 +83,6 @@ export function buildTrackARouter(db: Database): Router {
       return res.send(csv);
     }
     res.json({ csv, includedCount, skipped });
-  });
-
-  router.put('/attributes/:partNumber', requireRole('engineer', 'admin'), async (req, res) => {
-    try {
-      res.json(await itemAttributes.upsertItemAttributes(db, req.params.partNumber, req.body, req.user!.displayName));
-    } catch (err) {
-      sendError(res, 400, err);
-    }
-  });
-
-  router.get('/attributes/derive-defaults', requireRole('engineer', 'admin'), (req, res) => {
-    res.json(itemAttributes.deriveDefaults(req.query.valuationMethod as string | undefined));
-  });
-
-  router.get('/attributes/valuation-methods', requireRole('engineer', 'admin'), (_req, res) => {
-    res.json(itemAttributes.VALUATION_METHODS);
   });
 
   return router;

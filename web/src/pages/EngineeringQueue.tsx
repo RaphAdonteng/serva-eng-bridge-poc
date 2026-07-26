@@ -409,8 +409,8 @@ function ItemAttributesForm({ partNumber, attributes }: { partNumber: string; at
             taxCategory: form.taxCategory ?? undefined,
             lotSerialClass: form.lotSerialClass ?? undefined,
             baseUnit: form.baseUnit ?? undefined,
-            salesUnit: form.salesUnit ?? undefined,
-            purchaseUnit: form.purchaseUnit ?? undefined,
+            salesUnit: uomDiffer ? (form.salesUnit ?? undefined) : (form.baseUnit ?? undefined),
+            purchaseUnit: uomDiffer ? (form.purchaseUnit ?? undefined) : (form.baseUnit ?? undefined),
             revisionNumber: form.revisionNumber ?? undefined,
           })
         }

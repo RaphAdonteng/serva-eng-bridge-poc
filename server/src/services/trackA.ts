@@ -42,12 +42,12 @@ export interface ItemClassification {
   uom: string | null;
   original: { description: string; uom: string | null };
   hasOverride: boolean;
+  attributes: ItemAttributesShape;
   deltaStatus: string | null;
   isCandidate: boolean;
   matchedRules: string[];
   acumaticaMatch: { description: string | null; revision: string | null } | null;
   mismatchDetails: string[];
-  attributes: ItemAttributesShape;
 }
 
 function fullDescription(row: { description1: string | null; description2: string | null; description3: string | null }): string {
@@ -73,7 +73,7 @@ export async function classifyItem(db: Database, partNumber: string): Promise<It
 
   const [acumaticaMatch] = await db.select().from(acumaticaItems).where(eq(acumaticaItems.itemNumber, partNumber));
   const [override] = await db.select().from(itemOverrides).where(eq(itemOverrides.partNumber, partNumber));
-  const itemAttrs = await getItemAttributes(db, partNumber);
+  const attributesRow = await getItemAttributes(db, partNumber);
 
   const matchedRules: string[] = [];
   if (latestDelta && DELTA_WORTHY_STATUSES.has(latestDelta.status)) matchedRules.push('bronze_delta_worthy');
@@ -101,24 +101,26 @@ export async function classifyItem(db: Database, partNumber: string): Promise<It
     uom,
     original: { description: original2bbDescription, uom: item.uom },
     hasOverride: Boolean(override),
+    attributes: {
+      itemClass: attributesRow?.itemClass ?? null,
+      postingClass: attributesRow?.postingClass ?? null,
+      type: attributesRow?.type ?? null,
+      isKit: attributesRow?.isKit ?? false,
+      valuationMethod: attributesRow?.valuationMethod ?? null,
+      taxCategory: attributesRow?.taxCategory ?? null,
+      lotSerialClass: attributesRow?.lotSerialClass ?? null,
+      baseUnit: attributesRow?.baseUnit ?? null,
+      salesUnit: attributesRow?.salesUnit ?? null,
+      purchaseUnit: attributesRow?.purchaseUnit ?? null,
+      // Revision Number is 2BB-sourced but stored as a custom attribute (no native Acumatica field,
+      // revision plan §3) — falls back to the existing 2BB-side revision field until explicitly set.
+      revisionNumber: attributesRow?.revisionNumber ?? item.itemField12Unknown ?? null,
+    },
     deltaStatus: latestDelta?.status ?? null,
     isCandidate: matchedRules.length > 0,
     matchedRules,
     acumaticaMatch: acumaticaMatch ? { description: acumaticaMatch.description, revision: acumaticaMatch.revision } : null,
     mismatchDetails,
-    attributes: {
-      itemClass: itemAttrs?.itemClass ?? null,
-      postingClass: itemAttrs?.postingClass ?? null,
-      type: itemAttrs?.type ?? null,
-      isKit: itemAttrs?.isKit ?? false,
-      valuationMethod: itemAttrs?.valuationMethod ?? null,
-      taxCategory: itemAttrs?.taxCategory ?? null,
-      lotSerialClass: itemAttrs?.lotSerialClass ?? null,
-      baseUnit: itemAttrs?.baseUnit ?? null,
-      salesUnit: itemAttrs?.salesUnit ?? null,
-      purchaseUnit: itemAttrs?.purchaseUnit ?? null,
-      revisionNumber: itemAttrs?.revisionNumber ?? item.itemField12Unknown ?? null,
-    },
   };
 }
 
