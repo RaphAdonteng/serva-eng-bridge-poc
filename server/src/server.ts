@@ -13,6 +13,8 @@ import { buildAdminRouter } from './routes/admin.js';
 import { buildImportExecutionRouter } from './routes/importExecution.js';
 import { buildAuditRouter } from './routes/audit.js';
 import { buildNotificationsRouter } from './routes/notifications.js';
+import { buildEbomBuilderRouter } from './routes/ebomBuilder.js';
+import { buildAcumaticaRouter } from './routes/acumatica.js';
 
 // pino-http ships CJS-style `export =` typings that don't interop cleanly under NodeNext ESM;
 // loading it via createRequire sidesteps that friction without pulling in a second HTTP logger.
@@ -38,6 +40,8 @@ app.use('/api/admin', buildAdminRouter(db));
 app.use('/api/import', buildImportExecutionRouter(db, acumatica));
 app.use('/api/audit', buildAuditRouter(db));
 app.use('/api/notifications', buildNotificationsRouter(db));
+app.use('/api/ebom-builder', buildEbomBuilderRouter(db));
+app.use('/api/acumatica', buildAcumaticaRouter(db));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 

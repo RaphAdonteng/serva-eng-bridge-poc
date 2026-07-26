@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.js';
 import { initTheme } from './lib/useTheme.js';
+import { ToastProvider } from './components/ui/Toast.js';
 import './index.css';
 
 initTheme();
@@ -15,7 +16,9 @@ const queryClient = new QueryClient({
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <BrowserRouter>
-      <App />
+      <ToastProvider>
+        <App />
+      </ToastProvider>
     </BrowserRouter>
   </QueryClientProvider>,
 );

@@ -317,6 +317,24 @@ export const itemOverrides = pgTable('item_overrides', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const itemAcumaticaAttributes = pgTable('item_acumatica_attributes', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  partNumber: text('part_number').notNull().unique(),
+  itemClass: text('item_class'),
+  postingClass: text('posting_class'),
+  type: text('type'), // Component part | Subassembly | Finished good
+  isKit: boolean('is_kit').notNull().default(false),
+  valuationMethod: text('valuation_method'), // Average | Specific
+  taxCategory: text('tax_category'),
+  lotSerialClass: text('lot_serial_class'),
+  baseUnit: text('base_unit'),
+  salesUnit: text('sales_unit'), // defaults to baseUnit unless explicitly different
+  purchaseUnit: text('purchase_unit'), // defaults to baseUnit unless explicitly different
+  revisionNumber: text('revision_number'), // custom attribute — no native Acumatica field
+  updatedBy: text('updated_by').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const bomAlignmentQueue = pgTable(
   'bom_alignment_queue',
   {
@@ -368,6 +386,51 @@ export const mbomManufacturingSteps = pgTable(
   }),
 );
 
+export const workCenters = pgTable(
+  'work_centers',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    branch: text('branch').notNull().default('1550'),
+    name: text('name').notNull(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdBy: text('created_by').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({ branchNameUnique: uniqueIndex('uq_work_centers_branch_name').on(table.branch, table.name) }),
+);
+
+export const mbomSubSequences = pgTable(
+  'mbom_sub_sequences',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    workCenterId: bigint('work_center_id', { mode: 'number' })
+      .notNull()
+      .references(() => workCenters.id),
+    sequenceNumber: integer('sequence_number').notNull(),
+    description: text('description'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({ workCenterSeqUnique: uniqueIndex('uq_mbom_sub_sequences_wc_seq').on(table.workCenterId, table.sequenceNumber) }),
+);
+
+export const mbomComponentAssignments = pgTable(
+  'mbom_component_assignments',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    parentPartNumber: text('parent_part_number').notNull(),
+    branch: text('branch').notNull().default('1550'),
+    componentPartNumber: text('component_part_number').notNull(),
+    workCenterId: bigint('work_center_id', { mode: 'number' }).references(() => workCenters.id),
+    subSequenceId: bigint('sub_sequence_id', { mode: 'number' }).references(() => mbomSubSequences.id),
+    isOutsideProcess: boolean('is_outside_process').notNull().default(false),
+    updatedBy: text('updated_by').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    componentUnique: uniqueIndex('uq_mbom_component_assignments').on(table.parentPartNumber, table.branch, table.componentPartNumber),
+  }),
+);
+
 export const exceptionLookupHistory = pgTable('exception_lookup_history', {
   id: bigserial('id', { mode: 'number' }).primaryKey(),
   partNumber: text('part_number').notNull(),
@@ -412,7 +475,7 @@ export const acumaticaItems = pgTable('acumatica_items', {
   activeStatus: text('active_status'),
   holdStatus: boolean('hold_status'),
   lastSyncedAt: timestamp('last_synced_at', { withTimezone: true }),
-  sourceMode: text('source_mode').notNull().default('MOCK'), // MOCK | API | MANUAL_FILE
+  sourceMode: text('source_mode').notNull().default('MOCK'), // MOCK | API | MANUAL_FILE | MANUAL_CREATE
 });
 
 export const acumaticaMboms = pgTable(

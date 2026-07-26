@@ -1,0 +1,291 @@
+// EBOM -> MBOM builder (item-bridge-poc-revision-plan.md §4) — new, additive workflow: load an EBOM
+// as a tree, check existence/sync against Acumatica per node, then organize components into
+// branch-scoped work centers with sub-sequences via drag-and-drop. Does not modify Track A/B.
+import { eq, and, inArray, sql } from 'drizzle-orm';
+import type { Database } from '../db/client.js';
+import { itemsCurrent, bomLinesCurrent, acumaticaItems, acumaticaMboms, workCenters, mbomSubSequences, mbomComponentAssignments } from '../db/schema.js';
+
+// Real branch/warehouse codes confirmed via serva_project_brief.md (SharePoint, Section 3 — Branch
+// / Location Structure): Calgary's WH code is 1550, Tulsa's is 455. These are the same "branch"
+// value used throughout acumatica_items/acumatica_mboms/the WO75742 BOM samples (all branch=1550) —
+// the code is the storage key, the name is what the UI shows. Only these two are real; other Serva
+// locations (Wichita Falls/450, Midland/465, Greensburg/467) aren't represented in any sample data.
+export const DEFAULT_BRANCH = '1550';
+export interface BranchOption {
+  code: string;
+  name: string;
+}
+export const BRANCHES: BranchOption[] = [
+  { code: '1550', name: 'Calgary' },
+  { code: '455', name: 'Tulsa' },
+];
+
+function fullDescription(row: { description1: string | null; description2: string | null; description3: string | null }): string {
+  return [row.description1, row.description2, row.description3].filter((s) => s && s.length > 0).join(' ');
+}
+
+export type MbomSyncStatus = 'missing' | 'in_sync' | 'out_of_sync' | null;
+
+export interface EbomTreeNode {
+  partNumber: string;
+  description: string | null;
+  quantityPer: number;
+  existsInAcumatica: boolean;
+  isSubAssembly: boolean;
+  mbomSyncStatus: MbomSyncStatus;
+  children: EbomTreeNode[];
+}
+
+// Depth-capped iterative-recursive walk over bom_lines_current (a generic parent/component edge
+// list already capable of representing an N-level tree). Existence check reuses acumatica_items;
+// sync check is a lightweight, self-contained revision comparison against acumatica_mboms (soft
+// warning only, per docs §5 — not the full trackB.classifyParent precedence, which also folds in
+// cycle-detection/zero-qty checks out of scope for a tree-annotation utility).
+export async function getEbomTree(db: Database, rootPartNumber: string, branch: string = DEFAULT_BRANCH, maxDepth = 12): Promise<EbomTreeNode | null> {
+  const visited = new Set<string>();
+
+  async function buildNode(partNumber: string, quantityPer: number, depth: number): Promise<EbomTreeNode> {
+    const [item] = await db.select().from(itemsCurrent).where(eq(itemsCurrent.partNumber, partNumber));
+    const [acumaticaItem] = await db.select().from(acumaticaItems).where(eq(acumaticaItems.itemNumber, partNumber));
+
+    const lines = depth < maxDepth && !visited.has(partNumber) ? await db.select().from(bomLinesCurrent).where(eq(bomLinesCurrent.parentPartNumber, partNumber)) : [];
+    visited.add(partNumber);
+
+    let mbomSyncStatus: MbomSyncStatus = null;
+    if (lines.length > 0) {
+      const mbomLines = await db.select().from(acumaticaMboms).where(and(eq(acumaticaMboms.parentItemNumber, partNumber), eq(acumaticaMboms.branch, branch)));
+      if (mbomLines.length === 0) {
+        mbomSyncStatus = 'missing';
+      } else {
+        const mbomRevisions = new Set(mbomLines.map((l) => l.mbomRevision));
+        const ebomRevision = item?.itemField12Unknown ?? null;
+        mbomSyncStatus = mbomRevisions.size === 1 && [...mbomRevisions][0] === ebomRevision ? 'in_sync' : 'out_of_sync';
+      }
+    }
+
+    const children = await Promise.all(lines.map((l) => buildNode(l.componentPartNumber, Number(l.quantityPer), depth + 1)));
+
+    return {
+      partNumber,
+      description: item ? fullDescription(item) : null,
+      quantityPer,
+      existsInAcumatica: Boolean(acumaticaItem),
+      isSubAssembly: lines.length > 0,
+      mbomSyncStatus,
+      children,
+    };
+  }
+
+  const [rootItem] = await db.select().from(itemsCurrent).where(eq(itemsCurrent.partNumber, rootPartNumber));
+  if (!rootItem) return null;
+  return buildNode(rootPartNumber, 1, 0);
+}
+
+export interface EbomRootOption {
+  partNumber: string;
+  description: string | null;
+  componentCount: number;
+}
+
+// Suggestions for the "root part number" combobox — any part number with EBOM children, biggest
+// assemblies first, so the flagship real samples (WO75742 and the daily-batch data) surface without
+// the user needing to already know a part number to type.
+export async function listEbomRoots(db: Database, limit = 50): Promise<EbomRootOption[]> {
+  const rows = await db
+    .select({ partNumber: bomLinesCurrent.parentPartNumber, componentCount: sql<number>`count(*)::int` })
+    .from(bomLinesCurrent)
+    .groupBy(bomLinesCurrent.parentPartNumber)
+    .orderBy(sql`count(*) desc`)
+    .limit(limit);
+
+  const partNumbers = rows.map((r) => r.partNumber);
+  // Only trust the description for unambiguous keys (see is_ambiguous_key on items_current) — a
+  // part number shared by multiple real Bronze rows has no single correct description to show.
+  const items = partNumbers.length
+    ? await db
+        .select()
+        .from(itemsCurrent)
+        .where(and(inArray(itemsCurrent.partNumber, partNumbers), eq(itemsCurrent.isAmbiguousKey, false)))
+    : [];
+  const descByPart = new Map(items.map((i) => [i.partNumber, fullDescription(i)]));
+
+  return rows.map((r) => ({ partNumber: r.partNumber, description: descByPart.get(r.partNumber) ?? null, componentCount: r.componentCount }));
+}
+
+export interface UnassignedComponent {
+  componentPartNumber: string;
+  description: string | null;
+  quantityPer: number;
+  uom: string | null;
+}
+
+// Step 8 — parts directly under the currently-selected assembly not yet dragged into a work center.
+export async function listUnassignedComponents(db: Database, parentPartNumber: string, branch: string = DEFAULT_BRANCH): Promise<UnassignedComponent[]> {
+  const lines = await db.select().from(bomLinesCurrent).where(eq(bomLinesCurrent.parentPartNumber, parentPartNumber));
+  const assignments = await db
+    .select()
+    .from(mbomComponentAssignments)
+    .where(and(eq(mbomComponentAssignments.parentPartNumber, parentPartNumber), eq(mbomComponentAssignments.branch, branch)));
+  const assignedSet = new Set(assignments.filter((a) => a.workCenterId != null).map((a) => a.componentPartNumber));
+
+  const unassignedLines = lines.filter((l) => !assignedSet.has(l.componentPartNumber));
+  return Promise.all(
+    unassignedLines.map(async (l) => {
+      const [item] = await db.select().from(itemsCurrent).where(eq(itemsCurrent.partNumber, l.componentPartNumber));
+      return { componentPartNumber: l.componentPartNumber, description: item ? fullDescription(item) : null, quantityPer: Number(l.quantityPer), uom: l.uom };
+    }),
+  );
+}
+
+// --- Work centers (Step 7) ---
+
+export async function listWorkCenters(db: Database, branch: string = DEFAULT_BRANCH) {
+  return db.select().from(workCenters).where(eq(workCenters.branch, branch)).orderBy(workCenters.sortOrder);
+}
+
+export async function createWorkCenter(db: Database, branch: string, name: string, actor: string) {
+  const existing = await listWorkCenters(db, branch);
+  const [row] = await db
+    .insert(workCenters)
+    .values({ branch, name, sortOrder: existing.length, createdBy: actor })
+    .returning();
+  return row;
+}
+
+// Deleting a work center un-assigns its components/sub-sequences rather than cascade-deleting the
+// underlying EBOM component rows — the part still exists in the EBOM, it just becomes unassigned.
+export async function deleteWorkCenter(db: Database, id: number) {
+  await db.update(mbomComponentAssignments).set({ workCenterId: null, subSequenceId: null }).where(eq(mbomComponentAssignments.workCenterId, id));
+  await db.delete(mbomSubSequences).where(eq(mbomSubSequences.workCenterId, id));
+  await db.delete(workCenters).where(eq(workCenters.id, id));
+}
+
+export async function reorderWorkCenters(db: Database, orderedIds: number[]) {
+  await Promise.all(orderedIds.map((id, index) => db.update(workCenters).set({ sortOrder: index }).where(eq(workCenters.id, id))));
+}
+
+// --- Sub-sequences (Step 10) ---
+
+export async function listSubSequences(db: Database, workCenterId: number) {
+  return db.select().from(mbomSubSequences).where(eq(mbomSubSequences.workCenterId, workCenterId)).orderBy(mbomSubSequences.sequenceNumber);
+}
+
+// Sequential numeric IDs (10, 11, 12...) under one work center — Acumatica has no native
+// subsequence field and auto-renumbers on production-order conversion (surfaced as a UI note).
+export async function addSubSequence(db: Database, workCenterId: number, description: string | undefined) {
+  const existing = await listSubSequences(db, workCenterId);
+  const nextSeq = existing.length === 0 ? 10 : Math.max(...existing.map((s) => s.sequenceNumber)) + 1;
+  const [row] = await db.insert(mbomSubSequences).values({ workCenterId, sequenceNumber: nextSeq, description: description ?? null }).returning();
+  return row;
+}
+
+export async function removeSubSequence(db: Database, id: number) {
+  await db.update(mbomComponentAssignments).set({ subSequenceId: null }).where(eq(mbomComponentAssignments.subSequenceId, id));
+  await db.delete(mbomSubSequences).where(eq(mbomSubSequences.id, id));
+}
+
+// --- Component assignment (Step 9) ---
+
+export interface AssignComponentInput {
+  parentPartNumber: string;
+  branch?: string;
+  componentPartNumber: string;
+  workCenterId?: number | null;
+  subSequenceId?: number | null;
+  isOutsideProcess?: boolean;
+}
+
+export async function assignComponent(db: Database, input: AssignComponentInput, actor: string) {
+  const branch = input.branch ?? DEFAULT_BRANCH;
+  const [existing] = await db
+    .select()
+    .from(mbomComponentAssignments)
+    .where(
+      and(
+        eq(mbomComponentAssignments.parentPartNumber, input.parentPartNumber),
+        eq(mbomComponentAssignments.branch, branch),
+        eq(mbomComponentAssignments.componentPartNumber, input.componentPartNumber),
+      ),
+    );
+
+  if (existing) {
+    await db
+      .update(mbomComponentAssignments)
+      .set({
+        workCenterId: input.workCenterId ?? null,
+        subSequenceId: input.subSequenceId ?? null,
+        isOutsideProcess: input.isOutsideProcess ?? existing.isOutsideProcess,
+        updatedBy: actor,
+        updatedAt: new Date(),
+      })
+      .where(eq(mbomComponentAssignments.id, existing.id));
+  } else {
+    await db.insert(mbomComponentAssignments).values({
+      parentPartNumber: input.parentPartNumber,
+      branch,
+      componentPartNumber: input.componentPartNumber,
+      workCenterId: input.workCenterId ?? null,
+      subSequenceId: input.subSequenceId ?? null,
+      isOutsideProcess: input.isOutsideProcess ?? false,
+      updatedBy: actor,
+    });
+  }
+}
+
+export interface ComponentAssignmentDetail {
+  id: number;
+  parentPartNumber: string;
+  branch: string;
+  componentPartNumber: string;
+  workCenterId: number | null;
+  subSequenceId: number | null;
+  isOutsideProcess: boolean;
+  description: string | null;
+  quantityPer: number;
+  uom: string | null;
+}
+
+export interface WorkCenterWithAssignments {
+  id: number;
+  branch: string;
+  name: string;
+  sortOrder: number;
+  subSequences: (typeof mbomSubSequences.$inferSelect)[];
+  components: ComponentAssignmentDetail[];
+}
+
+// The MBOM view (Step 6/7/8) — work centers for the branch, each with its sub-sequences and the
+// components currently assigned to it under this parent. Assignments are enriched with
+// description/qty/uom (same lookup shape as listUnassignedComponents) so the table-like MBOM view
+// can render full rows without a second round trip per component.
+export async function getMbomView(db: Database, parentPartNumber: string, branch: string = DEFAULT_BRANCH): Promise<WorkCenterWithAssignments[]> {
+  const centers = await listWorkCenters(db, branch);
+  const assignments = await db
+    .select()
+    .from(mbomComponentAssignments)
+    .where(and(eq(mbomComponentAssignments.parentPartNumber, parentPartNumber), eq(mbomComponentAssignments.branch, branch)));
+
+  const lines = await db.select().from(bomLinesCurrent).where(eq(bomLinesCurrent.parentPartNumber, parentPartNumber));
+  const lineByComponent = new Map(lines.map((l) => [l.componentPartNumber, l]));
+
+  const detailed: ComponentAssignmentDetail[] = await Promise.all(
+    assignments.map(async (a) => {
+      const line = lineByComponent.get(a.componentPartNumber);
+      const [item] = await db.select().from(itemsCurrent).where(eq(itemsCurrent.partNumber, a.componentPartNumber));
+      return {
+        ...a,
+        description: item ? fullDescription(item) : null,
+        quantityPer: line ? Number(line.quantityPer) : 0,
+        uom: line?.uom ?? null,
+      };
+    }),
+  );
+
+  return Promise.all(
+    centers.map(async (wc) => ({
+      ...wc,
+      subSequences: await listSubSequences(db, wc.id),
+      components: detailed.filter((a) => a.workCenterId === wc.id),
+    })),
+  );
+}

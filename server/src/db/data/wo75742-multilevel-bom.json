@@ -1,0 +1,4590 @@
+{
+ "lines": [
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "3000256",
+   "description": "STRAP WINCH 4IN J-HOOK 15FT",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "3000409",
+   "description": "MANIFOLD HYD ROTARY DSTI",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "3000574",
+   "description": "PIN HYD CYL LVL WIND ASM",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "3000629",
+   "description": "BOLTABLE PIN WLDMT LONG",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "3000629",
+   "componentPartNumber": "3000630",
+   "description": "BOLTABLE PIN HEAD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "3000629",
+   "componentPartNumber": "3001627",
+   "description": "PIN MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "3000824",
+   "description": "PIN RETAINER 1\"",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000002970",
+   "description": "RING, RETAINER SHAFT SPHERICAL",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000011618",
+   "description": "COUNTER HEAD POST WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000011618",
+   "componentPartNumber": "7000011631",
+   "description": "PIPE, POGO STICK MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000011618",
+   "componentPartNumber": "7000011619",
+   "description": "STOP POGO STICK",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000011618",
+   "componentPartNumber": "7000012087",
+   "description": "EYE, WELD ON STEEL TIE DOWN",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000014122",
+   "description": "SHIM KIT PLANETARY REEL",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000018112",
+   "description": "CYL HYD 3.25\" BORE 1.75\" ROD",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000018113",
+   "description": "END, CYL LEVELWIND MACH",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000018540",
+   "description": "SENSOR, RND POSITION PV ASSY",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000018540",
+   "componentPartNumber": "285705",
+   "description": "SWITCH PROXIMITY 2 WIRE DC 1\"L",
+   "quantityPer": 0,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000018540",
+   "componentPartNumber": "7000018539",
+   "description": "FORMING, RND SENSOR POSITION",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000018540",
+   "componentPartNumber": "7000018541",
+   "description": "PANEL, POSITION INDICATOR",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000018540",
+   "componentPartNumber": "7000018599",
+   "description": "POINTER, POSITION SENSOR",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000018540",
+   "componentPartNumber": "7000018670",
+   "description": "SCREW, SET SOCKET 3/8\"-16 X 1\"",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000018540",
+   "componentPartNumber": "7000018671",
+   "description": "SCREW, SET SOCKET 1/4\"-20 X",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000018540",
+   "componentPartNumber": "7000018678",
+   "description": "COUPLER, POSITION INDICATOR",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000021613",
+   "description": "SPROCKET, DRIVE 16T H100-3",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000027622",
+   "description": "PIN, 1\" X 2-5/8 SNAP RING",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000027623",
+   "description": "PIN, 1\" X 5-1/2 SNAP RING",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000027637",
+   "description": "CYL, HYD 2.5B X 4\" ST TRUNNION",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000027638",
+   "description": "LUG, CYL 7/8-14 X 1\" PIN",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000030119",
+   "description": "RING, COLLAR COUNTER HEAD POST",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000031052",
+   "description": "PLATE, BULKHEAD SS STORAGE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000034711",
+   "description": "BASE TUBE MOUNT WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000034711",
+   "componentPartNumber": "7000034712",
+   "description": "PLATE BASE TUBE MOUNT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000034711",
+   "componentPartNumber": "7000034714",
+   "description": "PLATE MAIN TUBE MOUNT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000034711",
+   "componentPartNumber": "7000034713",
+   "description": "PLATE GUSSET TUBE MOUNT",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000034715",
+   "description": "GUIDE TUBE WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000034715",
+   "componentPartNumber": "7000034716",
+   "description": "PLATE BASE GUIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000034715",
+   "componentPartNumber": "7000034717",
+   "description": "PLATE SADDLE GUIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000034759",
+   "description": "BEARING, ROLLER 125K ASSY",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000034759",
+   "componentPartNumber": "7000034760",
+   "description": "HOUSING, BEARING LIFT MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000034759",
+   "componentPartNumber": "7000002932",
+   "description": "RING, RETAINER BEARING SEAL",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000034759",
+   "componentPartNumber": "7000002930",
+   "description": "BEARING, SPH ROLLER 320X440X90",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000034759",
+   "componentPartNumber": "7000002933",
+   "description": "SEAL, POLYPAK SPP MOLYTHANE",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000034759",
+   "componentPartNumber": "7000035214",
+   "description": "SERIAL PLATE, FOR 7000034760",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000036000",
+   "description": "COUNTER HEAD HD, IMPERIAL ASSY",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "299677",
+   "description": "PIN WIRE LOCK 3/8 X 1-3/8",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "300822",
+   "description": "SPRING-EXTENSION 5-1/2IN",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000017451",
+   "description": "WASHER, SPRING 3/4\"",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036001",
+   "description": "COUNTER HEAD HD, IMPERIAL ASSY",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "300817",
+   "description": "BEARING ID 0.875 OD 2 RBC",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "300818",
+   "description": "BEARING ID 12MM OD 32MM SKF",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "300826",
+   "description": "COUNTER MECH LARGE NUMBER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "7000035996",
+   "description": "SPROCKET, 30T 40P 7/8 KEYED",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "7000035997",
+   "description": "SPROCKET, 15T 40P 7/8 KEYED",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "7000035998",
+   "description": "CHAIN NO 40, TIMKEN SILVER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "7000035999",
+   "description": "LINK CONNECTOR CHAIN 40 CR",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "7000036002",
+   "description": "TOP, COUNTER HEAD WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036002",
+   "componentPartNumber": "7000036003",
+   "description": "PLATE, SIDE COUNTER",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000036002",
+   "componentPartNumber": "7000036005",
+   "description": "PLATE, SPACER W/LOGO",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000036002",
+   "componentPartNumber": "7000036006",
+   "description": "PLATE, SPACER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "7000036007",
+   "description": "MNT, MECHANICAL COUNTER WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036007",
+   "componentPartNumber": "7000036008",
+   "description": "FORMING, MECHANICAL COUNTER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000036007",
+   "componentPartNumber": "7000036009",
+   "description": "PLATE,MACH MECHANICAL COUNTER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "7000036010",
+   "description": "SHAFT, DRIVEN COUNTER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "7000036011",
+   "description": "SHAFT, DRIVE COUNTER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "7000036012",
+   "description": "COUPLER, SHAFT FLEXIBLE SS 1/4",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "7000036013",
+   "description": "WHEEL, COUNTER MACH HD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "7000045466",
+   "description": "MNT, ENCODER WLDMT H25D",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000045466",
+   "componentPartNumber": "7000041745",
+   "description": "PLATE, ENCODER MNT W/TAB",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000045466",
+   "componentPartNumber": "7000045467",
+   "description": "PLATE, ENCODER MNT MACH H25D",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000045466",
+   "componentPartNumber": "7000045468",
+   "description": "SPACER, ENCODER MNT MACH H25D",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "7000041748",
+   "description": "SHAFT, ADAPTER COUNTER 1/4\"",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036001",
+   "componentPartNumber": "7000041749",
+   "description": "SHAFT, ADAPTER COUNTER 5/8\"",
+   "quantityPer": 0,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036015",
+   "description": "COUNTER, MAIN FRAME WLDMT HD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036015",
+   "componentPartNumber": "280236",
+   "description": "PIPE SCH40 3/4\"",
+   "quantityPer": 5.63,
+   "uom": "IN",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036015",
+   "componentPartNumber": "7000036016",
+   "description": "SPACER, BEARING UPPER ROLLER",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036015",
+   "componentPartNumber": "7000036017",
+   "description": "PLATE, SIDE LOWER COUNTER",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036015",
+   "componentPartNumber": "7000036018",
+   "description": "PLATE, BOTTOM LOWER COUNTER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036015",
+   "componentPartNumber": "7000036019",
+   "description": "PLATE, SIDE UPPER COUNTER",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036015",
+   "componentPartNumber": "7000036020",
+   "description": "PLATE, TOP UPPER COUNTER",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036015",
+   "componentPartNumber": "7000036021",
+   "description": "PLATE, END LOWER COUNTER",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036015",
+   "componentPartNumber": "7000036022",
+   "description": "PLATE, END UPPER COUNTER",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036015",
+   "componentPartNumber": "7000036023",
+   "description": "PLATE, LATCH PIVOT",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036015",
+   "componentPartNumber": "7000036024",
+   "description": "PLATE, LATCH KEEPER",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036015",
+   "componentPartNumber": "7000036025",
+   "description": "HINGE, MACH COUNTER",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036015",
+   "componentPartNumber": "7000036026",
+   "description": "PIN,HINGE MACH COUNTER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036027",
+   "description": "BEARING, BALL DOUBLE ROW 25MM",
+   "quantityPer": 8,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036029",
+   "description": "ROLLER, COUNTER HEAD HD",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036030",
+   "description": "MOUNT, ROLLER LOWER ADJUST",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036032",
+   "description": "PIN, ROLLER COUNTER HD",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036035",
+   "description": "RETAINING RING, EXTERNAL 25MM",
+   "quantityPer": 8,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036036",
+   "description": "PIN, COUNTER HEAD PIVOT",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036037",
+   "description": "PIN, ROLLER COUNTER ROUND",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036038",
+   "description": "ADJUSTER, ROLLER BRONZE ACME",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036039",
+   "description": "ADJUSTER, ROLLER BRONZE ACME",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036040",
+   "description": "ROD, ADJUSTER COUNTER HEAD HD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036042",
+   "description": "KEEPER, ADJUSTER ROD WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036042",
+   "componentPartNumber": "7000036041",
+   "description": "NUT, ACME LEFT HAND 3/4-8",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036042",
+   "componentPartNumber": "7000036043",
+   "description": "PLATE, KEEPER ADJUSTER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036044",
+   "description": "NUT, ACME RIGHT HAND 3/4-8",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036045",
+   "description": "BUSHING, DRILL W/HEAD 5/8 X 1",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036046",
+   "description": "SHIM, ROUND 316SS .045T",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036047",
+   "description": "ROD, THREADED EYE BOLT 3/4 X 6",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036048",
+   "description": "PIN, CLEVIS 3/4 X 2 ZINC",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036000",
+   "componentPartNumber": "7000036055",
+   "description": "MNT, POGO COUNTER HEAD WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000036055",
+   "componentPartNumber": "7000036056",
+   "description": "FORMING, MNT COUNTER HD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000036055",
+   "componentPartNumber": "280242",
+   "description": "PIPE SCH40 3\"",
+   "quantityPer": 4,
+   "uom": "IN",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000043308",
+   "description": "MOUNT BEARING IRON SIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000043308",
+   "componentPartNumber": "7000044413",
+   "description": "MOUNT BEARING PLATE TOP",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043308",
+   "componentPartNumber": "7000044197",
+   "description": "MOUNT BEARING PLATE VERT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043308",
+   "componentPartNumber": "7000043340",
+   "description": "GUSSET MOUNT BEARING",
+   "quantityPer": 3,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000043318",
+   "description": "MOUNT BEARING DRIVE SIDE WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000043318",
+   "componentPartNumber": "7000043331",
+   "description": "MOUNT BEARING PLATE TOP",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043318",
+   "componentPartNumber": "7000043332",
+   "description": "RIB MOUNT PLANETARY",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043318",
+   "componentPartNumber": "7000043333",
+   "description": "PLATE MNT DRIVE OUTSIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043318",
+   "componentPartNumber": "7000043334",
+   "description": "PLATE MOUNT PLANETARY",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043318",
+   "componentPartNumber": "7000043335",
+   "description": "PLATE, REINFORCE BEARING DRIVE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043318",
+   "componentPartNumber": "7000043336",
+   "description": "PLATE, FORMING PLANETARY",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043318",
+   "componentPartNumber": "7000043337",
+   "description": "STIFFENER, FORMING BEARING",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043318",
+   "componentPartNumber": "7000043338",
+   "description": "SUPPORT TENSIONER MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043318",
+   "componentPartNumber": "7000043340",
+   "description": "GUSSET MOUNT BEARING",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043318",
+   "componentPartNumber": "7000043467",
+   "description": "PLATE, REINFORCE BEARING DRIVE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043318",
+   "componentPartNumber": "7000044197",
+   "description": "MOUNT BEARING PLATE VERT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043318",
+   "componentPartNumber": "7000044320",
+   "description": "LUG, TENSION REEL CHAIN",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000043343",
+   "description": "FLANGE, TRUNNION PIN 1 3/8",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000043356",
+   "description": "GEARBOX PLANETARY 30.53:1",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000043367",
+   "description": "TENSIONER, TORQUE ARM MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000043387",
+   "description": "TENSIONER, CHAIN ARM ASSEMBLY",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000043387",
+   "componentPartNumber": "7000044315",
+   "description": "PIN, GREASE TENSIONER 100-3",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043387",
+   "componentPartNumber": "7000002975",
+   "description": "BEARING, BALL 25MM X 62MM",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043387",
+   "componentPartNumber": "7000043372",
+   "description": "TENSIONER, CHAIN ARM WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043372",
+   "componentPartNumber": "7000043370",
+   "description": "TENSIONER, CHAIN ARM OUT",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000043372",
+   "componentPartNumber": "7000043371",
+   "description": "TENSIONER, CHAIN TORQUE ROD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000043387",
+   "componentPartNumber": "7000043374",
+   "description": "SHIM SPROCKET IDLER",
+   "quantityPer": 3,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043387",
+   "componentPartNumber": "7000043375",
+   "description": "RING, SPACER PIN",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043387",
+   "componentPartNumber": "7000021656",
+   "description": "SPROCKET 13T H100-3",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043387",
+   "componentPartNumber": "7000043495",
+   "description": "RETAINING RING, EXTERNAL",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043387",
+   "componentPartNumber": "7000043494",
+   "description": "O-RING AS568-031",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000043523",
+   "description": "RETAINING RING, INTERNAL 3/4",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000044176",
+   "description": "CHAIN, DRIVE STORAGE REEL",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000044176",
+   "componentPartNumber": "7000045164",
+   "description": "CHAIN 100HZ-3C TIMKEN HEAVY",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000044176",
+   "componentPartNumber": "7000045165",
+   "description": "MASTER LINK, CHAIN 100HZ-3C",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000044319",
+   "description": "ROD, TENSION REEL CHAIN",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000044354",
+   "description": "PIN, 3/4\" X 1-5/8\" LG",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000044360",
+   "description": "GUARD, TENSIONER WINDOW",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000044366",
+   "description": "CYLINDER, HYD REEL LIFT",
+   "quantityPer": 8,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000044373",
+   "description": "PIN, LIFT CYLINDER",
+   "quantityPer": 8,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000044504",
+   "description": "SPROCKET, DRIVEN 100T 100-3",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000044548",
+   "description": "IRON ASSY REEL OUTSIDE SPOKES",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000044548",
+   "componentPartNumber": "278437",
+   "description": "TEE 1502 FFM STD 15M 3\" MSI",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000044548",
+   "componentPartNumber": "278459",
+   "description": "VALVE 1502 STD 15M HYD ACT 3\"",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000044548",
+   "componentPartNumber": "7000026571",
+   "description": "PLUG, BULL 3\"F1502 M W/9/16",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000044548",
+   "componentPartNumber": "7000043575",
+   "description": "CLAMP, VALVE REEL ASSY 84\"",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043575",
+   "componentPartNumber": "7000016656",
+   "description": "STRAP WINCH 2IN J-HOOK",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000043575",
+   "componentPartNumber": "7000016655",
+   "description": "WINCH RACHET CARGO 2IN",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000043575",
+   "componentPartNumber": "7000016843",
+   "description": "TIEDOWN, LUBRICATOR RACK",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000043575",
+   "componentPartNumber": "7000016845",
+   "description": "BUMPER, RUBBER 2\" DIA 1.25\"",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000043575",
+   "componentPartNumber": "7000043580",
+   "description": "CLAMP, VALVE REEL WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000043580",
+   "componentPartNumber": "279306",
+   "description": "BAR FLAT 44W 1/4X4",
+   "quantityPer": 18,
+   "uom": "IN",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000043580",
+   "componentPartNumber": "7000016847",
+   "description": "SUPPORT, LUBRICATOR FORMING",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000044548",
+   "componentPartNumber": "7000043576",
+   "description": "JOINT ROTATING DOUBLE 90D 3",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000044548",
+   "componentPartNumber": "7000044549",
+   "description": "BRACKET, IRON STABBING",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000044549",
+   "componentPartNumber": "7000043581",
+   "description": "PLATE, BOTTOM STABBING",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044549",
+   "componentPartNumber": "7000044550",
+   "description": "PLATE, SIDE STABBING CONNECTOR",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044549",
+   "componentPartNumber": "7000044551",
+   "description": "PLATE, GUSSET STABBING",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044548",
+   "componentPartNumber": "7000043579",
+   "description": "CONNECTOR, STABBING 3\" 50DEG",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000044548",
+   "componentPartNumber": "7000044552",
+   "description": "BRACKET, IRON STABBING",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000044552",
+   "componentPartNumber": "7000044553",
+   "description": "PLATE, BOTTOM STABBING",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044552",
+   "componentPartNumber": "7000044554",
+   "description": "PLATE, SIDE STABBING CONNECTOR",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044552",
+   "componentPartNumber": "7000044555",
+   "description": "PLATE, GUSSET STABBING",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000044560",
+   "description": "COVER LEADIN WLDMT 88\"",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000044560",
+   "componentPartNumber": "279234",
+   "description": "ANGLE 44W 1-1/2X1-1/2X3/16",
+   "quantityPer": 4,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000044560",
+   "componentPartNumber": "7000044561",
+   "description": "FORMING LEADIN COVER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000046735",
+   "description": "REEL, STORAGE 182.5\" OD X 149W",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "279227",
+   "description": "ANGLE 44W 1X1X1/8",
+   "quantityPer": 6,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "279227",
+   "description": "ANGLE 44W 1X1X1/8",
+   "quantityPer": 6,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "279234",
+   "description": "ANGLE 44W 1-1/2X1-1/2X3/16",
+   "quantityPer": 6,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "279254",
+   "description": "ANGLE 44W 4X3X3/8",
+   "quantityPer": 46,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "280303",
+   "description": "HSS SQ 50W 4X4X.250",
+   "quantityPer": 1341,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "280303",
+   "description": "HSS SQ 50W 4X4X.250",
+   "quantityPer": 13.69,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "280303",
+   "description": "HSS SQ 50W 4X4X.250",
+   "quantityPer": 28.13,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "280303",
+   "description": "HSS SQ 50W 4X4X.250",
+   "quantityPer": 344.25,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "280303",
+   "description": "HSS SQ 50W 4X4X.250",
+   "quantityPer": 166.25,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "280303",
+   "description": "HSS SQ 50W 4X4X.250",
+   "quantityPer": 555.63,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "280332",
+   "description": "HSS REC 50W 4X3X.250",
+   "quantityPer": 1824,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "280332",
+   "description": "HSS REC 50W 4X3X.250",
+   "quantityPer": 56.44,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "280332",
+   "description": "HSS REC 50W 4X3X.250",
+   "quantityPer": 56.47,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "280333",
+   "description": "HSS REC 50W 4X3X.375",
+   "quantityPer": 209,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "280341",
+   "description": "HSS REC 50W 6X4X.250",
+   "quantityPer": 18.69,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "280341",
+   "description": "HSS REC 50W 6X4X.250",
+   "quantityPer": 660,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "3000286",
+   "description": "LINK MASTER 1/2\" CROSBY",
+   "quantityPer": 20,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "3000519",
+   "description": "LUG LEADIN WLDMT",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "3001229",
+   "description": "END CAP HSS 4 X 3 X .188 .250",
+   "quantityPer": 40,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "3001819",
+   "description": "END CAP HSS 4 X 4 X .250 .250",
+   "quantityPer": 18,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000010486",
+   "description": "PLATE SNOWFLAKE 14",
+   "quantityPer": 3,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000015622",
+   "description": "REEL RING 182.5\" OD FORMING",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000043237",
+   "description": "FLANGE, SPROCKET SPOKES",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000043238",
+   "description": "GUSSET, SPROCKET MOUNT",
+   "quantityPer": 10,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000043242",
+   "description": "FORMING, SPROCKET SPACER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000043451",
+   "description": "PLATE SNOWFLAKE 14 CUSTOM IRON",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000044532",
+   "description": "REEL RIB FORMING DOUBLE 88",
+   "quantityPer": 22,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000044533",
+   "description": "PLATE SIDE LEADIN 88 OUTER",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000044534",
+   "description": "PLATE LEADIN FORMING 88",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000044536",
+   "description": "REEL FORMING COVER 88",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000044537",
+   "description": "REEL RIB FORMING DOUBLE 88",
+   "quantityPer": 36,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000046757",
+   "description": "FORMING, REEL CAN 88 14FT",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000046758",
+   "description": "FORMING, REEL CAN 88 2 SECTION",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000046759",
+   "description": "SHAFT, REEL MACH 14 14FT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046735",
+   "componentPartNumber": "7000046890",
+   "description": "RIB REEL 14'",
+   "quantityPer": 10,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046890",
+   "componentPartNumber": "7000044532",
+   "description": "REEL RIB FORMING DOUBLE 88",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000046890",
+   "componentPartNumber": "7000046889",
+   "description": "PLATE FILLER REEL RIB",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000046736",
+   "description": "STAND, TRANSPORT REEL 182.5OD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046736",
+   "componentPartNumber": "280303",
+   "description": "HSS SQ 50W 4X4X.250",
+   "quantityPer": 84,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046736",
+   "componentPartNumber": "280314",
+   "description": "HSS SQ 50W 8X8X.375",
+   "quantityPer": 346,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046736",
+   "componentPartNumber": "280341",
+   "description": "HSS REC 50W 6X4X.250",
+   "quantityPer": 337.13,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046736",
+   "componentPartNumber": "280348",
+   "description": "HSS REC 50W 8X6X.375",
+   "quantityPer": 188,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046736",
+   "componentPartNumber": "280348",
+   "description": "HSS REC 50W 8X6X.375",
+   "quantityPer": 380,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046736",
+   "componentPartNumber": "280348",
+   "description": "HSS REC 50W 8X6X.375",
+   "quantityPer": 346,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046736",
+   "componentPartNumber": "280348",
+   "description": "HSS REC 50W 8X6X.375",
+   "quantityPer": 270,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046736",
+   "componentPartNumber": "280352",
+   "description": "HSS REC 50W 10X6X.375",
+   "quantityPer": 372,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046736",
+   "componentPartNumber": "7000010337",
+   "description": "HSS REC 50W 14X6X.375",
+   "quantityPer": 347,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046736",
+   "componentPartNumber": "7000013046",
+   "description": "END CAP HSS 8 X 6 X .500 .500",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046736",
+   "componentPartNumber": "7000013047",
+   "description": "END CAP HSS 8 X 8 X .500 .500",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046736",
+   "componentPartNumber": "7000030085",
+   "description": "LUG, TIEDOWN BASE",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046736",
+   "componentPartNumber": "7000043217",
+   "description": "LUG REEL TRANSPORT STAND",
+   "quantityPer": 8,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000046739",
+   "description": "CARTRIDGE, STORAGE REEL W/LIFT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "280341",
+   "description": "HSS REC 50W 6X4X.250",
+   "quantityPer": 11.5,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "3000255",
+   "description": "WINCH RACHET CARGO 4IN",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000001016",
+   "description": "LUG, TIE DOWN",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000047475",
+   "description": "FORMING, MNT STUCCHI",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000020603",
+   "description": "HSS REC 50W 10X8X.375",
+   "quantityPer": 370,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000047476",
+   "description": "FORMING, MNT ELEC BULKHEAD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000031888",
+   "description": "CAP REEL FRAME",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000034703",
+   "description": "PLATE BOLTING PIPE SUPPORT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000043291",
+   "description": "FISHPLATE, TOWER BASE REEL",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000043295",
+   "description": "LUG REEL FRAME",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000046744",
+   "description": "CROSS MEMBER, REEL FORMING",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000046743",
+   "description": "CROSS MEMBER, REEL FORMING",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000043315",
+   "description": "FRAME, REEL BRAKE 182.5\" WLDMT",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000043315",
+   "componentPartNumber": "280213",
+   "description": "BAR FLAT 44W 1/2X6",
+   "quantityPer": 4.5,
+   "uom": "IN",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000043315",
+   "componentPartNumber": "7000043314",
+   "description": "PLATE, REEL BRAKE 182.5\"",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000044216",
+   "description": "TOWER, CARTIDGE DRIVE SIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "280302",
+   "description": "HSS SQ 50W 4X4X.188",
+   "quantityPer": 21,
+   "uom": "IN",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000044217",
+   "description": "WEB, TOWER PASS THROUGH",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000044218",
+   "description": "SLEEVE, BOLT REEL BASE",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000044219",
+   "description": "PLATE, TOP TOWER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000044220",
+   "description": "PLATE SIDE TOWER OUTSIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000044221",
+   "description": "PLATE SIDE TOWER INSIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000044222",
+   "description": "PLATE, END CAP W/HOLE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000044223",
+   "description": "PLATE, LEVELWIND MNT",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000044226",
+   "description": "PLATE, END CAP",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000047995",
+   "description": "SPREADER, GUSSET TOWER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000047996",
+   "description": "PLATE, TOP TOWER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000047997",
+   "description": "LUG, CYL LEVELWIND BASE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000047998",
+   "description": "FORMING, TENSIONER FIRST CHAIN",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000047999",
+   "description": "FORMING, SPREADER GUSSET",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044216",
+   "componentPartNumber": "7000048001",
+   "description": "PLATE, END CAP TOWER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000044408",
+   "description": "TOWER, CARTIDGE IRON SIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000044408",
+   "componentPartNumber": "280302",
+   "description": "HSS SQ 50W 4X4X.188",
+   "quantityPer": 21,
+   "uom": "IN",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044408",
+   "componentPartNumber": "7000044217",
+   "description": "WEB, TOWER PASS THROUGH",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044408",
+   "componentPartNumber": "7000044218",
+   "description": "SLEEVE, BOLT REEL BASE",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044408",
+   "componentPartNumber": "7000044219",
+   "description": "PLATE, TOP TOWER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044408",
+   "componentPartNumber": "7000044220",
+   "description": "PLATE SIDE TOWER OUTSIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044408",
+   "componentPartNumber": "7000044221",
+   "description": "PLATE SIDE TOWER INSIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044408",
+   "componentPartNumber": "7000044223",
+   "description": "PLATE, LEVELWIND MNT",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044408",
+   "componentPartNumber": "7000044226",
+   "description": "PLATE, END CAP",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044408",
+   "componentPartNumber": "7000047995",
+   "description": "SPREADER, GUSSET TOWER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044408",
+   "componentPartNumber": "7000047996",
+   "description": "PLATE, TOP TOWER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044408",
+   "componentPartNumber": "7000047997",
+   "description": "LUG, CYL LEVELWIND BASE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044408",
+   "componentPartNumber": "7000047999",
+   "description": "FORMING, SPREADER GUSSET",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000044408",
+   "componentPartNumber": "7000048001",
+   "description": "PLATE, END CAP TOWER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "7000044411",
+   "description": "SLEEVE, CYLINDER MNT MACH",
+   "quantityPer": 8,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046739",
+   "componentPartNumber": "285683",
+   "description": "RAIL MOUNTING STEEL",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000047278",
+   "description": "BRACKET CHAIN GUARD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000047481",
+   "description": "BRAKE, REEL SHOE WLDMT",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000047481",
+   "componentPartNumber": "279317",
+   "description": "BAR FLAT 44W 3/8X4",
+   "quantityPer": 8,
+   "uom": "IN",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000047481",
+   "componentPartNumber": "7000027642",
+   "description": "BUSHING, BRAKE SHOE MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000047481",
+   "componentPartNumber": "7000047482",
+   "description": "PLATE, SIDE BRAKE SHOE",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000047481",
+   "componentPartNumber": "7000027651",
+   "description": "LINING, BRAKE WOVEN 4\"W X 1/2\"",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000047989",
+   "description": "GUARD CHAIN REEL DRIVE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000047989",
+   "componentPartNumber": "7000047990",
+   "description": "PLATE, FRONT GUARD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000047989",
+   "componentPartNumber": "7000047991",
+   "description": "FORMING, OUTER EDGE GUARD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000048006",
+   "description": "MNT, SPROCKET TIMING MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000048006",
+   "componentPartNumber": "7000048007",
+   "description": "MNT, SPROCKET TIMING WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048007",
+   "componentPartNumber": "7000048008",
+   "description": "BUSHING, SPROCKET PREMACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048007",
+   "componentPartNumber": "7000048009",
+   "description": "PLATE, SPROCKET MNT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000048011",
+   "description": "SPROCKET, MACH TIMING FIRST",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000048011",
+   "componentPartNumber": "7000045135",
+   "description": "SPROCKET, 60A35, 15/16\" BORE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000048012",
+   "description": "MNT, ROTATING MANIFOLD WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000048012",
+   "componentPartNumber": "7000048013",
+   "description": "FORMING, EXTERNAL MNT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048012",
+   "componentPartNumber": "7000048014",
+   "description": "SPACER, EXTERNAL MNT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000048016",
+   "description": "CHAIN, TIMING LEVELWIND FIRST",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000048016",
+   "componentPartNumber": "3000016",
+   "description": "CHAIN NO 60 (10') PER BOX",
+   "quantityPer": 6,
+   "uom": "FT",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048016",
+   "componentPartNumber": "7000043832",
+   "description": "MASTER LINK 60-1 SERIES CHAIN",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000048018",
+   "description": "TENSIONER, FIRST CHAIN WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000048018",
+   "componentPartNumber": "7000048019",
+   "description": "FORMING, TENSIONER FIRST CHAIN",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048018",
+   "componentPartNumber": "7000048021",
+   "description": "SHAFT, TENSIONER FIRST CHAIN",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000048022",
+   "description": "SPROCKET, IDLER ASSY 16T",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000048022",
+   "componentPartNumber": "7000048023",
+   "description": "SPROCKET, IDLER MACH 16T",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048022",
+   "componentPartNumber": "7000036027",
+   "description": "BEARING, BALL DOUBLE ROW 25MM",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048022",
+   "componentPartNumber": "7000048025",
+   "description": "SNAP RING, INTERNAL 62MM",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000048030",
+   "description": "LEVEL WIND, 14.5ft MECH ASSY",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "3000023",
+   "description": "SKPT NO 60 10T MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000000452",
+   "description": "MOTOR, GEROTOR 80CC",
+   "quantityPer": 0,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000030087",
+   "description": "ROLLER, HEAD ASM",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000030087",
+   "componentPartNumber": "7000030179",
+   "description": "ROLLER ASM ROLLER HEAD",
+   "quantityPer": 8,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000030179",
+   "componentPartNumber": "7000030181",
+   "description": "V-ROLLER WHEEL",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000030179",
+   "componentPartNumber": "7000030183",
+   "description": "PIPE BRNG SPACER MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000030179",
+   "componentPartNumber": "7000030180",
+   "description": "BEARING SKF ROLLER",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000030087",
+   "componentPartNumber": "301073",
+   "description": "ROD THREADED 3/4 NC",
+   "quantityPer": 59,
+   "uom": "IN",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000030087",
+   "componentPartNumber": "7000030107",
+   "description": "ROLLER SHAFT MACH",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000030087",
+   "componentPartNumber": "7000030108",
+   "description": "PLATE, CLAMP LEVELWIND OUTER",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000030087",
+   "componentPartNumber": "7000030115",
+   "description": "PLATE, CLAMP LEVELWIND INNER",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000030087",
+   "componentPartNumber": "7000030185",
+   "description": "TUBING BRONZE FLLWR BSHNG",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000030087",
+   "componentPartNumber": "7000030240",
+   "description": "STOP, POST LEVELWIND",
+   "quantityPer": 8,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000030087",
+   "componentPartNumber": "7000030346",
+   "description": "TUBE LEVELWIND FOLLOWER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000030346",
+   "componentPartNumber": "7000011617",
+   "description": "TUBE, STL 5X0.375 WALL",
+   "quantityPer": 10.5,
+   "uom": "IN",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000030346",
+   "componentPartNumber": "7000031605",
+   "description": "SLEEVE, LEVELWIND TUBE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000030087",
+   "componentPartNumber": "3000542",
+   "description": "FOLLOWER BLOCK",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000030087",
+   "componentPartNumber": "3000545",
+   "description": "FOLLOWER FINGER MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000030087",
+   "componentPartNumber": "3000546",
+   "description": "PLATE FOLLOWER FINGER CAP",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000030087",
+   "componentPartNumber": "3001300",
+   "description": "SPACER LEVEL WIND FINGER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000030087",
+   "componentPartNumber": "298908",
+   "description": "NUT CASTLE 7/8-9 GR 8",
+   "quantityPer": 8,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048022",
+   "description": "SPROCKET, IDLER ASSY 16T",
+   "quantityPer": 6,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048022",
+   "componentPartNumber": "7000048023",
+   "description": "SPROCKET, IDLER MACH 16T",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048022",
+   "componentPartNumber": "7000036027",
+   "description": "BEARING, BALL DOUBLE ROW 25MM",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048022",
+   "componentPartNumber": "7000048025",
+   "description": "SNAP RING, INTERNAL 62MM",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048031",
+   "description": "PIVOT, LEVELWIND DRIVE SIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048031",
+   "componentPartNumber": "7000048032",
+   "description": "PLATE, BEARING LW MACH",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048031",
+   "componentPartNumber": "7000048033",
+   "description": "PLATE, MNT PIVOT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048034",
+   "description": "PIVOT, LEVELWIND IRON SIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048034",
+   "componentPartNumber": "7000048033",
+   "description": "PLATE, MNT PIVOT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048034",
+   "componentPartNumber": "7000048035",
+   "description": "PLATE, PIVOT MACH",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048036",
+   "description": "FRAME, LEVELWIND WLDMT 14.5FT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "280307",
+   "description": "HSS SQ 50W 5X5X.250",
+   "quantityPer": 344,
+   "uom": "IN",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "280338",
+   "description": "HSS REC 50W 6X3X.250",
+   "quantityPer": 82,
+   "uom": "IN",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "280338",
+   "description": "HSS REC 50W 6X3X.250",
+   "quantityPer": 82,
+   "uom": "IN",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "3001489",
+   "description": "END CAP HSS 6 X 3 X .250 .250",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "7000002750",
+   "description": "END CAP HSS 5 X 5 X .250 .250",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "7000048038",
+   "description": "PLATE, PIVOT LEVELWIND MACH",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "7000048039",
+   "description": "PLATE, DRIVE SIDE MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "7000048040",
+   "description": "SHAFT, IDLER LEVELWIND",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "7000048041",
+   "description": "LUG, CYL LEVELWIND",
+   "quantityPer": 4,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "7000048042",
+   "description": "FORMING, ANGLE TOP GUARD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "7000048043",
+   "description": "PLATE, TENSIONER MNT",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "7000048044",
+   "description": "PLATE, IDLER SHAFT",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "7000048045",
+   "description": "FORMING, ANGLE BOTTOM GUARD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "7000048046",
+   "description": "FORMING, ANGLE BOTTOM GUARD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "7000048047",
+   "description": "PLATE, IRON SIDE MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "7000048048",
+   "description": "PLATE, OVERRIDE MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048036",
+   "componentPartNumber": "7000048049",
+   "description": "FORMING, CHAIN DEFLECTOR",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048050",
+   "description": "BEARING, FLANGE MNT 2\" SET",
+   "quantityPer": 6,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048051",
+   "description": "SCREW, LEVEL WIND 149 MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048052",
+   "description": "SHAFT, LEVEL WIND PIVOT DRIVE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048053",
+   "description": "SHAFT, LEVEL WIND PIVOT IRON",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048054",
+   "description": "CLAMP, SPLIT TWO PIECE 2\"",
+   "quantityPer": 5,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048055",
+   "description": "CLUTCH, TORQUE LIMITER TT70SB",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048056",
+   "description": "SPROCKET, CLUTCH MARTIN 36T",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048057",
+   "description": "NUT CASTLE 5/8-9 GR 5",
+   "quantityPer": 3,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048063",
+   "description": "SPROCKET, LEVELWIND MACH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048075",
+   "description": "SPROCKET, LEVELWIND MACH FIRST",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048077",
+   "description": "GUARD, CHAIN DRIVE SIDE ASSY",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048077",
+   "componentPartNumber": "7000032164",
+   "description": "HINGE, DOOR OFFSET 1/4\"",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048077",
+   "componentPartNumber": "7000046482",
+   "description": "LATCH, PANEL, COMPRESSION",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048077",
+   "componentPartNumber": "7000048078",
+   "description": "GUARD, CHAIN LONG WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048078",
+   "componentPartNumber": "7000047850",
+   "description": "RIVNUT, 3/8-16",
+   "quantityPer": 13,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000048078",
+   "componentPartNumber": "7000048079",
+   "description": "FORMING, GUARD LONG",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000048078",
+   "componentPartNumber": "7000048080",
+   "description": "PLATE, CAP CHAIN GUARD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000048078",
+   "componentPartNumber": "7000048081",
+   "description": "FORMING, CAP CHAIN GUARD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000048077",
+   "componentPartNumber": "7000048082",
+   "description": "GUARD, CHAIN SLIP CLUTCH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048082",
+   "componentPartNumber": "7000048083",
+   "description": "FORMING, GUARD SLIP CLUTCH",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000048082",
+   "componentPartNumber": "7000048084",
+   "description": "PLATE, FLANGE CHAIN GUARD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000048077",
+   "componentPartNumber": "7000048085",
+   "description": "DOOR, LEVELWIND GUARD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048087",
+   "description": "TENSIONER, DRIVE SIDE WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048087",
+   "componentPartNumber": "7000048088",
+   "description": "FORMING, TENSIONER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048087",
+   "componentPartNumber": "7000048089",
+   "description": "SHAFT, IDLER TENSIONER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048090",
+   "description": "TENSIONER, OVERRIDE SIDE WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048090",
+   "componentPartNumber": "7000048088",
+   "description": "FORMING, TENSIONER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048090",
+   "componentPartNumber": "7000048091",
+   "description": "SHAFT, IDLER TENSIONER",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048094",
+   "description": "CHAIN, OVERRIDE LEVELWIND",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048094",
+   "componentPartNumber": "3000016",
+   "description": "CHAIN NO 60 (10') PER BOX",
+   "quantityPer": 4,
+   "uom": "FT",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048094",
+   "componentPartNumber": "7000043832",
+   "description": "MASTER LINK 60-1 SERIES CHAIN",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048101",
+   "description": "CHAIN, TIMING LEVELWIND",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048101",
+   "componentPartNumber": "3000016",
+   "description": "CHAIN NO 60 (10') PER BOX",
+   "quantityPer": 38,
+   "uom": "FT",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048101",
+   "componentPartNumber": "7000043832",
+   "description": "MASTER LINK 60-1 SERIES CHAIN",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048101",
+   "componentPartNumber": "7000048108",
+   "description": "LINK, HALF CONNECTOR 60-1",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048030",
+   "componentPartNumber": "7000048107",
+   "description": "GUARD, CHAIN OVERRIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048107",
+   "componentPartNumber": "7000032164",
+   "description": "HINGE, DOOR OFFSET 1/4\"",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048107",
+   "componentPartNumber": "7000046482",
+   "description": "LATCH, PANEL, COMPRESSION",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048107",
+   "componentPartNumber": "7000048085",
+   "description": "DOOR, LEVELWIND GUARD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048107",
+   "componentPartNumber": "7000048095",
+   "description": "GUARD, OVERRIDE CHAIN",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 3
+  },
+  {
+   "parentPartNumber": "7000048095",
+   "componentPartNumber": "7000048096",
+   "description": "FORMING, GUARD OVERRIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000048095",
+   "componentPartNumber": "7000048097",
+   "description": "PLATE, FLANGE GUARD OVERRIDE",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 4
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000048057",
+   "description": "NUT CASTLE 5/8-9 GR 5",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000048109",
+   "description": "GUARD CHAIN FORMING 01",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000048110",
+   "description": "GUARD, FIRST CHAIN WLDMT",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 1
+  },
+  {
+   "parentPartNumber": "7000048110",
+   "componentPartNumber": "7000048111",
+   "description": "FORMING, FIRST GUARD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000048110",
+   "componentPartNumber": "7000048112",
+   "description": "PLATE, FLANGE GUARD",
+   "quantityPer": 1,
+   "uom": "EA",
+   "depth": 2
+  },
+  {
+   "parentPartNumber": "7000046734",
+   "componentPartNumber": "7000048114",
+   "description": "NUT, JAM 1-8UNC GR8",
+   "quantityPer": 2,
+   "uom": "EA",
+   "depth": 1
+  }
+ ],
+ "items": [
+  {
+   "partNumber": "3000256",
+   "description": "STRAP WINCH 4IN J-HOOK 15FT"
+  },
+  {
+   "partNumber": "3000409",
+   "description": "MANIFOLD HYD ROTARY DSTI"
+  },
+  {
+   "partNumber": "3000574",
+   "description": "PIN HYD CYL LVL WIND ASM"
+  },
+  {
+   "partNumber": "3000629",
+   "description": "BOLTABLE PIN WLDMT LONG"
+  },
+  {
+   "partNumber": "3000630",
+   "description": "BOLTABLE PIN HEAD"
+  },
+  {
+   "partNumber": "3001627",
+   "description": "PIN MACH"
+  },
+  {
+   "partNumber": "3000824",
+   "description": "PIN RETAINER 1\""
+  },
+  {
+   "partNumber": "7000002970",
+   "description": "RING, RETAINER SHAFT SPHERICAL"
+  },
+  {
+   "partNumber": "7000011618",
+   "description": "COUNTER HEAD POST WLDMT"
+  },
+  {
+   "partNumber": "7000011631",
+   "description": "PIPE, POGO STICK MACH"
+  },
+  {
+   "partNumber": "7000011619",
+   "description": "STOP POGO STICK"
+  },
+  {
+   "partNumber": "7000012087",
+   "description": "EYE, WELD ON STEEL TIE DOWN"
+  },
+  {
+   "partNumber": "7000014122",
+   "description": "SHIM KIT PLANETARY REEL"
+  },
+  {
+   "partNumber": "7000018112",
+   "description": "CYL HYD 3.25\" BORE 1.75\" ROD"
+  },
+  {
+   "partNumber": "7000018113",
+   "description": "END, CYL LEVELWIND MACH"
+  },
+  {
+   "partNumber": "7000018540",
+   "description": "SENSOR, RND POSITION PV ASSY"
+  },
+  {
+   "partNumber": "285705",
+   "description": "SWITCH PROXIMITY 2 WIRE DC 1\"L"
+  },
+  {
+   "partNumber": "7000018539",
+   "description": "FORMING, RND SENSOR POSITION"
+  },
+  {
+   "partNumber": "7000018541",
+   "description": "PANEL, POSITION INDICATOR"
+  },
+  {
+   "partNumber": "7000018599",
+   "description": "POINTER, POSITION SENSOR"
+  },
+  {
+   "partNumber": "7000018670",
+   "description": "SCREW, SET SOCKET 3/8\"-16 X 1\""
+  },
+  {
+   "partNumber": "7000018671",
+   "description": "SCREW, SET SOCKET 1/4\"-20 X"
+  },
+  {
+   "partNumber": "7000018678",
+   "description": "COUPLER, POSITION INDICATOR"
+  },
+  {
+   "partNumber": "7000021613",
+   "description": "SPROCKET, DRIVE 16T H100-3"
+  },
+  {
+   "partNumber": "7000027622",
+   "description": "PIN, 1\" X 2-5/8 SNAP RING"
+  },
+  {
+   "partNumber": "7000027623",
+   "description": "PIN, 1\" X 5-1/2 SNAP RING"
+  },
+  {
+   "partNumber": "7000027637",
+   "description": "CYL, HYD 2.5B X 4\" ST TRUNNION"
+  },
+  {
+   "partNumber": "7000027638",
+   "description": "LUG, CYL 7/8-14 X 1\" PIN"
+  },
+  {
+   "partNumber": "7000030119",
+   "description": "RING, COLLAR COUNTER HEAD POST"
+  },
+  {
+   "partNumber": "7000031052",
+   "description": "PLATE, BULKHEAD SS STORAGE"
+  },
+  {
+   "partNumber": "7000034711",
+   "description": "BASE TUBE MOUNT WLDMT"
+  },
+  {
+   "partNumber": "7000034712",
+   "description": "PLATE BASE TUBE MOUNT"
+  },
+  {
+   "partNumber": "7000034714",
+   "description": "PLATE MAIN TUBE MOUNT"
+  },
+  {
+   "partNumber": "7000034713",
+   "description": "PLATE GUSSET TUBE MOUNT"
+  },
+  {
+   "partNumber": "7000034715",
+   "description": "GUIDE TUBE WLDMT"
+  },
+  {
+   "partNumber": "7000034716",
+   "description": "PLATE BASE GUIDE"
+  },
+  {
+   "partNumber": "7000034717",
+   "description": "PLATE SADDLE GUIDE"
+  },
+  {
+   "partNumber": "7000034759",
+   "description": "BEARING, ROLLER 125K ASSY"
+  },
+  {
+   "partNumber": "7000034760",
+   "description": "HOUSING, BEARING LIFT MACH"
+  },
+  {
+   "partNumber": "7000002932",
+   "description": "RING, RETAINER BEARING SEAL"
+  },
+  {
+   "partNumber": "7000002930",
+   "description": "BEARING, SPH ROLLER 320X440X90"
+  },
+  {
+   "partNumber": "7000002933",
+   "description": "SEAL, POLYPAK SPP MOLYTHANE"
+  },
+  {
+   "partNumber": "7000035214",
+   "description": "SERIAL PLATE, FOR 7000034760"
+  },
+  {
+   "partNumber": "7000036000",
+   "description": "COUNTER HEAD HD, IMPERIAL ASSY"
+  },
+  {
+   "partNumber": "299677",
+   "description": "PIN WIRE LOCK 3/8 X 1-3/8"
+  },
+  {
+   "partNumber": "300822",
+   "description": "SPRING-EXTENSION 5-1/2IN"
+  },
+  {
+   "partNumber": "7000017451",
+   "description": "WASHER, SPRING 3/4\""
+  },
+  {
+   "partNumber": "7000036001",
+   "description": "COUNTER HEAD HD, IMPERIAL ASSY"
+  },
+  {
+   "partNumber": "300817",
+   "description": "BEARING ID 0.875 OD 2 RBC"
+  },
+  {
+   "partNumber": "300818",
+   "description": "BEARING ID 12MM OD 32MM SKF"
+  },
+  {
+   "partNumber": "300826",
+   "description": "COUNTER MECH LARGE NUMBER"
+  },
+  {
+   "partNumber": "7000035996",
+   "description": "SPROCKET, 30T 40P 7/8 KEYED"
+  },
+  {
+   "partNumber": "7000035997",
+   "description": "SPROCKET, 15T 40P 7/8 KEYED"
+  },
+  {
+   "partNumber": "7000035998",
+   "description": "CHAIN NO 40, TIMKEN SILVER"
+  },
+  {
+   "partNumber": "7000035999",
+   "description": "LINK CONNECTOR CHAIN 40 CR"
+  },
+  {
+   "partNumber": "7000036002",
+   "description": "TOP, COUNTER HEAD WLDMT"
+  },
+  {
+   "partNumber": "7000036003",
+   "description": "PLATE, SIDE COUNTER"
+  },
+  {
+   "partNumber": "7000036005",
+   "description": "PLATE, SPACER W/LOGO"
+  },
+  {
+   "partNumber": "7000036006",
+   "description": "PLATE, SPACER"
+  },
+  {
+   "partNumber": "7000036007",
+   "description": "MNT, MECHANICAL COUNTER WLDMT"
+  },
+  {
+   "partNumber": "7000036008",
+   "description": "FORMING, MECHANICAL COUNTER"
+  },
+  {
+   "partNumber": "7000036009",
+   "description": "PLATE,MACH MECHANICAL COUNTER"
+  },
+  {
+   "partNumber": "7000036010",
+   "description": "SHAFT, DRIVEN COUNTER"
+  },
+  {
+   "partNumber": "7000036011",
+   "description": "SHAFT, DRIVE COUNTER"
+  },
+  {
+   "partNumber": "7000036012",
+   "description": "COUPLER, SHAFT FLEXIBLE SS 1/4"
+  },
+  {
+   "partNumber": "7000036013",
+   "description": "WHEEL, COUNTER MACH HD"
+  },
+  {
+   "partNumber": "7000045466",
+   "description": "MNT, ENCODER WLDMT H25D"
+  },
+  {
+   "partNumber": "7000041745",
+   "description": "PLATE, ENCODER MNT W/TAB"
+  },
+  {
+   "partNumber": "7000045467",
+   "description": "PLATE, ENCODER MNT MACH H25D"
+  },
+  {
+   "partNumber": "7000045468",
+   "description": "SPACER, ENCODER MNT MACH H25D"
+  },
+  {
+   "partNumber": "7000041748",
+   "description": "SHAFT, ADAPTER COUNTER 1/4\""
+  },
+  {
+   "partNumber": "7000041749",
+   "description": "SHAFT, ADAPTER COUNTER 5/8\""
+  },
+  {
+   "partNumber": "7000036015",
+   "description": "COUNTER, MAIN FRAME WLDMT HD"
+  },
+  {
+   "partNumber": "280236",
+   "description": "PIPE SCH40 3/4\""
+  },
+  {
+   "partNumber": "7000036016",
+   "description": "SPACER, BEARING UPPER ROLLER"
+  },
+  {
+   "partNumber": "7000036017",
+   "description": "PLATE, SIDE LOWER COUNTER"
+  },
+  {
+   "partNumber": "7000036018",
+   "description": "PLATE, BOTTOM LOWER COUNTER"
+  },
+  {
+   "partNumber": "7000036019",
+   "description": "PLATE, SIDE UPPER COUNTER"
+  },
+  {
+   "partNumber": "7000036020",
+   "description": "PLATE, TOP UPPER COUNTER"
+  },
+  {
+   "partNumber": "7000036021",
+   "description": "PLATE, END LOWER COUNTER"
+  },
+  {
+   "partNumber": "7000036022",
+   "description": "PLATE, END UPPER COUNTER"
+  },
+  {
+   "partNumber": "7000036023",
+   "description": "PLATE, LATCH PIVOT"
+  },
+  {
+   "partNumber": "7000036024",
+   "description": "PLATE, LATCH KEEPER"
+  },
+  {
+   "partNumber": "7000036025",
+   "description": "HINGE, MACH COUNTER"
+  },
+  {
+   "partNumber": "7000036026",
+   "description": "PIN,HINGE MACH COUNTER"
+  },
+  {
+   "partNumber": "7000036027",
+   "description": "BEARING, BALL DOUBLE ROW 25MM"
+  },
+  {
+   "partNumber": "7000036029",
+   "description": "ROLLER, COUNTER HEAD HD"
+  },
+  {
+   "partNumber": "7000036030",
+   "description": "MOUNT, ROLLER LOWER ADJUST"
+  },
+  {
+   "partNumber": "7000036032",
+   "description": "PIN, ROLLER COUNTER HD"
+  },
+  {
+   "partNumber": "7000036035",
+   "description": "RETAINING RING, EXTERNAL 25MM"
+  },
+  {
+   "partNumber": "7000036036",
+   "description": "PIN, COUNTER HEAD PIVOT"
+  },
+  {
+   "partNumber": "7000036037",
+   "description": "PIN, ROLLER COUNTER ROUND"
+  },
+  {
+   "partNumber": "7000036038",
+   "description": "ADJUSTER, ROLLER BRONZE ACME"
+  },
+  {
+   "partNumber": "7000036039",
+   "description": "ADJUSTER, ROLLER BRONZE ACME"
+  },
+  {
+   "partNumber": "7000036040",
+   "description": "ROD, ADJUSTER COUNTER HEAD HD"
+  },
+  {
+   "partNumber": "7000036042",
+   "description": "KEEPER, ADJUSTER ROD WLDMT"
+  },
+  {
+   "partNumber": "7000036041",
+   "description": "NUT, ACME LEFT HAND 3/4-8"
+  },
+  {
+   "partNumber": "7000036043",
+   "description": "PLATE, KEEPER ADJUSTER"
+  },
+  {
+   "partNumber": "7000036044",
+   "description": "NUT, ACME RIGHT HAND 3/4-8"
+  },
+  {
+   "partNumber": "7000036045",
+   "description": "BUSHING, DRILL W/HEAD 5/8 X 1"
+  },
+  {
+   "partNumber": "7000036046",
+   "description": "SHIM, ROUND 316SS .045T"
+  },
+  {
+   "partNumber": "7000036047",
+   "description": "ROD, THREADED EYE BOLT 3/4 X 6"
+  },
+  {
+   "partNumber": "7000036048",
+   "description": "PIN, CLEVIS 3/4 X 2 ZINC"
+  },
+  {
+   "partNumber": "7000036055",
+   "description": "MNT, POGO COUNTER HEAD WLDMT"
+  },
+  {
+   "partNumber": "7000036056",
+   "description": "FORMING, MNT COUNTER HD"
+  },
+  {
+   "partNumber": "280242",
+   "description": "PIPE SCH40 3\""
+  },
+  {
+   "partNumber": "7000043308",
+   "description": "MOUNT BEARING IRON SIDE"
+  },
+  {
+   "partNumber": "7000044413",
+   "description": "MOUNT BEARING PLATE TOP"
+  },
+  {
+   "partNumber": "7000044197",
+   "description": "MOUNT BEARING PLATE VERT"
+  },
+  {
+   "partNumber": "7000043340",
+   "description": "GUSSET MOUNT BEARING"
+  },
+  {
+   "partNumber": "7000043318",
+   "description": "MOUNT BEARING DRIVE SIDE WLDMT"
+  },
+  {
+   "partNumber": "7000043331",
+   "description": "MOUNT BEARING PLATE TOP"
+  },
+  {
+   "partNumber": "7000043332",
+   "description": "RIB MOUNT PLANETARY"
+  },
+  {
+   "partNumber": "7000043333",
+   "description": "PLATE MNT DRIVE OUTSIDE"
+  },
+  {
+   "partNumber": "7000043334",
+   "description": "PLATE MOUNT PLANETARY"
+  },
+  {
+   "partNumber": "7000043335",
+   "description": "PLATE, REINFORCE BEARING DRIVE"
+  },
+  {
+   "partNumber": "7000043336",
+   "description": "PLATE, FORMING PLANETARY"
+  },
+  {
+   "partNumber": "7000043337",
+   "description": "STIFFENER, FORMING BEARING"
+  },
+  {
+   "partNumber": "7000043338",
+   "description": "SUPPORT TENSIONER MACH"
+  },
+  {
+   "partNumber": "7000043467",
+   "description": "PLATE, REINFORCE BEARING DRIVE"
+  },
+  {
+   "partNumber": "7000044320",
+   "description": "LUG, TENSION REEL CHAIN"
+  },
+  {
+   "partNumber": "7000043343",
+   "description": "FLANGE, TRUNNION PIN 1 3/8"
+  },
+  {
+   "partNumber": "7000043356",
+   "description": "GEARBOX PLANETARY 30.53:1"
+  },
+  {
+   "partNumber": "7000043367",
+   "description": "TENSIONER, TORQUE ARM MACH"
+  },
+  {
+   "partNumber": "7000043387",
+   "description": "TENSIONER, CHAIN ARM ASSEMBLY"
+  },
+  {
+   "partNumber": "7000044315",
+   "description": "PIN, GREASE TENSIONER 100-3"
+  },
+  {
+   "partNumber": "7000002975",
+   "description": "BEARING, BALL 25MM X 62MM"
+  },
+  {
+   "partNumber": "7000043372",
+   "description": "TENSIONER, CHAIN ARM WLDMT"
+  },
+  {
+   "partNumber": "7000043370",
+   "description": "TENSIONER, CHAIN ARM OUT"
+  },
+  {
+   "partNumber": "7000043371",
+   "description": "TENSIONER, CHAIN TORQUE ROD"
+  },
+  {
+   "partNumber": "7000043374",
+   "description": "SHIM SPROCKET IDLER"
+  },
+  {
+   "partNumber": "7000043375",
+   "description": "RING, SPACER PIN"
+  },
+  {
+   "partNumber": "7000021656",
+   "description": "SPROCKET 13T H100-3"
+  },
+  {
+   "partNumber": "7000043495",
+   "description": "RETAINING RING, EXTERNAL"
+  },
+  {
+   "partNumber": "7000043494",
+   "description": "O-RING AS568-031"
+  },
+  {
+   "partNumber": "7000043523",
+   "description": "RETAINING RING, INTERNAL 3/4"
+  },
+  {
+   "partNumber": "7000044176",
+   "description": "CHAIN, DRIVE STORAGE REEL"
+  },
+  {
+   "partNumber": "7000045164",
+   "description": "CHAIN 100HZ-3C TIMKEN HEAVY"
+  },
+  {
+   "partNumber": "7000045165",
+   "description": "MASTER LINK, CHAIN 100HZ-3C"
+  },
+  {
+   "partNumber": "7000044319",
+   "description": "ROD, TENSION REEL CHAIN"
+  },
+  {
+   "partNumber": "7000044354",
+   "description": "PIN, 3/4\" X 1-5/8\" LG"
+  },
+  {
+   "partNumber": "7000044360",
+   "description": "GUARD, TENSIONER WINDOW"
+  },
+  {
+   "partNumber": "7000044366",
+   "description": "CYLINDER, HYD REEL LIFT"
+  },
+  {
+   "partNumber": "7000044373",
+   "description": "PIN, LIFT CYLINDER"
+  },
+  {
+   "partNumber": "7000044504",
+   "description": "SPROCKET, DRIVEN 100T 100-3"
+  },
+  {
+   "partNumber": "7000044548",
+   "description": "IRON ASSY REEL OUTSIDE SPOKES"
+  },
+  {
+   "partNumber": "278437",
+   "description": "TEE 1502 FFM STD 15M 3\" MSI"
+  },
+  {
+   "partNumber": "278459",
+   "description": "VALVE 1502 STD 15M HYD ACT 3\""
+  },
+  {
+   "partNumber": "7000026571",
+   "description": "PLUG, BULL 3\"F1502 M W/9/16"
+  },
+  {
+   "partNumber": "7000043575",
+   "description": "CLAMP, VALVE REEL ASSY 84\""
+  },
+  {
+   "partNumber": "7000016656",
+   "description": "STRAP WINCH 2IN J-HOOK"
+  },
+  {
+   "partNumber": "7000016655",
+   "description": "WINCH RACHET CARGO 2IN"
+  },
+  {
+   "partNumber": "7000016843",
+   "description": "TIEDOWN, LUBRICATOR RACK"
+  },
+  {
+   "partNumber": "7000016845",
+   "description": "BUMPER, RUBBER 2\" DIA 1.25\""
+  },
+  {
+   "partNumber": "7000043580",
+   "description": "CLAMP, VALVE REEL WLDMT"
+  },
+  {
+   "partNumber": "279306",
+   "description": "BAR FLAT 44W 1/4X4"
+  },
+  {
+   "partNumber": "7000016847",
+   "description": "SUPPORT, LUBRICATOR FORMING"
+  },
+  {
+   "partNumber": "7000043576",
+   "description": "JOINT ROTATING DOUBLE 90D 3"
+  },
+  {
+   "partNumber": "7000044549",
+   "description": "BRACKET, IRON STABBING"
+  },
+  {
+   "partNumber": "7000043581",
+   "description": "PLATE, BOTTOM STABBING"
+  },
+  {
+   "partNumber": "7000044550",
+   "description": "PLATE, SIDE STABBING CONNECTOR"
+  },
+  {
+   "partNumber": "7000044551",
+   "description": "PLATE, GUSSET STABBING"
+  },
+  {
+   "partNumber": "7000043579",
+   "description": "CONNECTOR, STABBING 3\" 50DEG"
+  },
+  {
+   "partNumber": "7000044552",
+   "description": "BRACKET, IRON STABBING"
+  },
+  {
+   "partNumber": "7000044553",
+   "description": "PLATE, BOTTOM STABBING"
+  },
+  {
+   "partNumber": "7000044554",
+   "description": "PLATE, SIDE STABBING CONNECTOR"
+  },
+  {
+   "partNumber": "7000044555",
+   "description": "PLATE, GUSSET STABBING"
+  },
+  {
+   "partNumber": "7000044560",
+   "description": "COVER LEADIN WLDMT 88\""
+  },
+  {
+   "partNumber": "279234",
+   "description": "ANGLE 44W 1-1/2X1-1/2X3/16"
+  },
+  {
+   "partNumber": "7000044561",
+   "description": "FORMING LEADIN COVER"
+  },
+  {
+   "partNumber": "7000046735",
+   "description": "REEL, STORAGE 182.5\" OD X 149W"
+  },
+  {
+   "partNumber": "279227",
+   "description": "ANGLE 44W 1X1X1/8"
+  },
+  {
+   "partNumber": "279254",
+   "description": "ANGLE 44W 4X3X3/8"
+  },
+  {
+   "partNumber": "280303",
+   "description": "HSS SQ 50W 4X4X.250"
+  },
+  {
+   "partNumber": "280332",
+   "description": "HSS REC 50W 4X3X.250"
+  },
+  {
+   "partNumber": "280333",
+   "description": "HSS REC 50W 4X3X.375"
+  },
+  {
+   "partNumber": "280341",
+   "description": "HSS REC 50W 6X4X.250"
+  },
+  {
+   "partNumber": "3000286",
+   "description": "LINK MASTER 1/2\" CROSBY"
+  },
+  {
+   "partNumber": "3000519",
+   "description": "LUG LEADIN WLDMT"
+  },
+  {
+   "partNumber": "3001229",
+   "description": "END CAP HSS 4 X 3 X .188 .250"
+  },
+  {
+   "partNumber": "3001819",
+   "description": "END CAP HSS 4 X 4 X .250 .250"
+  },
+  {
+   "partNumber": "7000010486",
+   "description": "PLATE SNOWFLAKE 14"
+  },
+  {
+   "partNumber": "7000015622",
+   "description": "REEL RING 182.5\" OD FORMING"
+  },
+  {
+   "partNumber": "7000043237",
+   "description": "FLANGE, SPROCKET SPOKES"
+  },
+  {
+   "partNumber": "7000043238",
+   "description": "GUSSET, SPROCKET MOUNT"
+  },
+  {
+   "partNumber": "7000043242",
+   "description": "FORMING, SPROCKET SPACER"
+  },
+  {
+   "partNumber": "7000043451",
+   "description": "PLATE SNOWFLAKE 14 CUSTOM IRON"
+  },
+  {
+   "partNumber": "7000044532",
+   "description": "REEL RIB FORMING DOUBLE 88"
+  },
+  {
+   "partNumber": "7000044533",
+   "description": "PLATE SIDE LEADIN 88 OUTER"
+  },
+  {
+   "partNumber": "7000044534",
+   "description": "PLATE LEADIN FORMING 88"
+  },
+  {
+   "partNumber": "7000044536",
+   "description": "REEL FORMING COVER 88"
+  },
+  {
+   "partNumber": "7000044537",
+   "description": "REEL RIB FORMING DOUBLE 88"
+  },
+  {
+   "partNumber": "7000046757",
+   "description": "FORMING, REEL CAN 88 14FT"
+  },
+  {
+   "partNumber": "7000046758",
+   "description": "FORMING, REEL CAN 88 2 SECTION"
+  },
+  {
+   "partNumber": "7000046759",
+   "description": "SHAFT, REEL MACH 14 14FT"
+  },
+  {
+   "partNumber": "7000046890",
+   "description": "RIB REEL 14'"
+  },
+  {
+   "partNumber": "7000046889",
+   "description": "PLATE FILLER REEL RIB"
+  },
+  {
+   "partNumber": "7000046736",
+   "description": "STAND, TRANSPORT REEL 182.5OD"
+  },
+  {
+   "partNumber": "280314",
+   "description": "HSS SQ 50W 8X8X.375"
+  },
+  {
+   "partNumber": "280348",
+   "description": "HSS REC 50W 8X6X.375"
+  },
+  {
+   "partNumber": "280352",
+   "description": "HSS REC 50W 10X6X.375"
+  },
+  {
+   "partNumber": "7000010337",
+   "description": "HSS REC 50W 14X6X.375"
+  },
+  {
+   "partNumber": "7000013046",
+   "description": "END CAP HSS 8 X 6 X .500 .500"
+  },
+  {
+   "partNumber": "7000013047",
+   "description": "END CAP HSS 8 X 8 X .500 .500"
+  },
+  {
+   "partNumber": "7000030085",
+   "description": "LUG, TIEDOWN BASE"
+  },
+  {
+   "partNumber": "7000043217",
+   "description": "LUG REEL TRANSPORT STAND"
+  },
+  {
+   "partNumber": "7000046739",
+   "description": "CARTRIDGE, STORAGE REEL W/LIFT"
+  },
+  {
+   "partNumber": "3000255",
+   "description": "WINCH RACHET CARGO 4IN"
+  },
+  {
+   "partNumber": "7000001016",
+   "description": "LUG, TIE DOWN"
+  },
+  {
+   "partNumber": "7000047475",
+   "description": "FORMING, MNT STUCCHI"
+  },
+  {
+   "partNumber": "7000020603",
+   "description": "HSS REC 50W 10X8X.375"
+  },
+  {
+   "partNumber": "7000047476",
+   "description": "FORMING, MNT ELEC BULKHEAD"
+  },
+  {
+   "partNumber": "7000031888",
+   "description": "CAP REEL FRAME"
+  },
+  {
+   "partNumber": "7000034703",
+   "description": "PLATE BOLTING PIPE SUPPORT"
+  },
+  {
+   "partNumber": "7000043291",
+   "description": "FISHPLATE, TOWER BASE REEL"
+  },
+  {
+   "partNumber": "7000043295",
+   "description": "LUG REEL FRAME"
+  },
+  {
+   "partNumber": "7000046744",
+   "description": "CROSS MEMBER, REEL FORMING"
+  },
+  {
+   "partNumber": "7000046743",
+   "description": "CROSS MEMBER, REEL FORMING"
+  },
+  {
+   "partNumber": "7000043315",
+   "description": "FRAME, REEL BRAKE 182.5\" WLDMT"
+  },
+  {
+   "partNumber": "280213",
+   "description": "BAR FLAT 44W 1/2X6"
+  },
+  {
+   "partNumber": "7000043314",
+   "description": "PLATE, REEL BRAKE 182.5\""
+  },
+  {
+   "partNumber": "7000044216",
+   "description": "TOWER, CARTIDGE DRIVE SIDE"
+  },
+  {
+   "partNumber": "280302",
+   "description": "HSS SQ 50W 4X4X.188"
+  },
+  {
+   "partNumber": "7000044217",
+   "description": "WEB, TOWER PASS THROUGH"
+  },
+  {
+   "partNumber": "7000044218",
+   "description": "SLEEVE, BOLT REEL BASE"
+  },
+  {
+   "partNumber": "7000044219",
+   "description": "PLATE, TOP TOWER"
+  },
+  {
+   "partNumber": "7000044220",
+   "description": "PLATE SIDE TOWER OUTSIDE"
+  },
+  {
+   "partNumber": "7000044221",
+   "description": "PLATE SIDE TOWER INSIDE"
+  },
+  {
+   "partNumber": "7000044222",
+   "description": "PLATE, END CAP W/HOLE"
+  },
+  {
+   "partNumber": "7000044223",
+   "description": "PLATE, LEVELWIND MNT"
+  },
+  {
+   "partNumber": "7000044226",
+   "description": "PLATE, END CAP"
+  },
+  {
+   "partNumber": "7000047995",
+   "description": "SPREADER, GUSSET TOWER"
+  },
+  {
+   "partNumber": "7000047996",
+   "description": "PLATE, TOP TOWER"
+  },
+  {
+   "partNumber": "7000047997",
+   "description": "LUG, CYL LEVELWIND BASE"
+  },
+  {
+   "partNumber": "7000047998",
+   "description": "FORMING, TENSIONER FIRST CHAIN"
+  },
+  {
+   "partNumber": "7000047999",
+   "description": "FORMING, SPREADER GUSSET"
+  },
+  {
+   "partNumber": "7000048001",
+   "description": "PLATE, END CAP TOWER"
+  },
+  {
+   "partNumber": "7000044408",
+   "description": "TOWER, CARTIDGE IRON SIDE"
+  },
+  {
+   "partNumber": "7000044411",
+   "description": "SLEEVE, CYLINDER MNT MACH"
+  },
+  {
+   "partNumber": "285683",
+   "description": "RAIL MOUNTING STEEL"
+  },
+  {
+   "partNumber": "7000047278",
+   "description": "BRACKET CHAIN GUARD"
+  },
+  {
+   "partNumber": "7000047481",
+   "description": "BRAKE, REEL SHOE WLDMT"
+  },
+  {
+   "partNumber": "279317",
+   "description": "BAR FLAT 44W 3/8X4"
+  },
+  {
+   "partNumber": "7000027642",
+   "description": "BUSHING, BRAKE SHOE MACH"
+  },
+  {
+   "partNumber": "7000047482",
+   "description": "PLATE, SIDE BRAKE SHOE"
+  },
+  {
+   "partNumber": "7000027651",
+   "description": "LINING, BRAKE WOVEN 4\"W X 1/2\""
+  },
+  {
+   "partNumber": "7000047989",
+   "description": "GUARD CHAIN REEL DRIVE"
+  },
+  {
+   "partNumber": "7000047990",
+   "description": "PLATE, FRONT GUARD"
+  },
+  {
+   "partNumber": "7000047991",
+   "description": "FORMING, OUTER EDGE GUARD"
+  },
+  {
+   "partNumber": "7000048006",
+   "description": "MNT, SPROCKET TIMING MACH"
+  },
+  {
+   "partNumber": "7000048007",
+   "description": "MNT, SPROCKET TIMING WLDMT"
+  },
+  {
+   "partNumber": "7000048008",
+   "description": "BUSHING, SPROCKET PREMACH"
+  },
+  {
+   "partNumber": "7000048009",
+   "description": "PLATE, SPROCKET MNT"
+  },
+  {
+   "partNumber": "7000048011",
+   "description": "SPROCKET, MACH TIMING FIRST"
+  },
+  {
+   "partNumber": "7000045135",
+   "description": "SPROCKET, 60A35, 15/16\" BORE"
+  },
+  {
+   "partNumber": "7000048012",
+   "description": "MNT, ROTATING MANIFOLD WLDMT"
+  },
+  {
+   "partNumber": "7000048013",
+   "description": "FORMING, EXTERNAL MNT"
+  },
+  {
+   "partNumber": "7000048014",
+   "description": "SPACER, EXTERNAL MNT"
+  },
+  {
+   "partNumber": "7000048016",
+   "description": "CHAIN, TIMING LEVELWIND FIRST"
+  },
+  {
+   "partNumber": "3000016",
+   "description": "CHAIN NO 60 (10') PER BOX"
+  },
+  {
+   "partNumber": "7000043832",
+   "description": "MASTER LINK 60-1 SERIES CHAIN"
+  },
+  {
+   "partNumber": "7000048018",
+   "description": "TENSIONER, FIRST CHAIN WLDMT"
+  },
+  {
+   "partNumber": "7000048019",
+   "description": "FORMING, TENSIONER FIRST CHAIN"
+  },
+  {
+   "partNumber": "7000048021",
+   "description": "SHAFT, TENSIONER FIRST CHAIN"
+  },
+  {
+   "partNumber": "7000048022",
+   "description": "SPROCKET, IDLER ASSY 16T"
+  },
+  {
+   "partNumber": "7000048023",
+   "description": "SPROCKET, IDLER MACH 16T"
+  },
+  {
+   "partNumber": "7000048025",
+   "description": "SNAP RING, INTERNAL 62MM"
+  },
+  {
+   "partNumber": "7000048030",
+   "description": "LEVEL WIND, 14.5ft MECH ASSY"
+  },
+  {
+   "partNumber": "3000023",
+   "description": "SKPT NO 60 10T MACH"
+  },
+  {
+   "partNumber": "7000000452",
+   "description": "MOTOR, GEROTOR 80CC"
+  },
+  {
+   "partNumber": "7000030087",
+   "description": "ROLLER, HEAD ASM"
+  },
+  {
+   "partNumber": "7000030179",
+   "description": "ROLLER ASM ROLLER HEAD"
+  },
+  {
+   "partNumber": "7000030181",
+   "description": "V-ROLLER WHEEL"
+  },
+  {
+   "partNumber": "7000030183",
+   "description": "PIPE BRNG SPACER MACH"
+  },
+  {
+   "partNumber": "7000030180",
+   "description": "BEARING SKF ROLLER"
+  },
+  {
+   "partNumber": "301073",
+   "description": "ROD THREADED 3/4 NC"
+  },
+  {
+   "partNumber": "7000030107",
+   "description": "ROLLER SHAFT MACH"
+  },
+  {
+   "partNumber": "7000030108",
+   "description": "PLATE, CLAMP LEVELWIND OUTER"
+  },
+  {
+   "partNumber": "7000030115",
+   "description": "PLATE, CLAMP LEVELWIND INNER"
+  },
+  {
+   "partNumber": "7000030185",
+   "description": "TUBING BRONZE FLLWR BSHNG"
+  },
+  {
+   "partNumber": "7000030240",
+   "description": "STOP, POST LEVELWIND"
+  },
+  {
+   "partNumber": "7000030346",
+   "description": "TUBE LEVELWIND FOLLOWER"
+  },
+  {
+   "partNumber": "7000011617",
+   "description": "TUBE, STL 5X0.375 WALL"
+  },
+  {
+   "partNumber": "7000031605",
+   "description": "SLEEVE, LEVELWIND TUBE"
+  },
+  {
+   "partNumber": "3000542",
+   "description": "FOLLOWER BLOCK"
+  },
+  {
+   "partNumber": "3000545",
+   "description": "FOLLOWER FINGER MACH"
+  },
+  {
+   "partNumber": "3000546",
+   "description": "PLATE FOLLOWER FINGER CAP"
+  },
+  {
+   "partNumber": "3001300",
+   "description": "SPACER LEVEL WIND FINGER"
+  },
+  {
+   "partNumber": "298908",
+   "description": "NUT CASTLE 7/8-9 GR 8"
+  },
+  {
+   "partNumber": "7000048031",
+   "description": "PIVOT, LEVELWIND DRIVE SIDE"
+  },
+  {
+   "partNumber": "7000048032",
+   "description": "PLATE, BEARING LW MACH"
+  },
+  {
+   "partNumber": "7000048033",
+   "description": "PLATE, MNT PIVOT"
+  },
+  {
+   "partNumber": "7000048034",
+   "description": "PIVOT, LEVELWIND IRON SIDE"
+  },
+  {
+   "partNumber": "7000048035",
+   "description": "PLATE, PIVOT MACH"
+  },
+  {
+   "partNumber": "7000048036",
+   "description": "FRAME, LEVELWIND WLDMT 14.5FT"
+  },
+  {
+   "partNumber": "280307",
+   "description": "HSS SQ 50W 5X5X.250"
+  },
+  {
+   "partNumber": "280338",
+   "description": "HSS REC 50W 6X3X.250"
+  },
+  {
+   "partNumber": "3001489",
+   "description": "END CAP HSS 6 X 3 X .250 .250"
+  },
+  {
+   "partNumber": "7000002750",
+   "description": "END CAP HSS 5 X 5 X .250 .250"
+  },
+  {
+   "partNumber": "7000048038",
+   "description": "PLATE, PIVOT LEVELWIND MACH"
+  },
+  {
+   "partNumber": "7000048039",
+   "description": "PLATE, DRIVE SIDE MACH"
+  },
+  {
+   "partNumber": "7000048040",
+   "description": "SHAFT, IDLER LEVELWIND"
+  },
+  {
+   "partNumber": "7000048041",
+   "description": "LUG, CYL LEVELWIND"
+  },
+  {
+   "partNumber": "7000048042",
+   "description": "FORMING, ANGLE TOP GUARD"
+  },
+  {
+   "partNumber": "7000048043",
+   "description": "PLATE, TENSIONER MNT"
+  },
+  {
+   "partNumber": "7000048044",
+   "description": "PLATE, IDLER SHAFT"
+  },
+  {
+   "partNumber": "7000048045",
+   "description": "FORMING, ANGLE BOTTOM GUARD"
+  },
+  {
+   "partNumber": "7000048046",
+   "description": "FORMING, ANGLE BOTTOM GUARD"
+  },
+  {
+   "partNumber": "7000048047",
+   "description": "PLATE, IRON SIDE MACH"
+  },
+  {
+   "partNumber": "7000048048",
+   "description": "PLATE, OVERRIDE MACH"
+  },
+  {
+   "partNumber": "7000048049",
+   "description": "FORMING, CHAIN DEFLECTOR"
+  },
+  {
+   "partNumber": "7000048050",
+   "description": "BEARING, FLANGE MNT 2\" SET"
+  },
+  {
+   "partNumber": "7000048051",
+   "description": "SCREW, LEVEL WIND 149 MACH"
+  },
+  {
+   "partNumber": "7000048052",
+   "description": "SHAFT, LEVEL WIND PIVOT DRIVE"
+  },
+  {
+   "partNumber": "7000048053",
+   "description": "SHAFT, LEVEL WIND PIVOT IRON"
+  },
+  {
+   "partNumber": "7000048054",
+   "description": "CLAMP, SPLIT TWO PIECE 2\""
+  },
+  {
+   "partNumber": "7000048055",
+   "description": "CLUTCH, TORQUE LIMITER TT70SB"
+  },
+  {
+   "partNumber": "7000048056",
+   "description": "SPROCKET, CLUTCH MARTIN 36T"
+  },
+  {
+   "partNumber": "7000048057",
+   "description": "NUT CASTLE 5/8-9 GR 5"
+  },
+  {
+   "partNumber": "7000048063",
+   "description": "SPROCKET, LEVELWIND MACH"
+  },
+  {
+   "partNumber": "7000048075",
+   "description": "SPROCKET, LEVELWIND MACH FIRST"
+  },
+  {
+   "partNumber": "7000048077",
+   "description": "GUARD, CHAIN DRIVE SIDE ASSY"
+  },
+  {
+   "partNumber": "7000032164",
+   "description": "HINGE, DOOR OFFSET 1/4\""
+  },
+  {
+   "partNumber": "7000046482",
+   "description": "LATCH, PANEL, COMPRESSION"
+  },
+  {
+   "partNumber": "7000048078",
+   "description": "GUARD, CHAIN LONG WLDMT"
+  },
+  {
+   "partNumber": "7000047850",
+   "description": "RIVNUT, 3/8-16"
+  },
+  {
+   "partNumber": "7000048079",
+   "description": "FORMING, GUARD LONG"
+  },
+  {
+   "partNumber": "7000048080",
+   "description": "PLATE, CAP CHAIN GUARD"
+  },
+  {
+   "partNumber": "7000048081",
+   "description": "FORMING, CAP CHAIN GUARD"
+  },
+  {
+   "partNumber": "7000048082",
+   "description": "GUARD, CHAIN SLIP CLUTCH"
+  },
+  {
+   "partNumber": "7000048083",
+   "description": "FORMING, GUARD SLIP CLUTCH"
+  },
+  {
+   "partNumber": "7000048084",
+   "description": "PLATE, FLANGE CHAIN GUARD"
+  },
+  {
+   "partNumber": "7000048085",
+   "description": "DOOR, LEVELWIND GUARD"
+  },
+  {
+   "partNumber": "7000048087",
+   "description": "TENSIONER, DRIVE SIDE WLDMT"
+  },
+  {
+   "partNumber": "7000048088",
+   "description": "FORMING, TENSIONER"
+  },
+  {
+   "partNumber": "7000048089",
+   "description": "SHAFT, IDLER TENSIONER"
+  },
+  {
+   "partNumber": "7000048090",
+   "description": "TENSIONER, OVERRIDE SIDE WLDMT"
+  },
+  {
+   "partNumber": "7000048091",
+   "description": "SHAFT, IDLER TENSIONER"
+  },
+  {
+   "partNumber": "7000048094",
+   "description": "CHAIN, OVERRIDE LEVELWIND"
+  },
+  {
+   "partNumber": "7000048101",
+   "description": "CHAIN, TIMING LEVELWIND"
+  },
+  {
+   "partNumber": "7000048108",
+   "description": "LINK, HALF CONNECTOR 60-1"
+  },
+  {
+   "partNumber": "7000048107",
+   "description": "GUARD, CHAIN OVERRIDE"
+  },
+  {
+   "partNumber": "7000048095",
+   "description": "GUARD, OVERRIDE CHAIN"
+  },
+  {
+   "partNumber": "7000048096",
+   "description": "FORMING, GUARD OVERRIDE"
+  },
+  {
+   "partNumber": "7000048097",
+   "description": "PLATE, FLANGE GUARD OVERRIDE"
+  },
+  {
+   "partNumber": "7000048109",
+   "description": "GUARD CHAIN FORMING 01"
+  },
+  {
+   "partNumber": "7000048110",
+   "description": "GUARD, FIRST CHAIN WLDMT"
+  },
+  {
+   "partNumber": "7000048111",
+   "description": "FORMING, FIRST GUARD"
+  },
+  {
+   "partNumber": "7000048112",
+   "description": "PLATE, FLANGE GUARD"
+  },
+  {
+   "partNumber": "7000048114",
+   "description": "NUT, JAM 1-8UNC GR8"
+  }
+ ]
+}

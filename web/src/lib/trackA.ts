@@ -1,6 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api.js';
 
+export interface ItemAttributesShape {
+  itemClass: string | null;
+  postingClass: string | null;
+  type: string | null;
+  isKit: boolean;
+  valuationMethod: string | null;
+  taxCategory: string | null;
+  lotSerialClass: string | null;
+  baseUnit: string | null;
+  salesUnit: string | null;
+  purchaseUnit: string | null;
+  revisionNumber: string | null;
+}
+
 export interface ItemClassification {
   partNumber: string;
   itemId: string;
@@ -13,6 +27,7 @@ export interface ItemClassification {
   matchedRules: string[];
   acumaticaMatch: { description: string | null; revision: string | null } | null;
   mismatchDetails: string[];
+  attributes: ItemAttributesShape;
   latestDecision:
     | { status: string; assignedReviewer: string | null; decisionReason: string | null; followUpDate: string | null; ownerOrQuestion: string | null; readyForManufacturingAt: string | null }
     | null;
