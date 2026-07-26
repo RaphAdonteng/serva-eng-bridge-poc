@@ -4,6 +4,8 @@ export interface TabItem {
   key: string;
   label: string;
   count?: number;
+  disabled?: boolean;
+  disabledReason?: string;
 }
 
 export function Tabs({ items, active, onSelect }: { items: TabItem[]; active: string | null; onSelect: (key: string | null) => void }) {
@@ -14,12 +16,17 @@ export function Tabs({ items, active, onSelect }: { items: TabItem[]; active: st
         return (
           <button
             key={item.key}
-            onClick={() => onSelect(selected ? null : item.key)}
+            disabled={item.disabled}
+            title={item.disabled ? item.disabledReason : undefined}
+            onClick={() => !item.disabled && onSelect(selected ? null : item.key)}
             className={cn(
               'relative -mb-px flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors',
-              selected
-                ? 'border-primary-600 text-primary-700 dark:text-primary-100'
-                : 'border-transparent text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-100',
+              item.disabled && 'cursor-not-allowed opacity-40',
+              !item.disabled &&
+                (selected
+                  ? 'border-primary-600 text-primary-700 dark:text-primary-100'
+                  : 'border-transparent text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-100'),
+              item.disabled && 'border-transparent text-neutral-400',
             )}
           >
             {item.label}

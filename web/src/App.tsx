@@ -10,6 +10,8 @@ import { AdminDashboard } from './pages/AdminDashboard.js';
 import { AdminConfig } from './pages/AdminConfig.js';
 import { AuditLog } from './pages/AuditLog.js';
 import { ImportExecution } from './pages/ImportExecution.js';
+import { EbomBuilder } from './pages/EbomBuilder.js';
+import { AcumaticaExplorer } from './pages/AcumaticaExplorer.js';
 
 function HomeRedirect() {
   const { user } = useAuth();
@@ -36,6 +38,8 @@ export default function App() {
           <Route path="/engineering/queue/:partNumber?" element={<EngineeringQueue />} />
           <Route path="/manufacturing" element={<ManufacturingDashboard />} />
           <Route path="/manufacturing/queue/:parentPartNumber?" element={<ManufacturingQueue />} />
+          <Route path="/manufacturing/ebom-builder" element={<EbomBuilder />} />
+          <Route path="/acumatica" element={<AcumaticaExplorer />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/config" element={<AdminConfig />} />
           <Route path="/admin/import" element={<ImportExecution />} />

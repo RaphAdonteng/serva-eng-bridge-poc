@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, ListChecks, Settings, LogOut, Search, Bell, ChevronDown, Sun, Moon, ScrollText, UploadCloud } from 'lucide-react';
+import { LayoutDashboard, ListChecks, Settings, LogOut, Search, Bell, ChevronDown, Sun, Moon, ScrollText, UploadCloud, GitBranch, Database } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useAuth } from '../lib/useAuth.js';
 import { useTheme } from '../lib/useTheme.js';
@@ -11,15 +11,20 @@ const NAV_BY_ROLE: Record<string, { to: string; label: string; icon: typeof Layo
   engineer: [
     { to: '/engineering', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/engineering/queue', label: 'Item Review', icon: ListChecks },
+    { to: '/acumatica', label: 'Acumatica', icon: Database },
   ],
   manufacturer: [
     { to: '/manufacturing', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/manufacturing/queue', label: 'EBOM/MBOM Alignment', icon: ListChecks },
+    { to: '/manufacturing/ebom-builder', label: 'EBOM → MBOM Builder', icon: GitBranch },
+    { to: '/acumatica', label: 'Acumatica', icon: Database },
   ],
   admin: [
     { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/engineering/queue', label: 'Item Review', icon: ListChecks },
     { to: '/manufacturing/queue', label: 'EBOM/MBOM Alignment', icon: ListChecks },
+    { to: '/manufacturing/ebom-builder', label: 'EBOM → MBOM Builder', icon: GitBranch },
+    { to: '/acumatica', label: 'Acumatica', icon: Database },
   ],
 };
 

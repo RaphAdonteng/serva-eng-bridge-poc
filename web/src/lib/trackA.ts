@@ -1,6 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api.js';
 
+export interface ItemAttributesShape {
+  itemClass: string | null;
+  postingClass: string | null;
+  type: string | null;
+  isKit: boolean;
+  valuationMethod: string | null;
+  taxCategory: string | null;
+  lotSerialClass: string | null;
+  baseUnit: string | null;
+  salesUnit: string | null;
+  purchaseUnit: string | null;
+  revisionNumber: string | null;
+}
+
 export interface ItemClassification {
   partNumber: string;
   itemId: string;
@@ -8,6 +22,7 @@ export interface ItemClassification {
   uom: string | null;
   original: { description: string; uom: string | null };
   hasOverride: boolean;
+  attributes: ItemAttributesShape;
   deltaStatus: string | null;
   isCandidate: boolean;
   matchedRules: string[];

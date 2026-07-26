@@ -5,7 +5,8 @@
 // hardcoded), and the mock Acumatica item/MBOM fixtures needed to reach all six Track B sync statuses.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sql } from 'drizzle-orm';
+import { readFileSync } from 'node:fs';
+import { sql, eq } from 'drizzle-orm';
 import { db, pool } from './client.js';
 import {
   roles,
@@ -247,6 +248,107 @@ async function seedWo75742() {
   });
 }
 
+// Real depth-2..4 sub-assembly breakdown for the same WO75742 parent, transcribed from
+// "7000046734 MULTI LEVEL BOM WO75742.xlsx" (SharePoint, Engineering Bridge folder). The flat
+// WO75742_E_BOM_COMPONENTS list above already owns every depth-1 (root-level) line — including its
+// own qty-mismatch demo item — so this only adds what that flat export never captured: the real
+// sub-assembly structure underneath. Three deliberately-curated gaps for demo purposes: two
+// sub-assemblies exist in Acumatica but have no M-BOM there yet, and three leaf parts don't exist in
+// Acumatica at all (targets for the "create in Acumatica" flow).
+const MULTI_LEVEL_MISSING_MBOM_PARENTS = new Set(['7000011618', '7000043387']);
+const MULTI_LEVEL_NOT_IN_ACUMATICA = new Set(['7000012087', '285705', '7000018541']);
+
+async function seedWo75742MultiLevelBom() {
+  console.log('[seed] Real 7000046734 multi-level sub-assembly BOM (EBOM Builder tree demo)...');
+  const dataPath = path.join(__dirname, 'data', 'wo75742-multilevel-bom.json');
+  const { lines } = JSON.parse(readFileSync(dataPath, 'utf8')) as {
+    lines: { parentPartNumber: string; componentPartNumber: string; description: string; quantityPer: number; uom: string; depth: number }[];
+  };
+  const subAssemblyLines = lines.filter((l) => l.depth >= 2);
+  const parentsWithChildren = new Set(subAssemblyLines.map((l) => l.parentPartNumber));
+  const batchId = 'SAMPLE-WO75742-MULTILEVEL';
+
+  await db
+    .insert(importBatches)
+    .values({ batchId, sourceExtractId: 'SAMPLE_WO75742_MULTILEVEL', sourceDate: '2026-07-16', status: 'COMPLETE' })
+    .onConflictDoNothing();
+
+  for (const line of subAssemblyLines) {
+    await db
+      .insert(itemsCurrent)
+      .values({
+        partNumber: line.componentPartNumber,
+        latestBatchId: batchId,
+        description1: line.description,
+        uom: line.uom,
+        normalizedKeyHash: `wo75742-ml-${line.componentPartNumber}`,
+        firstSeenBatchId: batchId,
+        lastSeenBatchId: batchId,
+      })
+      .onConflictDoNothing();
+
+    await db
+      .insert(bomLinesCurrent)
+      .values({
+        parentPartNumber: line.parentPartNumber,
+        componentPartNumber: line.componentPartNumber,
+        bomSequence: `WO75742-ML-${line.parentPartNumber}-${line.componentPartNumber}`,
+        quantityPer: String(line.quantityPer),
+        uom: line.uom,
+        latestBatchId: batchId,
+        firstSeenBatchId: batchId,
+        lastSeenBatchId: batchId,
+      })
+      .onConflictDoNothing();
+
+    if (!MULTI_LEVEL_NOT_IN_ACUMATICA.has(line.componentPartNumber)) {
+      const itemClass = parentsWithChildren.has(line.componentPartNumber) ? 'ASSEMBLY' : 'PURCHASED';
+      await db
+        .insert(acumaticaItems)
+        .values({
+          itemNumber: line.componentPartNumber,
+          description: line.description,
+          revision: 'A',
+          itemClass,
+          postingClass: itemClass === 'ASSEMBLY' ? 'WIP' : 'RAW MATERIALS',
+          uom: line.uom,
+          stockFlag: true,
+          branch: DEFAULT_BRANCH,
+          activeStatus: 'Active',
+          holdStatus: false,
+          sourceMode: 'MOCK',
+        })
+        .onConflictDoNothing();
+    }
+
+    if (!MULTI_LEVEL_MISSING_MBOM_PARENTS.has(line.parentPartNumber)) {
+      await db
+        .insert(acumaticaMboms)
+        .values({
+          parentItemNumber: line.parentPartNumber,
+          mbomId: `MBOM-${line.parentPartNumber}`,
+          branch: DEFAULT_BRANCH,
+          mbomRevision: 'A',
+          componentItemNumber: line.componentPartNumber,
+          quantityPer: String(line.quantityPer),
+          uom: line.uom,
+        })
+        .onConflictDoNothing();
+    }
+  }
+
+  // Every sub-assembly parent here (whether it's a depth-1 item already inserted by the flat
+  // WO75742_E_BOM_COMPONENTS loop above, or a deeper one this function just inserted) needs its own
+  // EBOM revision set to 'A' to match the 'A' M-BOM revision just written — otherwise the sync check
+  // compares a null EBOM revision against 'A' and reports every real sub-assembly as a false
+  // "Mismatch". Harmless for the two deliberately-missing-M-BOM parents: that branch is decided by
+  // "no M-BOM rows at all", never reached the revision comparison.
+  const subAssemblyParents = [...new Set(subAssemblyLines.map((l) => l.parentPartNumber))];
+  for (const parentPartNumber of subAssemblyParents) {
+    await db.update(itemsCurrent).set({ itemField12Unknown: 'A' }).where(eq(itemsCurrent.partNumber, parentPartNumber));
+  }
+}
+
 async function main() {
   const adapter = new FlatFileAdapter(DATA_DIR);
   const batches = await adapter.listAvailableBatches();
@@ -264,6 +366,7 @@ async function main() {
   }
 
   await seedWo75742();
+  await seedWo75742MultiLevelBom();
   await seedRolesAndUsers();
   await seedFieldMappingConfig();
   await seedAcumaticaFixtures();

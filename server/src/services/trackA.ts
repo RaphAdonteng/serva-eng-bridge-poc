@@ -14,11 +14,26 @@ import type { Database } from '../db/client.js';
 import { itemsCurrent, itemDeltaResults, bomLinesCurrent, acumaticaItems, reviewQueue, auditLog, itemOverrides, importBatches } from '../db/schema.js';
 import { validateRecord, buildItemCandidate } from './validationEngine.js';
 import { notifyRole } from './notifications.js';
+import { getItemAttributes } from './itemAttributes.js';
 
 export const DECISIONS = ['Approve', 'Reject', 'Defer', 'Needs Clarification', 'Promote Exception'] as const;
 export type Decision = (typeof DECISIONS)[number];
 
 const DELTA_WORTHY_STATUSES = new Set(['NEW', 'CHANGED_REVIEW', 'AMBIGUOUS_MATCH', 'FAILED_CHECK', 'PENDING_MAPPING']);
+
+export interface ItemAttributesShape {
+  itemClass: string | null;
+  postingClass: string | null;
+  type: string | null;
+  isKit: boolean;
+  valuationMethod: string | null;
+  taxCategory: string | null;
+  lotSerialClass: string | null;
+  baseUnit: string | null;
+  salesUnit: string | null;
+  purchaseUnit: string | null;
+  revisionNumber: string | null;
+}
 
 export interface ItemClassification {
   partNumber: string;
@@ -27,6 +42,7 @@ export interface ItemClassification {
   uom: string | null;
   original: { description: string; uom: string | null };
   hasOverride: boolean;
+  attributes: ItemAttributesShape;
   deltaStatus: string | null;
   isCandidate: boolean;
   matchedRules: string[];
@@ -57,6 +73,7 @@ export async function classifyItem(db: Database, partNumber: string): Promise<It
 
   const [acumaticaMatch] = await db.select().from(acumaticaItems).where(eq(acumaticaItems.itemNumber, partNumber));
   const [override] = await db.select().from(itemOverrides).where(eq(itemOverrides.partNumber, partNumber));
+  const attributesRow = await getItemAttributes(db, partNumber);
 
   const matchedRules: string[] = [];
   if (latestDelta && DELTA_WORTHY_STATUSES.has(latestDelta.status)) matchedRules.push('bronze_delta_worthy');
@@ -84,6 +101,21 @@ export async function classifyItem(db: Database, partNumber: string): Promise<It
     uom,
     original: { description: original2bbDescription, uom: item.uom },
     hasOverride: Boolean(override),
+    attributes: {
+      itemClass: attributesRow?.itemClass ?? null,
+      postingClass: attributesRow?.postingClass ?? null,
+      type: attributesRow?.type ?? null,
+      isKit: attributesRow?.isKit ?? false,
+      valuationMethod: attributesRow?.valuationMethod ?? null,
+      taxCategory: attributesRow?.taxCategory ?? null,
+      lotSerialClass: attributesRow?.lotSerialClass ?? null,
+      baseUnit: attributesRow?.baseUnit ?? null,
+      salesUnit: attributesRow?.salesUnit ?? null,
+      purchaseUnit: attributesRow?.purchaseUnit ?? null,
+      // Revision Number is 2BB-sourced but stored as a custom attribute (no native Acumatica field,
+      // revision plan §3) — falls back to the existing 2BB-side revision field until explicitly set.
+      revisionNumber: attributesRow?.revisionNumber ?? item.itemField12Unknown ?? null,
+    },
     deltaStatus: latestDelta?.status ?? null,
     isCandidate: matchedRules.length > 0,
     matchedRules,

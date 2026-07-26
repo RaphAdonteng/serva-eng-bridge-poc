@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { Search, Download, FileWarning, Pencil, Check, X, GitCompare, Send, CheckCircle2 } from 'lucide-react';
 import {
@@ -12,8 +12,10 @@ import {
   useItemRevisionHistory,
   DECISIONS,
   type ItemClassification,
+  type ItemAttributesShape,
   type RecordDecisionInput,
 } from '../lib/trackA.js';
+import { useUpdateItemAttributes, useDerivedDefaults, VALUATION_METHODS } from '../lib/itemAttributes.js';
 import { TrackAStatusBadge, TrackBStatusBadge } from '../components/StatusBadge.js';
 import { Input } from '../components/ui/Input.js';
 import { Button } from '../components/ui/Button.js';
@@ -249,6 +251,178 @@ function EditableField({ label, value, onSave }: { label: string; value: string;
   );
 }
 
+const ITEM_CLASS_OPTIONS = ['Standard Stock Item', 'Serialized Stock Item', 'Non-Stock Item', 'Finished Good'];
+const POSTING_CLASS_OPTIONS = ['RAW MATERIALS', 'FINISHED GOODS', 'WORK IN PROCESS'];
+const TYPE_OPTIONS = ['Component Part', 'Subassembly', 'Finished Good'];
+const TAX_CATEGORY_OPTIONS = ['Standard', 'Exempt', 'Non-Taxable'];
+const LOT_SERIAL_CLASS_OPTIONS = ['Not Tracked', 'Serial Numbered', 'Lot Numbered'];
+
+function Select({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: string[] }) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="h-8 w-full rounded-xl border border-neutral-300 bg-white px-2 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+    >
+      <option value="">—</option>
+      {options.map((o) => (
+        <option key={o} value={o}>
+          {o}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+// Section 3 field set (item-bridge-poc-revision-plan.md) — replaces the old assumed field list.
+// Item Class / Lot-Serial Class have a Valuation-Method-derived default (never locked, always
+// overridable — the derivation rule itself is an open question, see docs/open_questions.md).
+function ItemAttributesForm({ partNumber, attributes }: { partNumber: string; attributes: ItemAttributesShape }) {
+  const [form, setForm] = useState(attributes);
+  const [uomDiffer, setUomDiffer] = useState(attributes.salesUnit !== attributes.baseUnit || attributes.purchaseUnit !== attributes.baseUnit);
+  const [touchedDerived, setTouchedDerived] = useState(false);
+  const update = useUpdateItemAttributes();
+  const derived = useDerivedDefaults(form.valuationMethod ?? undefined);
+  const skipDerivedEffect = useRef(true);
+
+  function set<K extends keyof ItemAttributesShape>(key: K, value: ItemAttributesShape[K]) {
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  function handleValuationMethodChange(value: string) {
+    set('valuationMethod', value);
+  }
+
+  // Applies the Valuation-Method-derived defaults once the query for the *new* value resolves —
+  // reading derived.data synchronously in the onChange above would still reflect the previous
+  // valuationMethod, since the query only refetches on the next render. Skipped on mount so it
+  // doesn't clobber already-saved Item Class / Lot-Serial Class values.
+  useEffect(() => {
+    if (skipDerivedEffect.current) {
+      skipDerivedEffect.current = false;
+      return;
+    }
+    if (!touchedDerived && derived.data) {
+      setForm((f) => ({ ...f, itemClass: derived.data!.itemClass, lotSerialClass: derived.data!.lotSerialClass }));
+    }
+  }, [derived.data, touchedDerived]);
+
+  return (
+    <div className="mt-4 rounded-2xl border border-neutral-200 p-3 dark:border-neutral-800">
+      <h3 className="font-display text-sm font-semibold text-neutral-800 dark:text-neutral-100">Item Attributes</h3>
+      <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+        <label className="space-y-1">
+          <span className="text-neutral-500">Type</span>
+          <Select value={form.type ?? ''} onChange={(v) => set('type', v)} options={TYPE_OPTIONS} />
+        </label>
+        <label className="space-y-1">
+          <span className="text-neutral-500">Valuation Method</span>
+          <Select value={form.valuationMethod ?? ''} onChange={handleValuationMethodChange} options={[...VALUATION_METHODS]} />
+        </label>
+        <label className="space-y-1">
+          <span className="text-neutral-500">Item Class</span>
+          <Select
+            value={form.itemClass ?? ''}
+            onChange={(v) => {
+              set('itemClass', v);
+              setTouchedDerived(true);
+            }}
+            options={ITEM_CLASS_OPTIONS}
+          />
+        </label>
+        <label className="space-y-1">
+          <span className="text-neutral-500">Posting Class</span>
+          <Select value={form.postingClass ?? ''} onChange={(v) => set('postingClass', v)} options={POSTING_CLASS_OPTIONS} />
+        </label>
+        <label className="space-y-1">
+          <span className="text-neutral-500">Lot/Serial Class</span>
+          <Select
+            value={form.lotSerialClass ?? ''}
+            onChange={(v) => {
+              set('lotSerialClass', v);
+              setTouchedDerived(true);
+            }}
+            options={LOT_SERIAL_CLASS_OPTIONS}
+          />
+        </label>
+        <label className="space-y-1">
+          <span className="text-neutral-500">Tax Category</span>
+          <Select value={form.taxCategory ?? ''} onChange={(v) => set('taxCategory', v)} options={TAX_CATEGORY_OPTIONS} />
+        </label>
+        <label className="flex items-center gap-2 pt-4">
+          <input type="checkbox" checked={form.isKit} onChange={(e) => set('isKit', e.target.checked)} />
+          <span className="text-neutral-500">Is a Kit</span>
+        </label>
+        <label className="space-y-1">
+          <span className="text-neutral-500">Revision Number</span>
+          <Input className="h-8 text-xs" value={form.revisionNumber ?? ''} onChange={(e) => set('revisionNumber', e.target.value)} />
+        </label>
+      </div>
+
+      <div className="mt-3 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+        <div className="flex items-center justify-between">
+          <span className="text-xs text-neutral-500">Unit of Measure</span>
+          <label className="flex items-center gap-1.5 text-xs text-neutral-400">
+            <input type="checkbox" checked={uomDiffer} onChange={(e) => setUomDiffer(e.target.checked)} />
+            Sales/Purchase differ from Base
+          </label>
+        </div>
+        <div className="mt-1.5 grid grid-cols-3 gap-2">
+          <label className="space-y-1">
+            <span className="text-[11px] text-neutral-400">Base</span>
+            <Input
+              className="h-8 text-xs"
+              value={form.baseUnit ?? ''}
+              onChange={(e) => {
+                const v = e.target.value;
+                setForm((f) => ({ ...f, baseUnit: v, ...(uomDiffer ? {} : { salesUnit: v, purchaseUnit: v }) }));
+              }}
+            />
+          </label>
+          {uomDiffer && (
+            <>
+              <label className="space-y-1">
+                <span className="text-[11px] text-neutral-400">Sales</span>
+                <Input className="h-8 text-xs" value={form.salesUnit ?? ''} onChange={(e) => set('salesUnit', e.target.value)} />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[11px] text-neutral-400">Purchase</span>
+                <Input className="h-8 text-xs" value={form.purchaseUnit ?? ''} onChange={(e) => set('purchaseUnit', e.target.value)} />
+              </label>
+            </>
+          )}
+        </div>
+      </div>
+
+      <Button
+        className="mt-3"
+        size="sm"
+        variant="primary"
+        onClick={() =>
+          update.mutate({
+            partNumber,
+            itemClass: form.itemClass ?? undefined,
+            postingClass: form.postingClass ?? undefined,
+            type: form.type ?? undefined,
+            isKit: form.isKit,
+            valuationMethod: form.valuationMethod ?? undefined,
+            taxCategory: form.taxCategory ?? undefined,
+            lotSerialClass: form.lotSerialClass ?? undefined,
+            baseUnit: form.baseUnit ?? undefined,
+            salesUnit: uomDiffer ? (form.salesUnit ?? undefined) : (form.baseUnit ?? undefined),
+            purchaseUnit: uomDiffer ? (form.purchaseUnit ?? undefined) : (form.baseUnit ?? undefined),
+            revisionNumber: form.revisionNumber ?? undefined,
+          })
+        }
+        disabled={update.isPending}
+      >
+        {update.isPending ? 'Saving…' : 'Save Attributes'}
+      </Button>
+      {update.isSuccess && <span className="ml-2 text-xs text-success">Saved.</span>}
+    </div>
+  );
+}
+
 function DetailSlideOver() {
   const { partNumber } = useParams();
   const navigate = useNavigate();
@@ -303,9 +477,11 @@ function DetailSlideOver() {
               </div>
 
               <div className="mt-3 flex items-center gap-2 text-sm">
-                <span className="text-neutral-500">UoM (editable):</span>
+                <span className="text-neutral-500">UoM (2BB, editable):</span>
                 <EditableField label="uom" value={data.uom ?? ''} onSave={(next) => updateItem.mutate({ partNumber: data.partNumber, uom: next })} />
               </div>
+
+              <ItemAttributesForm partNumber={data.partNumber} attributes={data.attributes} />
 
               {data.mismatchDetails.length > 0 && (
                 <ul className="mt-3 list-inside list-disc text-sm text-warning">
