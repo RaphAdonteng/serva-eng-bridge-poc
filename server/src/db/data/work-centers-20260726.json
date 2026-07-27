@@ -1,0 +1,207 @@
+[
+ {
+  "code": "CAL05DISASSEMBLY",
+  "name": "Disassembly (Calgary)",
+  "branch": "1550"
+ },
+ {
+  "code": "CAL10WELDFAB",
+  "name": "Welding / Fabrication (Calgary)",
+  "branch": "1550"
+ },
+ {
+  "code": "CAL15PREPAINTASSEMBL",
+  "name": "Pre-Paint Assembly (Calgary)",
+  "branch": "1550"
+ },
+ {
+  "code": "CAL20POSTPAINTASSEMB",
+  "name": "Post-Paint Assembly (Calgary)",
+  "branch": "1550"
+ },
+ {
+  "code": "CAL25HYDRAULICASSEMB",
+  "name": "Hydraulic Assembly (Calgary)",
+  "branch": "1550"
+ },
+ {
+  "code": "CAL30ELECTRONICASSEM",
+  "name": "Electronics Assembly (Calgary)",
+  "branch": "1550"
+ },
+ {
+  "code": "CAL35ELECTCONSOLECAB",
+  "name": "Electrical Console / Cab (Calgary)",
+  "branch": "1550"
+ },
+ {
+  "code": "CAL40COMMISSIONING",
+  "name": "Commissioning (Calgary)",
+  "branch": "1550"
+ },
+ {
+  "code": "CAL45FATCAT",
+  "name": "Factory / Customer Acceptance Test (Calgary)",
+  "branch": "1550"
+ },
+ {
+  "code": "CAL50DOTCVIP",
+  "name": "DoT CVIP (Commercial Vehicle Inspection Program) (Calgary)",
+  "branch": "1550"
+ },
+ {
+  "code": "CAL55REWORKPROD",
+  "name": "Re-Work Production (Calgary)",
+  "branch": "1550"
+ },
+ {
+  "code": "CAL60REWORKSJSCNTRL",
+  "name": "Re-Work SJS Controls",
+  "branch": "1550"
+ },
+ {
+  "code": "CAL65REWORKVENDOR",
+  "name": "Re-Work Vendor (Calgary)",
+  "branch": "1550"
+ },
+ {
+  "code": "CAL70REWORKENG",
+  "name": "Re-Work Engineering",
+  "branch": "1550"
+ },
+ {
+  "code": "GBGASSEMBLY",
+  "name": "Assembly (Greensburg)",
+  "branch": "467"
+ },
+ {
+  "code": "GBGCHAINASSEM",
+  "name": "Chain Assembly (Greensburg)",
+  "branch": "467"
+ },
+ {
+  "code": "GBGELECTRONICASSEM",
+  "name": "Electronic Assembly (Greensburg)",
+  "branch": "467"
+ },
+ {
+  "code": "GBGHYDRAULICASSEMB",
+  "name": "Hydraulics Assembly (Greensburg)",
+  "branch": "467"
+ },
+ {
+  "code": "GBGINJECTORASSEM",
+  "name": "Injector Assembly (Greensburg)",
+  "branch": "467"
+ },
+ {
+  "code": "GBGPAINT",
+  "name": "Paint (Greensburg)",
+  "branch": "467"
+ },
+ {
+  "code": "GBGREWORK",
+  "name": "Rework (Greensburg)",
+  "branch": "467"
+ },
+ {
+  "code": "GBGWAREHOUSEKITTING",
+  "name": "Warehouse Kitting (Greensburg)",
+  "branch": "467"
+ },
+ {
+  "code": "MID10WELDFAB",
+  "name": "Welding / Fabrication (Midland)",
+  "branch": "465"
+ },
+ {
+  "code": "MID25HYDRAULICASSEMB",
+  "name": "Hydraculics Assembly (Midland)",
+  "branch": "465"
+ },
+ {
+  "code": "MID30ELECTRONICASSEM",
+  "name": "Electronics Assembly (Midland)",
+  "branch": "465"
+ },
+ {
+  "code": "MIDASSEM",
+  "name": "Assembly (Midland)",
+  "branch": "465"
+ },
+ {
+  "code": "MIDREWORK",
+  "name": "Rework (Midland)",
+  "branch": "465"
+ },
+ {
+  "code": "TUL05DISASSEMBLY",
+  "name": "Disassembly (Tulsa)",
+  "branch": "455"
+ },
+ {
+  "code": "TUL10WELDFAB",
+  "name": "Welding / Fabrication (Tulsa)",
+  "branch": "455"
+ },
+ {
+  "code": "TUL15PREPAINTASSEMBL",
+  "name": "Pre-Paint Assembly (Tulsa)",
+  "branch": "455"
+ },
+ {
+  "code": "TUL20POSTPAINTASSEMB",
+  "name": "Post-Paint Assembly (Tulsa)",
+  "branch": "455"
+ },
+ {
+  "code": "TUL25HYDRAULICASSEMB",
+  "name": "Hydraulic Assembly (Tulsa)",
+  "branch": "455"
+ },
+ {
+  "code": "TUL30ELECTRONICASSEM",
+  "name": "Electronics Assembly (Tulsa)",
+  "branch": "455"
+ },
+ {
+  "code": "TUL35ELECTCONSOLECAB",
+  "name": "Electrical Console / Cab (Tulsa)",
+  "branch": "455"
+ },
+ {
+  "code": "TUL40COMMISSIONING",
+  "name": "Commissioning (Tulsa)",
+  "branch": "455"
+ },
+ {
+  "code": "TUL45FATCAT",
+  "name": "Factory / Customer Acceptance Test (Tulsa)",
+  "branch": "455"
+ },
+ {
+  "code": "TUL50DOTCVIP",
+  "name": "DoT CVIP (Commercial Vehicle Inspection Program) (Tulsa)",
+  "branch": "455"
+ },
+ {
+  "code": "TUL55REWORKPROD",
+  "name": "Re-Work Production (Tulsa)",
+  "branch": "455"
+ },
+ {
+  "code": "TUL60REWORKSJSCNTRL",
+  "name": "Re-Work SJS Controls",
+  "branch": "455"
+ },
+ {
+  "code": "TUL65REWORKVENDOR",
+  "name": "Re-Work Vendor (Tulsa)",
+  "branch": "455"
+ },
+ {
+  "code": "TUL70REWORKENG",
+  "name": "Re-Work Engineering",
+  "branch": "455"
+ }
+]

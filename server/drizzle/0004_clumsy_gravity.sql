@@ -1,0 +1,1 @@
+ALTER TABLE "work_centers" ADD COLUMN "code" text;

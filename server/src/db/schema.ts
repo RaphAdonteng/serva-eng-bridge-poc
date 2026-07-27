@@ -402,6 +402,7 @@ export const workCenters = pgTable(
   {
     id: bigserial('id', { mode: 'number' }).primaryKey(),
     branch: text('branch').notNull().default('1550'),
+    code: text('code'), // real Acumatica work center ID (e.g. CAL10WELDFAB), nullable for manually-created ones
     name: text('name').notNull(),
     sortOrder: integer('sort_order').notNull().default(0),
     createdBy: text('created_by').notNull(),

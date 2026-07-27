@@ -47,6 +47,7 @@ export function useUnassignedComponents(parentPartNumber: string | undefined, br
 export interface WorkCenter {
   id: number;
   branch: string;
+  code: string | null;
   name: string;
   sortOrder: number;
 }
@@ -55,6 +56,19 @@ export function useWorkCenters(branch: string) {
   return useQuery<WorkCenter[]>({
     queryKey: ['ebom-builder', 'work-centers', branch],
     queryFn: () => api.get(`/ebom-builder/work-centers?branch=${encodeURIComponent(branch)}`),
+    enabled: Boolean(branch),
+  });
+}
+
+export interface WorkCenterCandidate {
+  code: string;
+  name: string;
+}
+
+export function useWorkCenterCandidates(branch: string) {
+  return useQuery<WorkCenterCandidate[]>({
+    queryKey: ['ebom-builder', 'work-center-candidates', branch],
+    queryFn: () => api.get(`/ebom-builder/work-centers/candidates?branch=${encodeURIComponent(branch)}`),
     enabled: Boolean(branch),
   });
 }
@@ -96,6 +110,7 @@ function useInvalidateBuilder(parentPartNumber: string | undefined, branch: stri
   const queryClient = useQueryClient();
   return () => {
     queryClient.invalidateQueries({ queryKey: ['ebom-builder', 'work-centers', branch] });
+    queryClient.invalidateQueries({ queryKey: ['ebom-builder', 'work-center-candidates', branch] });
     queryClient.invalidateQueries({ queryKey: ['ebom-builder', 'mbom-view', parentPartNumber, branch] });
     queryClient.invalidateQueries({ queryKey: ['ebom-builder', 'unassigned', parentPartNumber, branch] });
   };
@@ -104,7 +119,7 @@ function useInvalidateBuilder(parentPartNumber: string | undefined, branch: stri
 export function useCreateWorkCenter(parentPartNumber: string | undefined, branch: string) {
   const invalidate = useInvalidateBuilder(parentPartNumber, branch);
   return useMutation({
-    mutationFn: (name: string) => api.post('/ebom-builder/work-centers', { branch, name }),
+    mutationFn: ({ name, code }: { name: string; code?: string }) => api.post('/ebom-builder/work-centers', { branch, name, code }),
     onSuccess: invalidate,
   });
 }

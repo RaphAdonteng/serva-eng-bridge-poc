@@ -10,6 +10,7 @@ import {
   useWorkCenters,
   useMbomView,
   useCreateWorkCenter,
+  useWorkCenterCandidates,
   useDeleteWorkCenter,
   useAddSubSequence,
   useAssignComponent,
@@ -23,8 +24,6 @@ import { Button } from '../components/ui/Button.js';
 import { Input } from '../components/ui/Input.js';
 import { Badge } from '../components/ui/Badge.js';
 import { cn } from '../lib/cn.js';
-
-const DEFAULT_ROOT = '7000046734';
 
 function findNode(node: TreeNodeData, partNumber: string): TreeNodeData | null {
   if (node.partNumber === partNumber) return node;
@@ -63,7 +62,7 @@ function DraggablePart({
         </div>
       </div>
       <div className="font-mono text-xs tabular-nums text-neutral-600 dark:text-neutral-300">{part.quantityPer}</div>
-      <div />
+      <div className="text-xs text-neutral-500">{part.uom}</div>
       <button onClick={onFlagOutsideProcess} className="shrink-0 justify-self-end text-neutral-400 hover:text-warning" aria-label="Flag as outside process / non-stock" title="Flag as outside process / non-stock">
         <Flag className="h-3.5 w-3.5" />
       </button>
@@ -79,8 +78,8 @@ function ComponentRow({ c }: { c: ComponentAssignment }) {
         <div className="truncate text-xs text-neutral-500">{c.description}</div>
       </div>
       <div className="font-mono text-xs tabular-nums text-neutral-600 dark:text-neutral-300">{c.quantityPer}</div>
-      <div>{c.isOutsideProcess && <Badge tone="warning">Outside process</Badge>}</div>
-      <div />
+      <div className="text-xs text-neutral-500">{c.uom}</div>
+      <div className="justify-self-end">{c.isOutsideProcess && <Flag className="h-3.5 w-3.5 text-warning" aria-label="Outside process" />}</div>
     </div>
   );
 }
@@ -113,11 +112,11 @@ function Legend() {
 
 export function EbomBuilder() {
   const [branch, setBranch] = useState('');
-  const [rootInput, setRootInput] = useState(DEFAULT_ROOT);
-  const [rootPartNumber, setRootPartNumber] = useState(DEFAULT_ROOT);
+  const [rootInput, setRootInput] = useState('');
+  const [rootPartNumber, setRootPartNumber] = useState('');
   const [selectedPartNumber, setSelectedPartNumber] = useState<string | null>(null);
   const [view, setView] = useState<'ebom' | 'mbom'>('ebom');
-  const [newWorkCenterName, setNewWorkCenterName] = useState('');
+  const [newWorkCenterCode, setNewWorkCenterCode] = useState('');
 
   const branches = useBranches();
   const branchName = branches.data?.find((b) => b.code === branch)?.name ?? branch;
@@ -139,6 +138,7 @@ export function EbomBuilder() {
 
   const unassigned = useUnassignedComponents(selectedNode?.partNumber, branch);
   const mbomView = useMbomView(selectedNode?.partNumber, branch);
+  const workCenterCandidates = useWorkCenterCandidates(branch);
   const createWorkCenter = useCreateWorkCenter(selectedNode?.partNumber, branch);
   const deleteWorkCenter = useDeleteWorkCenter(selectedNode?.partNumber, branch);
   const addSubSequence = useAddSubSequence(selectedNode?.partNumber, branch);
@@ -151,8 +151,20 @@ export function EbomBuilder() {
     const { active, over } = event;
     if (!over || !selectedNode) return;
     const overId = String(over.id);
-    const workCenterId = overId.startsWith('wc-') ? Number(overId.slice(3)) : null;
-    assignComponent.mutate({ parentPartNumber: selectedNode.partNumber, branch, componentPartNumber: String(active.id), workCenterId });
+
+    let workCenterId: number | null = null;
+    let subSequenceId: number | null = null;
+    if (overId.startsWith('seq-')) {
+      const seqId = Number(overId.slice(4));
+      const seq = mbomView.data?.flatMap((wc) => wc.subSequences).find((s) => s.id === seqId);
+      if (!seq) return;
+      workCenterId = seq.workCenterId;
+      subSequenceId = seq.id;
+    } else if (overId.startsWith('wc-')) {
+      workCenterId = Number(overId.slice(3));
+    }
+
+    assignComponent.mutate({ parentPartNumber: selectedNode.partNumber, branch, componentPartNumber: String(active.id), workCenterId, subSequenceId });
   }
 
   return (
@@ -163,18 +175,6 @@ export function EbomBuilder() {
           <p className="mt-1 text-sm text-neutral-500">One E-BOM per product; the M-BOM is branch/location-specific — select a branch to view or edit its M-BOM.</p>
         </div>
         <div className="flex items-center gap-2">
-          <select
-            value={branch}
-            onChange={(e) => setBranch(e.target.value)}
-            className="h-9 rounded-xl border border-neutral-300 bg-white px-3 text-sm dark:border-neutral-700 dark:bg-neutral-900"
-          >
-            <option value="">Select branch…</option>
-            {(branches.data ?? []).map((b) => (
-              <option key={b.code} value={b.code}>
-                {b.name}
-              </option>
-            ))}
-          </select>
           <Input
             className="w-64"
             list="ebom-root-options"
@@ -203,6 +203,18 @@ export function EbomBuilder() {
           >
             Load EBOM
           </Button>
+          <select
+            value={branch}
+            onChange={(e) => setBranch(e.target.value)}
+            className="h-9 rounded-xl border border-neutral-300 bg-white px-3 text-sm dark:border-neutral-700 dark:bg-neutral-900"
+          >
+            <option value="">Select branch…</option>
+            {(branches.data ?? []).map((b) => (
+              <option key={b.code} value={b.code}>
+                {b.name}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -210,11 +222,15 @@ export function EbomBuilder() {
 
       <div className="grid grid-cols-[340px_1fr] gap-4">
         <div className="max-h-[calc(100vh-16rem)] overflow-y-auto rounded-2xl bg-white p-3 shadow-card dark:bg-neutral-900">
+          {!rootPartNumber && <p className="p-3 text-sm text-neutral-400">Select or search for a root part number above, then click "Load EBOM".</p>}
           {tree.isError && <p className="p-2 text-sm text-danger">Root "{rootPartNumber}" was not found.</p>}
           {tree.data && <Tree root={tree.data} selectedPartNumber={selectedNode?.partNumber ?? null} onSelect={(n) => setSelectedPartNumber(n.partNumber)} />}
         </div>
 
         <div className="rounded-2xl bg-white p-4 shadow-card dark:bg-neutral-900">
+          {!rootPartNumber && (
+            <p className="p-3 text-sm text-neutral-400">Select or search for a root part number above, then click "Load EBOM" to see its details here.</p>
+          )}
           {selectedNode && (
             <>
               <div className="flex items-start justify-between gap-3">
@@ -257,43 +273,6 @@ export function EbomBuilder() {
                   <Link to={`/engineering/queue/${selectedNode.partNumber}`} className="font-medium underline">
                     Edit item details
                   </Link>
-                </div>
-              )}
-
-              {selectedNode.mbomSyncStatus === 'out_of_sync' && (
-                <div className="mt-3 flex items-center gap-2 rounded-2xl bg-warning-bg p-3 text-sm text-warning">
-                  <AlertTriangle className="h-4 w-4 shrink-0" />
-                  Revision mismatch — review required.
-                </div>
-              )}
-
-              {selectedNode.existsInAcumatica && selectedNode.mbomSyncStatus === 'missing' && (
-                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-danger-bg p-3 text-sm text-danger">
-                  <Ban className="h-4 w-4 shrink-0" />
-                  <span>This item exists in Acumatica but has no M-BOM there yet.</span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={!branch || createAcumaticaMbom.isPending}
-                    title={!branch ? 'Select a branch above first' : undefined}
-                    onClick={() => {
-                      const partNumber = selectedNode.partNumber;
-                      createAcumaticaMbom.mutate(
-                        { itemNumber: partNumber, branch },
-                        {
-                          onSuccess: () =>
-                            toast({
-                              title: `M-BOM created for ${partNumber} in Acumatica`,
-                              description: 'The current EBOM structure was pushed to Acumatica as its M-BOM.',
-                              actionLabel: 'View in Acumatica',
-                              actionTo: `/acumatica?item=${encodeURIComponent(partNumber)}`,
-                            }),
-                        },
-                      );
-                    }}
-                  >
-                    {createAcumaticaMbom.isPending ? 'Creating…' : 'Create M-BOM in Acumatica'}
-                  </Button>
                 </div>
               )}
 
@@ -363,13 +342,29 @@ export function EbomBuilder() {
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 px-3 py-2 dark:border-neutral-800">
                         <span className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">M-BOM — Branch: {branchName}</span>
                         <div className="flex items-center gap-2">
-                          <Input className="h-7 w-40 text-xs" placeholder="New work center name" value={newWorkCenterName} onChange={(e) => setNewWorkCenterName(e.target.value)} />
+                          <select
+                            value={newWorkCenterCode}
+                            onChange={(e) => setNewWorkCenterCode(e.target.value)}
+                            className="h-7 w-56 rounded-xl border border-neutral-300 bg-white px-2 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+                            title="Real work centers are pre-loaded from Acumatica; this is a safety valve for ones deliberately left out"
+                          >
+                            <option value="">
+                              {(workCenterCandidates.data?.length ?? 0) === 0 ? 'No additional work centers to add' : 'Select work center to add…'}
+                            </option>
+                            {workCenterCandidates.data?.map((c) => (
+                              <option key={c.code} value={c.code}>
+                                {c.name} ({c.code})
+                              </option>
+                            ))}
+                          </select>
                           <Button
                             size="sm"
                             variant="outline"
+                            disabled={!newWorkCenterCode}
                             onClick={() => {
-                              if (!newWorkCenterName.trim()) return;
-                              createWorkCenter.mutate(newWorkCenterName, { onSuccess: () => setNewWorkCenterName('') });
+                              const candidate = workCenterCandidates.data?.find((c) => c.code === newWorkCenterCode);
+                              if (!candidate) return;
+                              createWorkCenter.mutate({ name: candidate.name, code: candidate.code }, { onSuccess: () => setNewWorkCenterCode('') });
                             }}
                           >
                             <Plus className="h-3.5 w-3.5" /> Add
@@ -380,10 +375,51 @@ export function EbomBuilder() {
                         </div>
                       </div>
 
+                      {(selectedNode.mbomSyncStatus === 'missing' || selectedNode.mbomSyncStatus === 'out_of_sync') && (
+                        <div
+                          className={cn(
+                            'flex flex-wrap items-center gap-2 border-b p-3 text-sm',
+                            selectedNode.mbomSyncStatus === 'missing'
+                              ? 'border-danger-bg bg-danger-bg text-danger'
+                              : 'border-warning-bg bg-warning-bg text-warning',
+                          )}
+                        >
+                          {selectedNode.mbomSyncStatus === 'missing' ? <Ban className="h-4 w-4 shrink-0" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
+                          <span>
+                            {selectedNode.mbomSyncStatus === 'missing'
+                              ? 'This item exists in Acumatica but has no M-BOM there yet.'
+                              : 'Revision mismatch — this M-BOM is out of sync with Acumatica.'}
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={createAcumaticaMbom.isPending}
+                            onClick={() => {
+                              const partNumber = selectedNode.partNumber;
+                              const wasMissing = selectedNode.mbomSyncStatus === 'missing';
+                              createAcumaticaMbom.mutate(
+                                { itemNumber: partNumber, branch },
+                                {
+                                  onSuccess: () =>
+                                    toast({
+                                      title: `M-BOM ${wasMissing ? 'created for' : 'updated for'} ${partNumber} in Acumatica`,
+                                      description: 'The current EBOM structure was pushed to Acumatica as its M-BOM.',
+                                      actionLabel: 'View in Acumatica',
+                                      actionTo: `/acumatica?item=${encodeURIComponent(partNumber)}`,
+                                    }),
+                                },
+                              );
+                            }}
+                          >
+                            {createAcumaticaMbom.isPending ? 'Saving…' : selectedNode.mbomSyncStatus === 'missing' ? 'Create M-BOM in Acumatica' : 'Update in Acumatica'}
+                          </Button>
+                        </div>
+                      )}
+
                       <div className={cn(ROW_GRID, 'border-b border-neutral-100 bg-neutral-50 px-3 py-1.5 text-[11px] font-medium uppercase text-neutral-400 dark:border-neutral-800 dark:bg-neutral-800/40')}>
                         <span>Component</span>
                         <span>Qty</span>
-                        <span>Notes</span>
+                        <span>UoM</span>
                         <span />
                       </div>
 
@@ -406,7 +442,7 @@ export function EbomBuilder() {
                             {wc.subSequences.map((seq) => {
                               const seqComponents = wc.components.filter((c) => c.subSequenceId === seq.id);
                               return (
-                                <div key={seq.id}>
+                                <WorkCenterDropZone key={seq.id} id={`seq-${seq.id}`} className="border-t-0">
                                   <div className="border-t border-dashed border-neutral-100 px-3 pl-6 py-1 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
                                     Sub-sequence <span className="font-mono tabular-nums">{seq.sequenceNumber}</span>
                                     {seq.description ? ` — ${seq.description}` : ''}
@@ -414,7 +450,8 @@ export function EbomBuilder() {
                                   {seqComponents.map((c) => (
                                     <ComponentRow key={c.id} c={c} />
                                   ))}
-                                </div>
+                                  {seqComponents.length === 0 && <p className="px-3 pl-9 py-1 text-xs text-neutral-300">Drop parts here.</p>}
+                                </WorkCenterDropZone>
                               );
                             })}
 

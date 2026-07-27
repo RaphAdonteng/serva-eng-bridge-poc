@@ -41,10 +41,15 @@ export function buildEbomBuilderRouter(db: Database): Router {
     res.json(await ebomBuilder.listWorkCenters(db, branch));
   });
 
+  router.get('/work-centers/candidates', readRoles, async (req, res) => {
+    const branch = (req.query.branch as string) || ebomBuilder.DEFAULT_BRANCH;
+    res.json(await ebomBuilder.listWorkCenterCandidates(db, branch));
+  });
+
   router.post('/work-centers', writeRoles, async (req, res) => {
     try {
-      const { branch, name } = req.body as { branch?: string; name: string };
-      res.json(await ebomBuilder.createWorkCenter(db, branch ?? ebomBuilder.DEFAULT_BRANCH, name, req.user!.displayName));
+      const { branch, name, code } = req.body as { branch?: string; name: string; code?: string };
+      res.json(await ebomBuilder.createWorkCenter(db, branch ?? ebomBuilder.DEFAULT_BRANCH, name, req.user!.displayName, code));
     } catch (err) {
       sendError(res, 400, err);
     }

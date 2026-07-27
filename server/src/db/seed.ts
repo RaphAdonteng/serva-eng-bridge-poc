@@ -20,6 +20,7 @@ import {
   itemsCurrent,
   bomLinesCurrent,
   importBatches,
+  workCenters,
 } from './schema.js';
 import { FlatFileAdapter } from '../adapters/dataLake/FlatFileAdapter.js';
 import { MockBronzeAdapter } from '../adapters/bronze/MockBronzeAdapter.js';
@@ -349,6 +350,28 @@ async function seedWo75742MultiLevelBom() {
   }
 }
 
+// Real Acumatica work centers — live Generic-Inquiry export ("Work Centers 20260726.xlsx", SharePoint)
+// covering all 4 real branches (Calgary/1550, Tulsa/455, Midland/465, Greensburg/467). The source
+// had 42 rows; the ENGINEERING placeholder (branch 1550, "Default for E-BOM") is deliberately
+// excluded here per Chris's Jul 26 review comment flagging it for likely deletion — so this seeds
+// the 41 real ones. Standard Cost / capacity / backflush columns from the export are ignored; only
+// code, description (-> name), and branch are real fields this build uses.
+async function seedWorkCenters() {
+  console.log('[seed] Real Acumatica work centers (41 rows, Jul 26 export, 4 branches)...');
+  const dataPath = path.join(__dirname, 'data', 'work-centers-20260726.json');
+  const rows = JSON.parse(readFileSync(dataPath, 'utf8')) as { code: string; name: string; branch: string }[];
+
+  for (const [index, row] of rows.entries()) {
+    await db
+      .insert(workCenters)
+      .values({ branch: row.branch, code: row.code, name: row.name, sortOrder: index, createdBy: 'seed-script' })
+      .onConflictDoUpdate({
+        target: [workCenters.branch, workCenters.name],
+        set: { code: row.code },
+      });
+  }
+}
+
 async function main() {
   const adapter = new FlatFileAdapter(DATA_DIR);
   const batches = await adapter.listAvailableBatches();
@@ -367,6 +390,7 @@ async function main() {
 
   await seedWo75742();
   await seedWo75742MultiLevelBom();
+  await seedWorkCenters();
   await seedRolesAndUsers();
   await seedFieldMappingConfig();
   await seedAcumaticaFixtures();

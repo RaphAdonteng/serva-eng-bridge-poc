@@ -6,10 +6,10 @@ import type { Database } from '../db/client.js';
 import { itemsCurrent, bomLinesCurrent, acumaticaItems, acumaticaMboms, workCenters, mbomSubSequences, mbomComponentAssignments } from '../db/schema.js';
 
 // Real branch/warehouse codes confirmed via serva_project_brief.md (SharePoint, Section 3 — Branch
-// / Location Structure): Calgary's WH code is 1550, Tulsa's is 455. These are the same "branch"
-// value used throughout acumatica_items/acumatica_mboms/the WO75742 BOM samples (all branch=1550) —
-// the code is the storage key, the name is what the UI shows. Only these two are real; other Serva
-// locations (Wichita Falls/450, Midland/465, Greensburg/467) aren't represented in any sample data.
+// / Location Structure) and the live "Work Centers 20260726.xlsx" Acumatica Generic-Inquiry export
+// (43 real work centers across these same 4 branches). The code is the storage key used throughout
+// acumatica_items/acumatica_mboms/work_centers; the name is what the UI shows. Wichita Falls (450)
+// isn't represented in the work-center export, so it's left out until real data surfaces for it.
 export const DEFAULT_BRANCH = '1550';
 export interface BranchOption {
   code: string;
@@ -18,6 +18,8 @@ export interface BranchOption {
 export const BRANCHES: BranchOption[] = [
   { code: '1550', name: 'Calgary' },
   { code: '455', name: 'Tulsa' },
+  { code: '465', name: 'Midland' },
+  { code: '467', name: 'Greensburg' },
 ];
 
 function fullDescription(row: { description1: string | null; description2: string | null; description3: string | null }): string {
@@ -143,13 +145,32 @@ export async function listWorkCenters(db: Database, branch: string = DEFAULT_BRA
   return db.select().from(workCenters).where(eq(workCenters.branch, branch)).orderBy(workCenters.sortOrder);
 }
 
-export async function createWorkCenter(db: Database, branch: string, name: string, actor: string) {
+export async function createWorkCenter(db: Database, branch: string, name: string, actor: string, code?: string) {
   const existing = await listWorkCenters(db, branch);
   const [row] = await db
     .insert(workCenters)
-    .values({ branch, name, sortOrder: existing.length, createdBy: actor })
+    .values({ branch, name, code: code ?? null, sortOrder: existing.length, createdBy: actor })
     .returning();
   return row;
+}
+
+// Known-but-deliberately-excluded work centers from the Jul 26 real Acumatica export — a manual
+// safety valve if a reviewer needs to add one back later (e.g. Chris reverses the ENGINEERING
+// deletion call). Everything else from that export is already seeded, so this list is normally
+// what a Manufacturer sees here, not a general "invent a work center" control.
+const EXCLUDED_KNOWN_WORK_CENTERS: { code: string; name: string; branch: string }[] = [
+  { code: 'ENGINEERING', name: 'Default for E-BOM', branch: '1550' },
+];
+
+export interface WorkCenterCandidate {
+  code: string;
+  name: string;
+}
+
+export async function listWorkCenterCandidates(db: Database, branch: string): Promise<WorkCenterCandidate[]> {
+  const existing = await listWorkCenters(db, branch);
+  const existingNames = new Set(existing.map((wc) => wc.name));
+  return EXCLUDED_KNOWN_WORK_CENTERS.filter((c) => c.branch === branch && !existingNames.has(c.name)).map((c) => ({ code: c.code, name: c.name }));
 }
 
 // Deleting a work center un-assigns its components/sub-sequences rather than cascade-deleting the
