@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Boxes, Link2, Hourglass } from 'lucide-react';
 import { useManufacturingDashboard } from '../lib/dashboards.js';
 import { KpiTile } from '../components/KpiTile.js';
@@ -42,29 +42,35 @@ export function ManufacturingDashboard() {
           <h2 className="mb-3 text-sm font-semibold text-neutral-800 dark:text-neutral-100">
             Sync status breakdown — how far behind is Manufacturing right now
           </h2>
-          <div className="relative">
-            <ResponsiveContainer width="100%" height={260}>
-              <PieChart>
-                <Pie data={data.syncStatusBreakdown} dataKey="count" nameKey="status" innerRadius={64} outerRadius={98} paddingAngle={3} cornerRadius={6}>
-                  {data.syncStatusBreakdown.map((s) => (
-                    <Cell key={s.status} fill={TRACK_B_STATUS_HEX[s.status] ?? CHART_HEX['neutral-status']} stroke="none" />
-                  ))}
-                </Pie>
-                <Tooltip content={<ChartTooltip />} />
-                <Legend
-                  layout="vertical"
-                  verticalAlign="middle"
-                  align="right"
-                  iconType="circle"
-                  iconSize={8}
-                  formatter={(value: string) => <span className="text-xs text-neutral-600 dark:text-neutral-300">{value}</span>}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pr-[30%]">
-              <div className="font-display text-2xl font-bold tabular-nums text-neutral-900 dark:text-white">{totalTracked}</div>
-              <div className="text-[11px] text-neutral-400">parents</div>
+          <div className="flex items-center gap-6">
+            {/* The center label is centered within this box alone, not the legend beside it — so it
+                stays over the donut regardless of how wide the legend's text makes it, at any screen
+                size. A Recharts <Legend> lives inside the same SVG as the Pie and eats into its
+                width unpredictably, which is what pushed this label off-center before. */}
+            <div className="relative h-[260px] w-[260px] shrink-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={data.syncStatusBreakdown} dataKey="count" nameKey="status" innerRadius={64} outerRadius={98} paddingAngle={3} cornerRadius={6}>
+                    {data.syncStatusBreakdown.map((s) => (
+                      <Cell key={s.status} fill={TRACK_B_STATUS_HEX[s.status] ?? CHART_HEX['neutral-status']} stroke="none" />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<ChartTooltip />} />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <div className="font-display text-2xl font-bold tabular-nums text-neutral-900 dark:text-white">{totalTracked}</div>
+                <div className="text-[11px] text-neutral-400">parents</div>
+              </div>
             </div>
+            <ul className="space-y-2">
+              {data.syncStatusBreakdown.map((s) => (
+                <li key={s.status} className="flex items-center gap-2 text-xs text-neutral-600 dark:text-neutral-300">
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: TRACK_B_STATUS_HEX[s.status] ?? CHART_HEX['neutral-status'] }} />
+                  {s.status}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 

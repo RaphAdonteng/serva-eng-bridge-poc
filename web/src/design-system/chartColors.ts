@@ -18,12 +18,16 @@ export const TRACK_A_STATUS_HEX: Record<string, string> = {
   promoted_exception: CHART_HEX.warning,
 };
 
+// 'Item Blocker' and 'Validation or Import Failed' deliberately share a color in statusTokens.ts
+// badges (color + icon + label together disambiguate there) — but a pie/donut segment has no icon
+// or inline label, only color, so reusing 'danger' for both here would make two different statuses
+// visually identical in the chart itself. Give this one its own distinct color instead.
 export const TRACK_B_STATUS_HEX: Record<string, string> = {
   'In Sync': CHART_HEX.success,
   'MBOM Missing': CHART_HEX.warning,
   'EBOM Revision Ahead': CHART_HEX.info,
   'Item Blocker': CHART_HEX.danger,
-  'Validation or Import Failed': CHART_HEX.danger,
+  'Validation or Import Failed': CHART_HEX.question,
   'Manually Deferred': CHART_HEX['neutral-status'],
 };
 
