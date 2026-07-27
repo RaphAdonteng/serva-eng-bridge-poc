@@ -44,5 +44,10 @@ export function buildAcumaticaRouter(db: Database): Router {
     }
   });
 
+  router.get('/items/:itemNumber/push-status', readRoles, async (req, res) => {
+    const branch = req.query.branch as string;
+    res.json(await acumatica.getMbomPushStatus(db, req.params.itemNumber, branch));
+  });
+
   return router;
 }

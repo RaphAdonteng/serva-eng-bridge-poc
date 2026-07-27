@@ -3,9 +3,9 @@
 // items_current row when the EBOM Builder finds one missing, and pushing an EBOM's structure into
 // Acumatica as its M-BOM when one doesn't exist yet. Deliberately separate from Track A/B and the
 // EBOM Builder services — this is Acumatica-side data only, no 2BB/EBOM concerns.
-import { eq, inArray } from 'drizzle-orm';
+import { eq, and, inArray } from 'drizzle-orm';
 import type { Database } from '../db/client.js';
-import { acumaticaItems, acumaticaMboms, itemsCurrent, itemAcumaticaAttributes, bomLinesCurrent } from '../db/schema.js';
+import { acumaticaItems, acumaticaMboms, itemsCurrent, itemAcumaticaAttributes, bomLinesCurrent, mbomComponentAssignments } from '../db/schema.js';
 
 function fullDescription(row: { description1: string | null; description2: string | null; description3: string | null }): string {
   return [row.description1, row.description2, row.description3].filter((s) => s && s.length > 0).join(' ');
@@ -123,6 +123,7 @@ export async function createAcumaticaMbom(db: Database, parentPartNumber: string
   const lines = await db.select().from(bomLinesCurrent).where(eq(bomLinesCurrent.parentPartNumber, parentPartNumber));
   const mbomId = `MBOM-${parentPartNumber}`;
 
+  const pushedAt = new Date();
   for (const line of lines) {
     await db
       .insert(acumaticaMboms)
@@ -134,14 +135,40 @@ export async function createAcumaticaMbom(db: Database, parentPartNumber: string
         componentItemNumber: line.componentPartNumber,
         quantityPer: line.quantityPer,
         uom: line.uom,
+        lastSyncedAt: pushedAt,
       })
       .onConflictDoUpdate({
         target: [acumaticaMboms.parentItemNumber, acumaticaMboms.branch, acumaticaMboms.mbomId, acumaticaMboms.componentItemNumber],
-        set: { mbomRevision, quantityPer: line.quantityPer, uom: line.uom },
+        set: { mbomRevision, quantityPer: line.quantityPer, uom: line.uom, lastSyncedAt: pushedAt },
       });
   }
 
   return { parentPartNumber, branch, mbomRevision, componentCount: lines.length };
+}
+
+export interface MbomPushStatus {
+  lastPushedAt: string | null;
+  hasLocalChangesSincePush: boolean;
+}
+
+// Distinguishes "Create in Acumatica" (never pushed) from "Update in Acumatica" (pushed before, but
+// work-center/sub-sequence assignments have changed locally since) from a quiet already-in-sync
+// state (pushed before, nothing changed locally since) — Jul 27 review ask.
+export async function getMbomPushStatus(db: Database, parentPartNumber: string, branch: string): Promise<MbomPushStatus> {
+  const mbomRows = await db.select().from(acumaticaMboms).where(and(eq(acumaticaMboms.parentItemNumber, parentPartNumber), eq(acumaticaMboms.branch, branch)));
+  const lastPushedAt = mbomRows.reduce<Date | null>((max, r) => (r.lastSyncedAt && (!max || r.lastSyncedAt > max) ? r.lastSyncedAt : max), null);
+  if (!lastPushedAt) return { lastPushedAt: null, hasLocalChangesSincePush: false };
+
+  const assignments = await db
+    .select()
+    .from(mbomComponentAssignments)
+    .where(and(eq(mbomComponentAssignments.parentPartNumber, parentPartNumber), eq(mbomComponentAssignments.branch, branch)));
+  const lastLocalChangeAt = assignments.reduce<Date | null>((max, a) => (!max || a.updatedAt > max ? a.updatedAt : max), null);
+
+  return {
+    lastPushedAt: lastPushedAt.toISOString(),
+    hasLocalChangesSincePush: Boolean(lastLocalChangeAt && lastLocalChangeAt > lastPushedAt),
+  };
 }
 
 export interface AcumaticaMbomSummary {

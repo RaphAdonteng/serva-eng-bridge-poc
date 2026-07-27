@@ -70,3 +70,16 @@ export function useCreateAcumaticaMbom() {
     },
   });
 }
+
+export interface MbomPushStatus {
+  lastPushedAt: string | null;
+  hasLocalChangesSincePush: boolean;
+}
+
+export function useMbomPushStatus(itemNumber: string | undefined, branch: string) {
+  return useQuery<MbomPushStatus>({
+    queryKey: ['acumatica', 'push-status', itemNumber, branch],
+    queryFn: () => api.get(`/acumatica/items/${encodeURIComponent(itemNumber!)}/push-status?branch=${encodeURIComponent(branch)}`),
+    enabled: Boolean(itemNumber && branch),
+  });
+}

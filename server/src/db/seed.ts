@@ -26,6 +26,7 @@ import { FlatFileAdapter } from '../adapters/dataLake/FlatFileAdapter.js';
 import { MockBronzeAdapter } from '../adapters/bronze/MockBronzeAdapter.js';
 import { runIngestion } from '../services/ingestion.js';
 import { computeItemDelta, computeBomDelta } from '../services/deltaDetection.js';
+import { deriveWorkCenterSortOrder } from '../services/ebomBuilder.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '..', '..', '..', 'data', 'raw', 'week');
@@ -362,12 +363,15 @@ async function seedWorkCenters() {
   const rows = JSON.parse(readFileSync(dataPath, 'utf8')) as { code: string; name: string; branch: string }[];
 
   for (const [index, row] of rows.entries()) {
+    // The code's embedded sequence (e.g. CAL10WELDFAB -> 10) is the real display order; index is
+    // only a fallback for the rare code without one.
+    const sortOrder = deriveWorkCenterSortOrder(row.code) ?? index;
     await db
       .insert(workCenters)
-      .values({ branch: row.branch, code: row.code, name: row.name, sortOrder: index, createdBy: 'seed-script' })
+      .values({ branch: row.branch, code: row.code, name: row.name, sortOrder, createdBy: 'seed-script' })
       .onConflictDoUpdate({
         target: [workCenters.branch, workCenters.name],
-        set: { code: row.code },
+        set: { code: row.code, sortOrder },
       });
   }
 }
