@@ -89,5 +89,13 @@ export function buildEbomBuilderRouter(db: Database): Router {
     }
   });
 
+  router.post('/assignments/bulk', writeRoles, async (req, res) => {
+    try {
+      res.json(await ebomBuilder.assignComponentsToWorkCenter(db, req.body, req.user!.displayName));
+    } catch (err) {
+      sendError(res, 400, err);
+    }
+  });
+
   return router;
 }

@@ -113,6 +113,8 @@ function useInvalidateBuilder(parentPartNumber: string | undefined, branch: stri
     queryClient.invalidateQueries({ queryKey: ['ebom-builder', 'work-center-candidates', branch] });
     queryClient.invalidateQueries({ queryKey: ['ebom-builder', 'mbom-view', parentPartNumber, branch] });
     queryClient.invalidateQueries({ queryKey: ['ebom-builder', 'unassigned', parentPartNumber, branch] });
+    // Work-center/sub-sequence assignment changes affect whether "Update in Acumatica" should show.
+    queryClient.invalidateQueries({ queryKey: ['acumatica', 'push-status', parentPartNumber, branch] });
   };
 }
 
@@ -170,6 +172,28 @@ export function useAssignComponent(parentPartNumber: string | undefined, branch:
   const invalidate = useInvalidateBuilder(parentPartNumber, branch);
   return useMutation({
     mutationFn: (input: AssignComponentInput) => api.post('/ebom-builder/assignments', input),
+    onSuccess: invalidate,
+  });
+}
+
+export interface AssignComponentsBulkInput {
+  parentPartNumber: string;
+  branch: string;
+  componentPartNumbers: string[];
+  workCenterId: number;
+  subSequenceDescription?: string;
+}
+
+export interface AssignComponentsBulkResult {
+  subSequenceId: number;
+  sequenceNumber: number;
+  assignedCount: number;
+}
+
+export function useAssignComponentsBulk(parentPartNumber: string | undefined, branch: string) {
+  const invalidate = useInvalidateBuilder(parentPartNumber, branch);
+  return useMutation({
+    mutationFn: (input: AssignComponentsBulkInput) => api.post<AssignComponentsBulkResult>('/ebom-builder/assignments/bulk', input),
     onSuccess: invalidate,
   });
 }

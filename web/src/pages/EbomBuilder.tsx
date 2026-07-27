@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DndContext, useDraggable, useDroppable, type DragEndEvent } from '@dnd-kit/core';
-import { Plus, Trash2, Wand2, AlertTriangle, Flag, GripVertical, CheckCircle2, XCircle, Ban } from 'lucide-react';
+import { Plus, Trash2, Wand2, AlertTriangle, Flag, GripVertical, CheckCircle2, XCircle, Ban, ChevronDown, ChevronRight } from 'lucide-react';
 import {
   useBranches,
   useEbomRoots,
@@ -14,9 +14,10 @@ import {
   useDeleteWorkCenter,
   useAddSubSequence,
   useAssignComponent,
+  useAssignComponentsBulk,
   type ComponentAssignment,
 } from '../lib/ebomBuilder.js';
-import { useCreateAcumaticaItem, useCreateAcumaticaMbom } from '../lib/acumatica.js';
+import { useCreateAcumaticaItem, useCreateAcumaticaMbom, useMbomPushStatus } from '../lib/acumatica.js';
 import { useToast } from '../components/ui/Toast.js';
 import { Tree, type TreeNodeData } from '../components/ui/Tree.js';
 import { Tabs } from '../components/ui/Tabs.js';
@@ -24,6 +25,9 @@ import { Button } from '../components/ui/Button.js';
 import { Input } from '../components/ui/Input.js';
 import { Badge } from '../components/ui/Badge.js';
 import { cn } from '../lib/cn.js';
+
+const WORK_CENTERS_VISIBLE_DEFAULT = 3;
+const UNASSIGNED_VISIBLE_DEFAULT = 10;
 
 function findNode(node: TreeNodeData, partNumber: string): TreeNodeData | null {
   if (node.partNumber === partNumber) return node;
@@ -38,9 +42,13 @@ const ROW_GRID = 'grid grid-cols-[1fr_64px_160px_36px] items-center gap-x-3';
 
 function DraggablePart({
   part,
+  selected,
+  onToggleSelect,
   onFlagOutsideProcess,
 }: {
   part: { componentPartNumber: string; description: string | null; quantityPer: number; uom: string | null };
+  selected: boolean;
+  onToggleSelect: () => void;
   onFlagOutsideProcess: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: part.componentPartNumber });
@@ -50,9 +58,21 @@ function DraggablePart({
     <div
       ref={setNodeRef}
       style={style}
-      className={cn(ROW_GRID, 'border-t border-neutral-50 px-3 py-1.5 text-sm dark:border-neutral-900', isDragging && 'z-50 bg-white opacity-60 shadow-floating dark:bg-neutral-900')}
+      className={cn(
+        ROW_GRID,
+        'border-t border-neutral-50 px-3 py-1.5 text-sm dark:border-neutral-900',
+        selected && 'bg-primary-50 dark:bg-primary-600/10',
+        isDragging && 'z-50 bg-white opacity-60 shadow-floating dark:bg-neutral-900',
+      )}
     >
       <div className="flex min-w-0 items-center gap-2">
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={onToggleSelect}
+          className="shrink-0"
+          aria-label={`Select ${part.componentPartNumber}`}
+        />
         <button {...listeners} {...attributes} className="shrink-0 cursor-grab text-neutral-400 active:cursor-grabbing" aria-label="Drag to assign">
           <GripVertical className="h-4 w-4" />
         </button>
@@ -118,6 +138,13 @@ export function EbomBuilder() {
   const [view, setView] = useState<'ebom' | 'mbom'>('ebom');
   const [newWorkCenterCode, setNewWorkCenterCode] = useState('');
 
+  const [selectedUnassigned, setSelectedUnassigned] = useState<Set<string>>(new Set());
+  const [moveTargetWorkCenterId, setMoveTargetWorkCenterId] = useState('');
+  const [expandedWorkCenterIds, setExpandedWorkCenterIds] = useState<Set<number> | null>(null);
+  const [showAllWorkCenters, setShowAllWorkCenters] = useState(false);
+  const [showAllUnassigned, setShowAllUnassigned] = useState(false);
+  const [draftDismissed, setDraftDismissed] = useState(false);
+
   const branches = useBranches();
   const branchName = branches.data?.find((b) => b.code === branch)?.name ?? branch;
   const roots = useEbomRoots();
@@ -136,36 +163,108 @@ export function EbomBuilder() {
     if (!branch && view === 'mbom') setView('ebom');
   }, [branch, view]);
 
+  // Selection/expand/draft state is scoped to "whichever node+branch you're looking at" — reset it
+  // whenever that changes so a "3 selected" bar or a dismissed draft banner doesn't linger onto an
+  // unrelated part.
+  useEffect(() => {
+    setSelectedUnassigned(new Set());
+    setMoveTargetWorkCenterId('');
+    setExpandedWorkCenterIds(null);
+    setShowAllWorkCenters(false);
+    setShowAllUnassigned(false);
+    setDraftDismissed(false);
+  }, [selectedNode?.partNumber, branch]);
+
   const unassigned = useUnassignedComponents(selectedNode?.partNumber, branch);
   const mbomView = useMbomView(selectedNode?.partNumber, branch);
+  const pushStatus = useMbomPushStatus(selectedNode?.partNumber, branch);
   const workCenterCandidates = useWorkCenterCandidates(branch);
   const createWorkCenter = useCreateWorkCenter(selectedNode?.partNumber, branch);
   const deleteWorkCenter = useDeleteWorkCenter(selectedNode?.partNumber, branch);
   const addSubSequence = useAddSubSequence(selectedNode?.partNumber, branch);
   const assignComponent = useAssignComponent(selectedNode?.partNumber, branch);
+  const assignComponentsBulk = useAssignComponentsBulk(selectedNode?.partNumber, branch);
   const createAcumaticaItem = useCreateAcumaticaItem();
   const createAcumaticaMbom = useCreateAcumaticaMbom();
   const toast = useToast();
+
+  // First 3 work centers (by real sequence — see deriveWorkCenterSortOrder) start expanded so the
+  // common case ("check what's assigned so far") needs no clicking; anything revealed later via
+  // "Show all" starts collapsed so it doesn't recreate the scrolling problem this was built to fix.
+  useEffect(() => {
+    if (mbomView.data && expandedWorkCenterIds === null) {
+      setExpandedWorkCenterIds(new Set(mbomView.data.slice(0, WORK_CENTERS_VISIBLE_DEFAULT).map((wc) => wc.id)));
+    }
+  }, [mbomView.data, expandedWorkCenterIds]);
+
+  function toggleWorkCenterExpanded(id: number) {
+    setExpandedWorkCenterIds((prev) => {
+      const next = new Set(prev ?? []);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleUnassignedSelected(partNumber: string) {
+    setSelectedUnassigned((prev) => {
+      const next = new Set(prev);
+      if (next.has(partNumber)) next.delete(partNumber);
+      else next.add(partNumber);
+      return next;
+    });
+  }
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     if (!over || !selectedNode) return;
     const overId = String(over.id);
 
-    let workCenterId: number | null = null;
-    let subSequenceId: number | null = null;
     if (overId.startsWith('seq-')) {
       const seqId = Number(overId.slice(4));
       const seq = mbomView.data?.flatMap((wc) => wc.subSequences).find((s) => s.id === seqId);
       if (!seq) return;
-      workCenterId = seq.workCenterId;
-      subSequenceId = seq.id;
+      assignComponent.mutate({ parentPartNumber: selectedNode.partNumber, branch, componentPartNumber: String(active.id), workCenterId: seq.workCenterId, subSequenceId: seq.id });
     } else if (overId.startsWith('wc-')) {
-      workCenterId = Number(overId.slice(3));
+      // Dropped on a work center's general area, not a specific sub-sequence — auto-create one
+      // rather than leaving the part "Unsequenced" (sequences/subsequences are auto-assigned).
+      const workCenterId = Number(overId.slice(3));
+      assignComponentsBulk.mutate({ parentPartNumber: selectedNode.partNumber, branch, componentPartNumbers: [String(active.id)], workCenterId });
     }
-
-    assignComponent.mutate({ parentPartNumber: selectedNode.partNumber, branch, componentPartNumber: String(active.id), workCenterId, subSequenceId });
   }
+
+  function handleMoveSelectedToWorkCenter() {
+    if (!selectedNode || !moveTargetWorkCenterId || selectedUnassigned.size === 0) return;
+    assignComponentsBulk.mutate(
+      { parentPartNumber: selectedNode.partNumber, branch, componentPartNumbers: [...selectedUnassigned], workCenterId: Number(moveTargetWorkCenterId) },
+      { onSuccess: () => { setSelectedUnassigned(new Set()); setMoveTargetWorkCenterId(''); } },
+    );
+  }
+
+  function pushMbomToAcumatica(actionLabel: 'created' | 'updated') {
+    if (!selectedNode) return;
+    const partNumber = selectedNode.partNumber;
+    createAcumaticaMbom.mutate(
+      { itemNumber: partNumber, branch },
+      {
+        onSuccess: () => {
+          setDraftDismissed(false);
+          toast({
+            title: `M-BOM ${actionLabel} for ${partNumber} in Acumatica`,
+            description: 'The current EBOM structure was pushed to Acumatica as its M-BOM.',
+            actionLabel: 'View in Acumatica',
+            actionTo: `/acumatica?item=${encodeURIComponent(partNumber)}`,
+          });
+        },
+      },
+    );
+  }
+
+  const allWorkCenters = mbomView.data ?? [];
+  const visibleWorkCenters = showAllWorkCenters ? allWorkCenters : allWorkCenters.slice(0, WORK_CENTERS_VISIBLE_DEFAULT);
+  const allUnassigned = unassigned.data ?? [];
+  const visibleUnassigned = showAllUnassigned ? allUnassigned : allUnassigned.slice(0, UNASSIGNED_VISIBLE_DEFAULT);
+  const hasUnassignedParts = allUnassigned.length > 0;
 
   return (
     <div>
@@ -375,43 +474,42 @@ export function EbomBuilder() {
                         </div>
                       </div>
 
-                      {(selectedNode.mbomSyncStatus === 'missing' || selectedNode.mbomSyncStatus === 'out_of_sync') && (
-                        <div
-                          className={cn(
-                            'flex flex-wrap items-center gap-2 border-b p-3 text-sm',
-                            selectedNode.mbomSyncStatus === 'missing'
-                              ? 'border-danger-bg bg-danger-bg text-danger'
-                              : 'border-warning-bg bg-warning-bg text-warning',
-                          )}
-                        >
-                          {selectedNode.mbomSyncStatus === 'missing' ? <Ban className="h-4 w-4 shrink-0" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
-                          <span>
-                            {selectedNode.mbomSyncStatus === 'missing'
-                              ? 'This item exists in Acumatica but has no M-BOM there yet.'
-                              : 'Revision mismatch — this M-BOM is out of sync with Acumatica.'}
-                          </span>
+                      {selectedNode.mbomSyncStatus === 'missing' && (
+                        <div className="flex flex-wrap items-center gap-2 border-b border-danger-bg bg-danger-bg p-3 text-sm text-danger">
+                          <Ban className="h-4 w-4 shrink-0" />
+                          <span>This item exists in Acumatica but has no M-BOM there yet.</span>
                           <Button
                             size="sm"
                             variant="outline"
-                            disabled={createAcumaticaMbom.isPending}
-                            onClick={() => {
-                              const partNumber = selectedNode.partNumber;
-                              const wasMissing = selectedNode.mbomSyncStatus === 'missing';
-                              createAcumaticaMbom.mutate(
-                                { itemNumber: partNumber, branch },
-                                {
-                                  onSuccess: () =>
-                                    toast({
-                                      title: `M-BOM ${wasMissing ? 'created for' : 'updated for'} ${partNumber} in Acumatica`,
-                                      description: 'The current EBOM structure was pushed to Acumatica as its M-BOM.',
-                                      actionLabel: 'View in Acumatica',
-                                      actionTo: `/acumatica?item=${encodeURIComponent(partNumber)}`,
-                                    }),
-                                },
-                              );
-                            }}
+                            disabled={createAcumaticaMbom.isPending || hasUnassignedParts}
+                            title={hasUnassignedParts ? 'Assign all parts to a work center first' : undefined}
+                            onClick={() => pushMbomToAcumatica('created')}
                           >
-                            {createAcumaticaMbom.isPending ? 'Saving…' : selectedNode.mbomSyncStatus === 'missing' ? 'Create M-BOM in Acumatica' : 'Update in Acumatica'}
+                            {createAcumaticaMbom.isPending ? 'Saving…' : 'Create M-BOM in Acumatica'}
+                          </Button>
+                          {hasUnassignedParts && <span className="text-xs text-danger/80">Assign all parts to a work center first.</span>}
+                        </div>
+                      )}
+
+                      {selectedNode.mbomSyncStatus === 'out_of_sync' && (
+                        <div className="flex flex-wrap items-center gap-2 border-b border-warning-bg bg-warning-bg p-3 text-sm text-warning">
+                          <AlertTriangle className="h-4 w-4 shrink-0" />
+                          <span>Revision mismatch — this M-BOM is out of sync with Acumatica.</span>
+                          <Button size="sm" variant="outline" disabled={createAcumaticaMbom.isPending} onClick={() => pushMbomToAcumatica('updated')}>
+                            {createAcumaticaMbom.isPending ? 'Saving…' : 'Update in Acumatica'}
+                          </Button>
+                        </div>
+                      )}
+
+                      {selectedNode.mbomSyncStatus === 'in_sync' && pushStatus.data?.hasLocalChangesSincePush && !draftDismissed && (
+                        <div className="flex flex-wrap items-center gap-2 border-b border-info-bg bg-info-bg p-3 text-sm text-info">
+                          <AlertTriangle className="h-4 w-4 shrink-0" />
+                          <span>Work centers or sequences have changed locally since this was last pushed to Acumatica.</span>
+                          <Button size="sm" variant="outline" disabled={createAcumaticaMbom.isPending} onClick={() => pushMbomToAcumatica('updated')}>
+                            {createAcumaticaMbom.isPending ? 'Saving…' : 'Update in Acumatica'}
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setDraftDismissed(true)}>
+                            Save as draft
                           </Button>
                         </div>
                       )}
@@ -423,13 +521,22 @@ export function EbomBuilder() {
                         <span />
                       </div>
 
-                      {mbomView.data?.map((wc) => {
+                      {visibleWorkCenters.map((wc) => {
                         const unsequenced = wc.components.filter((c) => c.subSequenceId == null);
+                        const expanded = expandedWorkCenterIds?.has(wc.id) ?? false;
                         return (
                           <WorkCenterDropZone key={wc.id} id={`wc-${wc.id}`}>
                             <div className="flex items-center justify-between bg-neutral-50/60 px-3 py-1.5 dark:bg-neutral-800/20">
-                              <span className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">{wc.name}</span>
-                              <div className="flex items-center gap-3">
+                              <button
+                                className="flex min-w-0 items-center gap-1.5 text-left text-sm font-semibold text-neutral-800 dark:text-neutral-100"
+                                onClick={() => toggleWorkCenterExpanded(wc.id)}
+                                aria-label={expanded ? `Collapse ${wc.name}` : `Expand ${wc.name}`}
+                              >
+                                {expanded ? <ChevronDown className="h-3.5 w-3.5 shrink-0 text-neutral-400" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0 text-neutral-400" />}
+                                <span className="truncate">{wc.name}</span>
+                                <span className="shrink-0 font-mono text-xs font-normal tabular-nums text-neutral-400">({wc.components.length})</span>
+                              </button>
+                              <div className="flex shrink-0 items-center gap-3">
                                 <Button size="sm" variant="ghost" onClick={() => addSubSequence.mutate({ workCenterId: wc.id })}>
                                   <Plus className="h-3 w-3" /> Sub-sequence
                                 </Button>
@@ -439,50 +546,97 @@ export function EbomBuilder() {
                               </div>
                             </div>
 
-                            {wc.subSequences.map((seq) => {
-                              const seqComponents = wc.components.filter((c) => c.subSequenceId === seq.id);
-                              return (
-                                <WorkCenterDropZone key={seq.id} id={`seq-${seq.id}`} className="border-t-0">
-                                  <div className="border-t border-dashed border-neutral-100 px-3 pl-6 py-1 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-                                    Sub-sequence <span className="font-mono tabular-nums">{seq.sequenceNumber}</span>
-                                    {seq.description ? ` — ${seq.description}` : ''}
+                            {expanded && (
+                              <>
+                                {wc.subSequences.map((seq) => {
+                                  const seqComponents = wc.components.filter((c) => c.subSequenceId === seq.id);
+                                  return (
+                                    <WorkCenterDropZone key={seq.id} id={`seq-${seq.id}`} className="border-t-0">
+                                      <div className="border-t border-dashed border-neutral-100 px-3 pl-6 py-1 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+                                        Sub-sequence <span className="font-mono tabular-nums">{seq.sequenceNumber}</span>
+                                        {seq.description ? ` — ${seq.description}` : ''}
+                                      </div>
+                                      {seqComponents.map((c) => (
+                                        <ComponentRow key={c.id} c={c} />
+                                      ))}
+                                      {seqComponents.length === 0 && <p className="px-3 pl-9 py-1 text-xs text-neutral-300">Drop parts here.</p>}
+                                    </WorkCenterDropZone>
+                                  );
+                                })}
+
+                                {unsequenced.length > 0 && (
+                                  <div>
+                                    {wc.subSequences.length > 0 && (
+                                      <div className="border-t border-dashed border-neutral-100 px-3 pl-6 py-1 text-xs text-neutral-400 dark:border-neutral-800">Unsequenced</div>
+                                    )}
+                                    {unsequenced.map((c) => (
+                                      <ComponentRow key={c.id} c={c} />
+                                    ))}
                                   </div>
-                                  {seqComponents.map((c) => (
-                                    <ComponentRow key={c.id} c={c} />
-                                  ))}
-                                  {seqComponents.length === 0 && <p className="px-3 pl-9 py-1 text-xs text-neutral-300">Drop parts here.</p>}
-                                </WorkCenterDropZone>
-                              );
-                            })}
-
-                            {unsequenced.length > 0 && (
-                              <div>
-                                {wc.subSequences.length > 0 && (
-                                  <div className="border-t border-dashed border-neutral-100 px-3 pl-6 py-1 text-xs text-neutral-400 dark:border-neutral-800">Unsequenced</div>
                                 )}
-                                {unsequenced.map((c) => (
-                                  <ComponentRow key={c.id} c={c} />
-                                ))}
-                              </div>
-                            )}
 
-                            {wc.components.length === 0 && <p className="px-3 py-2 text-xs text-neutral-400">Drop parts here.</p>}
+                                {wc.components.length === 0 && <p className="px-3 py-2 text-xs text-neutral-400">Drop parts here.</p>}
+                              </>
+                            )}
                           </WorkCenterDropZone>
                         );
                       })}
-                      {(mbomView.data?.length ?? 0) === 0 && <p className="px-3 py-3 text-sm text-neutral-400">No work centers yet — add one above.</p>}
+                      {allWorkCenters.length === 0 && <p className="px-3 py-3 text-sm text-neutral-400">No work centers yet — add one above.</p>}
+                      {allWorkCenters.length > WORK_CENTERS_VISIBLE_DEFAULT && (
+                        <div className="border-t border-neutral-100 px-3 py-2 dark:border-neutral-800">
+                          <Button size="sm" variant="ghost" onClick={() => setShowAllWorkCenters((v) => !v)}>
+                            {showAllWorkCenters ? 'Show first 3' : `Show all ${allWorkCenters.length} work centers`}
+                          </Button>
+                        </div>
+                      )}
 
                       <div className="border-t border-neutral-100 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wide text-neutral-400 dark:border-neutral-800">Unassigned Parts</div>
-                      {unassigned.data?.map((p) => (
+                      {visibleUnassigned.map((p) => (
                         <DraggablePart
                           key={p.componentPartNumber}
                           part={p}
+                          selected={selectedUnassigned.has(p.componentPartNumber)}
+                          onToggleSelect={() => toggleUnassignedSelected(p.componentPartNumber)}
                           onFlagOutsideProcess={() =>
                             assignComponent.mutate({ parentPartNumber: selectedNode.partNumber, branch, componentPartNumber: p.componentPartNumber, isOutsideProcess: true })
                           }
                         />
                       ))}
-                      {(unassigned.data?.length ?? 0) === 0 && <p className="px-3 py-2 text-xs text-neutral-400">All parts assigned to a work center.</p>}
+                      {allUnassigned.length === 0 && <p className="px-3 py-2 text-xs text-neutral-400">All parts assigned to a work center.</p>}
+                      {allUnassigned.length > UNASSIGNED_VISIBLE_DEFAULT && (
+                        <div className="border-t border-neutral-100 px-3 py-2 dark:border-neutral-800">
+                          <Button size="sm" variant="ghost" onClick={() => setShowAllUnassigned((v) => !v)}>
+                            {showAllUnassigned ? 'Show first 10' : `Show all ${allUnassigned.length} parts`}
+                          </Button>
+                        </div>
+                      )}
+
+                      {selectedUnassigned.size > 0 && (
+                        <div className="flex flex-wrap items-center gap-2 border-t border-neutral-100 bg-primary-50 px-3 py-2 text-xs dark:border-neutral-800 dark:bg-primary-600/10">
+                          <span className="font-medium text-neutral-700 dark:text-neutral-200">{selectedUnassigned.size} selected</span>
+                          <select
+                            value={moveTargetWorkCenterId}
+                            onChange={(e) => setMoveTargetWorkCenterId(e.target.value)}
+                            className="h-7 rounded-lg border border-neutral-300 bg-white px-2 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+                          >
+                            <option value="">Move to work center…</option>
+                            {allWorkCenters.map((wc) => (
+                              <option key={wc.id} value={wc.id}>
+                                {wc.name}
+                              </option>
+                            ))}
+                          </select>
+                          <Button size="sm" variant="primary" disabled={!moveTargetWorkCenterId || assignComponentsBulk.isPending} onClick={handleMoveSelectedToWorkCenter}>
+                            {assignComponentsBulk.isPending ? 'Moving…' : 'Move'}
+                          </Button>
+                          <button
+                            onClick={() => setSelectedUnassigned(new Set())}
+                            className="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                          >
+                            Clear
+                          </button>
+                        </div>
+                      )}
                     </div>
 
                     <p className="mt-2 text-xs text-neutral-400">

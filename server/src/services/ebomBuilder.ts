@@ -141,15 +141,28 @@ export async function listUnassignedComponents(db: Database, parentPartNumber: s
 
 // --- Work centers (Step 7) ---
 
+// Real work center codes embed their manufacturing sequence right after the branch prefix (e.g.
+// CAL10WELDFAB=10, CAL20POSTPAINTASSEMB=20 — "Work Centers 20260726.xlsx" column A). Deriving
+// sortOrder from this means work centers always display in the same order Acumatica/Manufacturing
+// actually uses, instead of whatever order they happened to be created/seeded in.
+export function deriveWorkCenterSortOrder(code: string | null | undefined): number | null {
+  if (!code) return null;
+  const match = /^[A-Za-z]+?(\d+)/.exec(code);
+  return match ? Number(match[1]) : null;
+}
+
 export async function listWorkCenters(db: Database, branch: string = DEFAULT_BRANCH) {
   return db.select().from(workCenters).where(eq(workCenters.branch, branch)).orderBy(workCenters.sortOrder);
 }
 
 export async function createWorkCenter(db: Database, branch: string, name: string, actor: string, code?: string) {
   const existing = await listWorkCenters(db, branch);
+  // Codes without a recognizable numeric sequence (e.g. a name typed by hand with no real code)
+  // fall back to appending after the real ones, well clear of any 05-70 range seen in the export.
+  const sortOrder = deriveWorkCenterSortOrder(code) ?? 1000 + existing.length;
   const [row] = await db
     .insert(workCenters)
-    .values({ branch, name, code: code ?? null, sortOrder: existing.length, createdBy: actor })
+    .values({ branch, name, code: code ?? null, sortOrder, createdBy: actor })
     .returning();
   return row;
 }
@@ -251,6 +264,38 @@ export async function assignComponent(db: Database, input: AssignComponentInput,
       updatedBy: actor,
     });
   }
+}
+
+export interface AssignComponentsBulkInput {
+  parentPartNumber: string;
+  branch: string;
+  componentPartNumbers: string[];
+  workCenterId: number;
+  subSequenceDescription?: string;
+}
+
+export interface AssignComponentsBulkResult {
+  subSequenceId: number;
+  sequenceNumber: number;
+  assignedCount: number;
+}
+
+// Auto-assigns a batch of components to a work center in one action ("sequences and subsequences
+// should be auto assigned" — Jul 27 review): creates one new sub-sequence in that work center and
+// assigns every given component to it, rather than requiring a manual "+Sub-sequence" click first or
+// leaving parts bucketed as "Unsequenced". Used by both the multi-select bulk move and a plain
+// single-part drop directly on a work center's general drop area (not onto one of its existing
+// sub-sequences) — grouping simultaneous assignments under one operation instead of one each.
+export async function assignComponentsToWorkCenter(db: Database, input: AssignComponentsBulkInput, actor: string): Promise<AssignComponentsBulkResult> {
+  const subSequence = await addSubSequence(db, input.workCenterId, input.subSequenceDescription);
+  for (const componentPartNumber of input.componentPartNumbers) {
+    await assignComponent(
+      db,
+      { parentPartNumber: input.parentPartNumber, branch: input.branch, componentPartNumber, workCenterId: input.workCenterId, subSequenceId: subSequence.id },
+      actor,
+    );
+  }
+  return { subSequenceId: subSequence.id, sequenceNumber: subSequence.sequenceNumber, assignedCount: input.componentPartNumbers.length };
 }
 
 export interface ComponentAssignmentDetail {
