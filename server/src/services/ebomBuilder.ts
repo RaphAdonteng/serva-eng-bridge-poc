@@ -89,8 +89,15 @@ export interface EbomRootOption {
   componentCount: number;
 }
 
-// Suggestions for the "root part number" combobox — any part number with EBOM children, biggest
-// assemblies first, so the flagship real samples (WO75742 and the daily-batch data) surface without
+// Hand-picked demo roots (WO75742, and the branch-455/Tulsa work-center-organized sample) — always
+// shown first regardless of direct-child count, since that ranking alone can bury a deliberately
+// curated sample under real production assemblies that happen to have more top-level lines (the
+// branch-455 sample's root has only 5 direct children despite a real 300+-line multi-level BOM
+// underneath it).
+const FEATURED_ROOTS = ['7000046734', '7000048831']; // WO75742 (1550), branch-455/Tulsa sample
+
+// Suggestions for the "root part number" combobox — featured samples first, then any other part
+// number with EBOM children, biggest assemblies first, so real daily-batch data surfaces too without
 // the user needing to already know a part number to type.
 export async function listEbomRoots(db: Database, limit = 50): Promise<EbomRootOption[]> {
   const rows = await db
@@ -100,7 +107,25 @@ export async function listEbomRoots(db: Database, limit = 50): Promise<EbomRootO
     .orderBy(sql`count(*) desc`)
     .limit(limit);
 
-  const partNumbers = rows.map((r) => r.partNumber);
+  const rankedPartNumbers = new Set(rows.map((r) => r.partNumber));
+  const missingFeatured = FEATURED_ROOTS.filter((p) => !rankedPartNumbers.has(p));
+  const featuredCounts = missingFeatured.length
+    ? await db
+        .select({ partNumber: bomLinesCurrent.parentPartNumber, componentCount: sql<number>`count(*)::int` })
+        .from(bomLinesCurrent)
+        .where(inArray(bomLinesCurrent.parentPartNumber, missingFeatured))
+        .groupBy(bomLinesCurrent.parentPartNumber)
+    : [];
+
+  const byPart = new Map(rows.map((r) => [r.partNumber, r]));
+  for (const r of featuredCounts) byPart.set(r.partNumber, r);
+
+  const ordered = [
+    ...FEATURED_ROOTS.map((p) => byPart.get(p)).filter((r): r is { partNumber: string; componentCount: number } => Boolean(r)),
+    ...rows.filter((r) => !FEATURED_ROOTS.includes(r.partNumber)),
+  ].slice(0, limit);
+
+  const partNumbers = ordered.map((r) => r.partNumber);
   // Only trust the description for unambiguous keys (see is_ambiguous_key on items_current) — a
   // part number shared by multiple real Bronze rows has no single correct description to show.
   const items = partNumbers.length
@@ -111,7 +136,7 @@ export async function listEbomRoots(db: Database, limit = 50): Promise<EbomRootO
     : [];
   const descByPart = new Map(items.map((i) => [i.partNumber, fullDescription(i)]));
 
-  return rows.map((r) => ({ partNumber: r.partNumber, description: descByPart.get(r.partNumber) ?? null, componentCount: r.componentCount }));
+  return ordered.map((r) => ({ partNumber: r.partNumber, description: descByPart.get(r.partNumber) ?? null, componentCount: r.componentCount }));
 }
 
 export interface UnassignedComponent {

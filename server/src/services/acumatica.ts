@@ -156,8 +156,9 @@ export interface MbomPushStatus {
 // state (pushed before, nothing changed locally since) — Jul 27 review ask.
 export async function getMbomPushStatus(db: Database, parentPartNumber: string, branch: string): Promise<MbomPushStatus> {
   const mbomRows = await db.select().from(acumaticaMboms).where(and(eq(acumaticaMboms.parentItemNumber, parentPartNumber), eq(acumaticaMboms.branch, branch)));
+  if (mbomRows.length === 0) return { lastPushedAt: null, hasLocalChangesSincePush: false };
+
   const lastPushedAt = mbomRows.reduce<Date | null>((max, r) => (r.lastSyncedAt && (!max || r.lastSyncedAt > max) ? r.lastSyncedAt : max), null);
-  if (!lastPushedAt) return { lastPushedAt: null, hasLocalChangesSincePush: false };
 
   const assignments = await db
     .select()
@@ -165,9 +166,15 @@ export async function getMbomPushStatus(db: Database, parentPartNumber: string, 
     .where(and(eq(mbomComponentAssignments.parentPartNumber, parentPartNumber), eq(mbomComponentAssignments.branch, branch)));
   const lastLocalChangeAt = assignments.reduce<Date | null>((max, a) => (!max || a.updatedAt > max ? a.updatedAt : max), null);
 
+  // An M-BOM can exist in Acumatica without ever having been pushed through this app (seeded/migrated
+  // data has no lastSyncedAt on any row) — treat that as "never confirmed" rather than "nothing
+  // changed," so existing work-center organization still surfaces as pending review instead of
+  // permanently hiding the Update banner.
+  const hasLocalChangesSincePush = lastPushedAt ? Boolean(lastLocalChangeAt && lastLocalChangeAt > lastPushedAt) : Boolean(lastLocalChangeAt);
+
   return {
-    lastPushedAt: lastPushedAt.toISOString(),
-    hasLocalChangesSincePush: Boolean(lastLocalChangeAt && lastLocalChangeAt > lastPushedAt),
+    lastPushedAt: lastPushedAt ? lastPushedAt.toISOString() : null,
+    hasLocalChangesSincePush,
   };
 }
 

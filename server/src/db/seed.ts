@@ -27,6 +27,7 @@ import { MockBronzeAdapter } from '../adapters/bronze/MockBronzeAdapter.js';
 import { runIngestion } from '../services/ingestion.js';
 import { computeItemDelta, computeBomDelta } from '../services/deltaDetection.js';
 import { deriveWorkCenterSortOrder } from '../services/ebomBuilder.js';
+import { seedBranch455Sample } from './seedBranch455Sample.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '..', '..', '..', 'data', 'raw', 'week');
@@ -395,6 +396,7 @@ async function main() {
   await seedWo75742();
   await seedWo75742MultiLevelBom();
   await seedWorkCenters();
+  await seedBranch455Sample();
   await seedRolesAndUsers();
   await seedFieldMappingConfig();
   await seedAcumaticaFixtures();

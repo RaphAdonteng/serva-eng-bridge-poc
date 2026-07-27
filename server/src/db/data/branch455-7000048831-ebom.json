@@ -1,0 +1,1168 @@
+{
+  "lines": [
+    {
+      "parentPartNumber": "7000048831",
+      "componentPartNumber": "7000048836",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000043387",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000044548",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000048837",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048837",
+      "componentPartNumber": "280303",
+      "quantityPer": 84.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048837",
+      "componentPartNumber": "280314",
+      "quantityPer": 346.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048837",
+      "componentPartNumber": "280341",
+      "quantityPer": 337.12,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048837",
+      "componentPartNumber": "280348",
+      "quantityPer": 188.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048837",
+      "componentPartNumber": "280352",
+      "quantityPer": 372.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048837",
+      "componentPartNumber": "7000010337",
+      "quantityPer": 347.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048837",
+      "componentPartNumber": "7000013046",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048837",
+      "componentPartNumber": "7000013047",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048837",
+      "componentPartNumber": "7000030085",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048837",
+      "componentPartNumber": "7000048872",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048837",
+      "componentPartNumber": "7000048881",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000048840",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "279227",
+      "quantityPer": 3.0,
+      "uom": "FT"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "279234",
+      "quantityPer": 6.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "279254",
+      "quantityPer": 46.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "3000286",
+      "quantityPer": 20.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "3000519",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "3001229",
+      "quantityPer": 38.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "3001819",
+      "quantityPer": 18.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000015622",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000044532",
+      "quantityPer": 22.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000044533",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000044534",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000044536",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000044537",
+      "quantityPer": 36.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000046890",
+      "quantityPer": 10.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000048842",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000048843",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000049120",
+      "quantityPer": 3.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000049121",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000049122",
+      "quantityPer": 40.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000049140",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000050306",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000051691",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000051692",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000051693",
+      "quantityPer": 19.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000051695",
+      "quantityPer": 18.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000051696",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000051699",
+      "quantityPer": 10.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000051814",
+      "quantityPer": 9.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000051815",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000051816",
+      "quantityPer": 20.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000051817",
+      "quantityPer": 38.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048840",
+      "componentPartNumber": "7000051818",
+      "quantityPer": 20.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000048844",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000044216",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000044408",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "279313",
+      "quantityPer": 20.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "280341",
+      "quantityPer": 12.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "3000255",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000001016",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000020603",
+      "quantityPer": 370.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000030784",
+      "quantityPer": 24.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000031888",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000034703",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000043315",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000047476",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000048845",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000048846",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000048848",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000048849",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000048862",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000048924",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000048925",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000049945",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000049946",
+      "quantityPer": 46.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048844",
+      "componentPartNumber": "7000049957",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000048857",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000030087",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "282101",
+      "quantityPer": 0.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "3001530",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000048022",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000048034",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000048050",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000048054",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000048057",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000048075",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000048090",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000048094",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000048858",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "279325",
+      "quantityPer": 6.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "280307",
+      "quantityPer": 324.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "280338",
+      "quantityPer": 82.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "3001489",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "7000002750",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "7000048039",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "7000048041",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "7000048043",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "7000048047",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "7000048048",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "7000049946",
+      "quantityPer": 64.0,
+      "uom": "IN"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "7000049949",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "7000049951",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "7000049952",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "7000049953",
+      "quantityPer": 3.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048858",
+      "componentPartNumber": "7000049956",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000048859",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000048863",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000048866",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000049917",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000049950",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "3000023",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048857",
+      "componentPartNumber": "7000000452",
+      "quantityPer": 0.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000002970",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000014122",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000021613",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000030223",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000034759",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000043308",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000043318",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000043352",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000043356",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000043367",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000044504",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000044560",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000047278",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000047989",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000048006",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000048012",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000048114",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000048937",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000049117",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000049118",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000049123",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000049138",
+      "quantityPer": 10.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000049139",
+      "quantityPer": 30.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000049939",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000049947",
+      "quantityPer": 20.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000027622",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000027623",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000027638",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000043523",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000044176",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000044319",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000044354",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000044360",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000047481",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000011618",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000030119",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000034711",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000034715",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000036000",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000043343",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "3000304",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000044406",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "3000256",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "3000629",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000031052",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000048926",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000048935",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048935",
+      "componentPartNumber": "278642",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048935",
+      "componentPartNumber": "7000020193",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048935",
+      "componentPartNumber": "7000048934",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000048938",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000048939",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "7000050242",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048836",
+      "componentPartNumber": "3000409",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048831",
+      "componentPartNumber": "7000048860",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048860",
+      "componentPartNumber": "278770",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048860",
+      "componentPartNumber": "281496",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048860",
+      "componentPartNumber": "3000304",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048860",
+      "componentPartNumber": "3000409",
+      "quantityPer": 0.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048860",
+      "componentPartNumber": "7000000452",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048860",
+      "componentPartNumber": "7000003318",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048860",
+      "componentPartNumber": "7000012340",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048860",
+      "componentPartNumber": "7000020441",
+      "quantityPer": 7.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048860",
+      "componentPartNumber": "7000020446",
+      "quantityPer": 4.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048860",
+      "componentPartNumber": "7000044406",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048860",
+      "componentPartNumber": "7000048937",
+      "quantityPer": 0.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048860",
+      "componentPartNumber": "7000049939",
+      "quantityPer": 0.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048860",
+      "componentPartNumber": "SE4020600413",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048831",
+      "componentPartNumber": "7000049959",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "278661",
+      "quantityPer": 5.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "278718",
+      "quantityPer": 5.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "281263",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "282101",
+      "quantityPer": 3.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "284631",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "284650",
+      "quantityPer": 3.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "3000215",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "301714",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "301766",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "332215",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "7000002612",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "7000002613",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "7000010496",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "7000010497",
+      "quantityPer": 3.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "7000032052",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "7000032377",
+      "quantityPer": 2.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000049959",
+      "componentPartNumber": "7000032715",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    },
+    {
+      "parentPartNumber": "7000048831",
+      "componentPartNumber": "7000050867",
+      "quantityPer": 1.0,
+      "uom": "EA"
+    }
+  ]
+}

@@ -70,7 +70,9 @@ function TreeItem({
         )}
 
         <span className="shrink-0 font-mono tabular-nums">{node.partNumber}</span>
-        <span className="min-w-0 flex-1 truncate text-neutral-500 dark:text-neutral-400">{node.description}</span>
+        <span className="min-w-0 flex-1 truncate text-neutral-500 dark:text-neutral-400" title={node.description ?? undefined}>
+          {node.description}
+        </span>
 
         {node.mbomSyncStatus && (
           <span className="shrink-0 pl-2">
