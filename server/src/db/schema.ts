@@ -68,7 +68,14 @@ export const reviewStatusEnum = pgEnum('review_status', [
   'promoted_exception',
 ]);
 
-export const roleNameEnum = pgEnum('role_name', ['engineer', 'manufacturer', 'admin']);
+export const roleNameEnum = pgEnum('role_name', ['engineer', 'manufacturer', 'admin', 'sales']);
+
+// Disposition of a detected revision change (item-bridge Jul 27 Serva call) — distinct from the
+// review_queue Decision above: that's "is this item record itself ready to proceed," this is "what
+// should manufacturing/inventory actually do about the revision that changed." Only meaningful when
+// an item has an Acumatica revision mismatch (classifyItem's acumatica_mismatch rule) or
+// deltaStatus === 'CHANGED_REVIEW'.
+export const revisionDispositionEnum = pgEnum('revision_disposition', ['no_impact', 'use_up_stock', 'scrap', 'send_for_rework']);
 
 // ---------------------------------------------------------------------------
 // Ingestion / lineage
@@ -315,6 +322,24 @@ export const itemOverrides = pgTable('item_overrides', {
   uom: text('uom'),
   updatedBy: text('updated_by').notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// What to do about a detected revision change (Jul 27 Serva call: No Impact / Use Up Stock / Scrap /
+// Send for Rework, each with its own required follow-up data). Kept as its own append-only table
+// rather than folded into review_queue (which holds only one current row per item) — a part can go
+// through this more than once across its life, and each decision is its own event worth keeping,
+// same spirit as audit_log but with the type-specific fields a free-text log can't hold.
+export const revisionDispositions = pgTable('revision_dispositions', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  partNumber: text('part_number').notNull(),
+  disposition: revisionDispositionEnum('disposition').notNull(),
+  reason: text('reason'), // ECR reason — required for Scrap
+  ncrLocation: text('ncr_location'), // required for Scrap
+  reworkReferenceType: text('rework_reference_type'), // 'work_order' | 'outside_process_po' — required for Send for Rework
+  reworkReferenceNumber: text('rework_reference_number'), // required for Send for Rework
+  notifyRoles: text('notify_roles').array().notNull().default([]), // roles to notify, chosen per decision
+  decidedBy: text('decided_by').notNull(),
+  decidedAt: timestamp('decided_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 // Acumatica-side / user-entered item attributes (item-bridge-poc-revision-plan.md §3) — layered on

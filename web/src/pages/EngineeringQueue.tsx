@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { Search, Download, FileWarning, Pencil, Check, X, GitCompare, Send, CheckCircle2 } from 'lucide-react';
+import { format } from 'date-fns';
+import { Search, Download, FileWarning, Pencil, Check, X, GitCompare, Send, CheckCircle2, AlertTriangle } from 'lucide-react';
 import {
   useCandidateQueue,
   useExcludedQueue,
@@ -10,10 +11,19 @@ import {
   useUpdateItem,
   useMarkReadyForManufacturing,
   useItemRevisionHistory,
+  useRevisionDispositionHistory,
+  useRecordRevisionDisposition,
   DECISIONS,
+  REVISION_DISPOSITIONS,
+  REVISION_DISPOSITION_LABELS,
+  REWORK_REFERENCE_TYPES,
+  REWORK_REFERENCE_TYPE_LABELS,
+  NOTIFIABLE_ROLES,
   type ItemClassification,
   type ItemAttributesShape,
   type RecordDecisionInput,
+  type RevisionDisposition,
+  type ReworkReferenceType,
 } from '../lib/trackA.js';
 import { useUpdateItemAttributes, useDerivedDefaults, VALUATION_METHODS } from '../lib/itemAttributes.js';
 import { TrackAStatusBadge, TrackBStatusBadge } from '../components/StatusBadge.js';
@@ -83,6 +93,145 @@ function DecisionForm({ partNumber, onDone }: { partNumber: string; onDone?: () 
         </Button>
       </div>
       {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+    </div>
+  );
+}
+
+// What should actually happen to inventory/manufacturing because a revision changed — distinct from
+// DecisionForm above (that's "is this item record ready to proceed"). Only shown when the item has a
+// detected Acumatica revision mismatch (see DetailSlideOver).
+function RevisionDispositionForm({ partNumber }: { partNumber: string }) {
+  const [disposition, setDisposition] = useState<RevisionDisposition>('no_impact');
+  const [reason, setReason] = useState('');
+  const [ncrLocation, setNcrLocation] = useState('');
+  const [reworkReferenceType, setReworkReferenceType] = useState<ReworkReferenceType>('work_order');
+  const [reworkReferenceNumber, setReworkReferenceNumber] = useState('');
+  const [notifyRoles, setNotifyRoles] = useState<Set<string>>(new Set());
+  const [error, setError] = useState<string | null>(null);
+  const record = useRecordRevisionDisposition();
+  const history = useRevisionDispositionHistory(partNumber);
+
+  const needsScrapFields = disposition === 'scrap';
+  const needsReworkFields = disposition === 'send_for_rework';
+
+  function toggleRole(role: string) {
+    setNotifyRoles((prev) => {
+      const next = new Set(prev);
+      if (next.has(role)) next.delete(role);
+      else next.add(role);
+      return next;
+    });
+  }
+
+  return (
+    <div className="mt-3 rounded-2xl border border-warning-bg bg-warning-bg/30 p-3 dark:border-warning-bg/40">
+      <h3 className="flex items-center gap-1.5 font-display text-sm font-semibold text-neutral-800 dark:text-neutral-100">
+        <AlertTriangle className="h-4 w-4 text-warning" /> Revision Disposition
+      </h3>
+      <p className="mt-1 text-xs text-neutral-500">What should happen to inventory/manufacturing because this revision changed?</p>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <select
+          className="h-8 rounded-xl border border-neutral-300 bg-white px-2 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+          value={disposition}
+          onChange={(e) => setDisposition(e.target.value as RevisionDisposition)}
+        >
+          {REVISION_DISPOSITIONS.map((d) => (
+            <option key={d} value={d}>
+              {REVISION_DISPOSITION_LABELS[d]}
+            </option>
+          ))}
+        </select>
+        {needsScrapFields && (
+          <>
+            <Input className="h-8 max-w-[200px] text-xs" placeholder="ECR reason" value={reason} onChange={(e) => setReason(e.target.value)} />
+            <Input className="h-8 max-w-[160px] text-xs" placeholder="NCR location" value={ncrLocation} onChange={(e) => setNcrLocation(e.target.value)} />
+          </>
+        )}
+        {needsReworkFields && (
+          <>
+            <select
+              className="h-8 rounded-xl border border-neutral-300 bg-white px-2 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+              value={reworkReferenceType}
+              onChange={(e) => setReworkReferenceType(e.target.value as ReworkReferenceType)}
+            >
+              {REWORK_REFERENCE_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {REWORK_REFERENCE_TYPE_LABELS[t]}
+                </option>
+              ))}
+            </select>
+            <Input className="h-8 max-w-[180px] text-xs" placeholder="Reference #" value={reworkReferenceNumber} onChange={(e) => setReworkReferenceNumber(e.target.value)} />
+          </>
+        )}
+        {disposition === 'use_up_stock' && <Input className="h-8 max-w-[220px] text-xs" placeholder="Note (optional)" value={reason} onChange={(e) => setReason(e.target.value)} />}
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-neutral-500">
+        <span>Notify:</span>
+        {NOTIFIABLE_ROLES.map((role) => (
+          <label key={role} className="flex items-center gap-1 capitalize">
+            <input type="checkbox" checked={notifyRoles.has(role)} onChange={() => toggleRole(role)} /> {role}
+          </label>
+        ))}
+      </div>
+
+      <div className="mt-3">
+        <Button
+          size="sm"
+          variant="primary"
+          disabled={record.isPending}
+          onClick={() => {
+            setError(null);
+            record.mutate(
+              {
+                partNumber,
+                disposition,
+                reason: reason || undefined,
+                ncrLocation: ncrLocation || undefined,
+                reworkReferenceType: needsReworkFields ? reworkReferenceType : undefined,
+                reworkReferenceNumber: reworkReferenceNumber || undefined,
+                notifyRoles: [...notifyRoles],
+              },
+              {
+                onSuccess: () => {
+                  setReason('');
+                  setNcrLocation('');
+                  setReworkReferenceNumber('');
+                  setNotifyRoles(new Set());
+                },
+                onError: (err) => setError(err instanceof Error ? err.message : String(err)),
+              },
+            );
+          }}
+        >
+          Record Disposition
+        </Button>
+      </div>
+      {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+
+      {history.data && history.data.length > 0 && (
+        <ol className="mt-3 space-y-2 border-l border-neutral-200 pl-3 dark:border-neutral-700">
+          {history.data.map((h) => (
+            <li key={h.id} className="text-sm">
+              <div className="flex items-center gap-2">
+                <span className="font-medium text-neutral-800 dark:text-neutral-100">{REVISION_DISPOSITION_LABELS[h.disposition]}</span>
+                <span className="text-xs text-neutral-400">
+                  {format(new Date(h.decidedAt), 'MMM d, yyyy')} — {h.decidedBy}
+                </span>
+              </div>
+              {h.reason && <p className="text-xs text-neutral-500">{h.reason}</p>}
+              {h.ncrLocation && <p className="text-xs text-neutral-500">NCR: {h.ncrLocation}</p>}
+              {h.reworkReferenceType && (
+                <p className="text-xs text-neutral-500">
+                  {REWORK_REFERENCE_TYPE_LABELS[h.reworkReferenceType]}: {h.reworkReferenceNumber}
+                </p>
+              )}
+              {h.notifyRoles.length > 0 && <p className="text-xs text-neutral-400">Notified: {h.notifyRoles.join(', ')}</p>}
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }
@@ -490,6 +639,8 @@ function DetailSlideOver() {
                   ))}
                 </ul>
               )}
+
+              {data.mismatchDetails.some((m) => m.startsWith('revision differs')) && <RevisionDispositionForm partNumber={data.partNumber} />}
 
               <div className="mt-4 rounded-2xl border border-neutral-200 p-3 dark:border-neutral-800">
                 {isReadyForMfg ? (

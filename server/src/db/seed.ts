@@ -35,13 +35,16 @@ const DEFAULT_BRANCH = '1550';
 
 async function seedRolesAndUsers() {
   console.log('[seed] Roles, permissions, dev users...');
-  await db.insert(roles).values([{ name: 'engineer' }, { name: 'manufacturer' }, { name: 'admin' }]).onConflictDoNothing();
+  await db.insert(roles).values([{ name: 'engineer' }, { name: 'manufacturer' }, { name: 'admin' }, { name: 'sales' }]).onConflictDoNothing();
   await db.insert(permissions).values([{ name: 'erp_import_execute' }]).onConflictDoNothing();
 
   const seedUsers = [
     { email: 'engineer@servagroup.com', displayName: 'James Mitchell', role: 'engineer' as const, grantImportPermission: true },
     { email: 'manufacturer@servagroup.com', displayName: 'Sarah Chen', role: 'manufacturer' as const, grantImportPermission: false },
     { email: 'admin@servagroup.com', displayName: 'Michael Torres', role: 'admin' as const, grantImportPermission: true },
+    // Notification-target stub only (Jul 27 call: "notify manufacturing and/or sales" on a revision
+    // disposition) — Sales has no dedicated pages/permissions in this app yet, see open_questions.md.
+    { email: 'sales@servagroup.com', displayName: 'Dana Whitfield', role: 'sales' as const, grantImportPermission: false },
   ];
 
   for (const u of seedUsers) {

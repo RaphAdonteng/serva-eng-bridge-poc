@@ -120,6 +120,67 @@ export function useRecordDecision() {
   });
 }
 
+export const REVISION_DISPOSITIONS = ['no_impact', 'use_up_stock', 'scrap', 'send_for_rework'] as const;
+export type RevisionDisposition = (typeof REVISION_DISPOSITIONS)[number];
+
+export const REVISION_DISPOSITION_LABELS: Record<RevisionDisposition, string> = {
+  no_impact: 'No Impact',
+  use_up_stock: 'Use Up Stock',
+  scrap: 'Scrap',
+  send_for_rework: 'Send for Rework',
+};
+
+export const REWORK_REFERENCE_TYPES = ['work_order', 'outside_process_po'] as const;
+export type ReworkReferenceType = (typeof REWORK_REFERENCE_TYPES)[number];
+
+export const REWORK_REFERENCE_TYPE_LABELS: Record<ReworkReferenceType, string> = {
+  work_order: 'Work Order',
+  outside_process_po: 'Outside-Process PO',
+};
+
+export const NOTIFIABLE_ROLES = ['engineer', 'manufacturer', 'admin', 'sales'] as const;
+
+export interface RevisionDispositionEntry {
+  id: number;
+  partNumber: string;
+  disposition: RevisionDisposition;
+  reason: string | null;
+  ncrLocation: string | null;
+  reworkReferenceType: ReworkReferenceType | null;
+  reworkReferenceNumber: string | null;
+  notifyRoles: string[];
+  decidedBy: string;
+  decidedAt: string;
+}
+
+export function useRevisionDispositionHistory(partNumber: string | undefined) {
+  return useQuery<RevisionDispositionEntry[]>({
+    queryKey: ['track-a', 'revision-disposition', partNumber],
+    queryFn: () => api.get(`/track-a/items/${encodeURIComponent(partNumber!)}/revision-disposition`),
+    enabled: Boolean(partNumber),
+  });
+}
+
+export interface RecordRevisionDispositionInput {
+  partNumber: string;
+  disposition: RevisionDisposition;
+  reason?: string;
+  ncrLocation?: string;
+  reworkReferenceType?: ReworkReferenceType;
+  reworkReferenceNumber?: string;
+  notifyRoles?: string[];
+}
+
+export function useRecordRevisionDisposition() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ partNumber, ...body }: RecordRevisionDispositionInput) => api.post(`/track-a/items/${encodeURIComponent(partNumber)}/revision-disposition`, body),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['track-a', 'revision-disposition', variables.partNumber] });
+    },
+  });
+}
+
 export interface ExportResult {
   csv: string;
   includedCount: number;

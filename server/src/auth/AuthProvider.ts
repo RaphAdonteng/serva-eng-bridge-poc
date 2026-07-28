@@ -3,7 +3,7 @@
 // same interface — a one-line change in bootstrap.ts, not a rewrite of every route.
 import type { Request } from 'express';
 
-export type RoleName = 'engineer' | 'manufacturer' | 'admin';
+export type RoleName = 'engineer' | 'manufacturer' | 'admin' | 'sales';
 
 export interface AuthenticatedUser {
   id: number;

@@ -140,19 +140,35 @@ function deriveWorkCenterSortOrder(code: string | null): number | null {
 Anything without a parseable numeric prefix (e.g. a manually-typed name) falls back to appending
 after the real ones.
 
-**Sub-sequences are auto-assigned, never manual.** A part landing on a work center — whether by a
-single drag onto the work center's general area, or a multi-select bulk move — always gets grouped
-into a fresh sub-sequence rather than sitting in an "Unsequenced" bucket:
+**Sub-sequence numbers are always auto-assigned, never manually chosen.** A part landing on a work
+center — whether by a single drag onto the work center's general area, or a multi-select bulk move —
+always gets grouped into a fresh sub-sequence rather than sitting in an "Unsequenced" bucket. Numbers
+increment by 10 (10, 20, 30…), matching real Acumatica's own routing-operation numbering convention
+rather than a plain +1 counter:
 
 ```ts
+async function addSubSequence(db, workCenterId, description) {
+  const existing = await listSubSequences(db, workCenterId);
+  const nextSeq = existing.length === 0 ? 10 : Math.max(...existing.map((s) => s.sequenceNumber)) + 10;
+  const [row] = await db.insert(mbomSubSequences).values({ workCenterId, sequenceNumber: nextSeq, description: description ?? null }).returning();
+  return row;
+}
+
 async function assignComponentsToWorkCenter(db, { parentPartNumber, branch, componentPartNumbers, workCenterId }, actor) {
-  const subSequence = await addSubSequence(db, workCenterId); // next available 10/11/12...
+  const subSequence = await addSubSequence(db, workCenterId, undefined);
   for (const componentPartNumber of componentPartNumbers) {
     await assignComponent(db, { parentPartNumber, branch, componentPartNumber, workCenterId, subSequenceId: subSequence.id }, actor);
   }
   return subSequence;
 }
 ```
+
+The manual "+Sub-sequence" button on a work center lets the user optionally type a legacy reference
+number (e.g. "30.01") into the sub-sequence's `description` field at creation time — real Acumatica
+routing carries old reference numbers forward into the operation description for continuity when a
+bridge-organized sub-sequence gets converted into a production order, so this is the only point
+where that value can be captured. The sequence *number* itself is still always auto-assigned by
+`addSubSequence`, never typed in — only the description text is ever manual.
 
 Dragging onto one *specific existing* sub-sequence (rather than the work center's general area)
 still works and assigns into that exact sub-sequence — the auto-creation path only kicks in when no

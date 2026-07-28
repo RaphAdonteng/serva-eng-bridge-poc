@@ -63,7 +63,8 @@ function DraggablePart({
       style={style}
       className={cn(
         ROW_GRID,
-        'border-t border-neutral-50 px-3 py-1.5 text-sm dark:border-neutral-900',
+        'group border-t border-neutral-50 px-3 py-1.5 text-sm transition-colors dark:border-neutral-900',
+        !isDragging && 'hover:bg-neutral-50 dark:hover:bg-neutral-800/40',
         selected && 'bg-primary-50 dark:bg-primary-600/10',
         isDragging && 'z-50 bg-white opacity-60 shadow-floating dark:bg-neutral-900',
       )}
@@ -76,7 +77,12 @@ function DraggablePart({
           className="shrink-0"
           aria-label={`Select ${part.componentPartNumber}`}
         />
-        <button {...listeners} {...attributes} className="shrink-0 cursor-grab text-neutral-400 active:cursor-grabbing" aria-label="Drag to assign">
+        <button
+          {...listeners}
+          {...attributes}
+          className="-m-1.5 shrink-0 cursor-grab rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-200 hover:text-primary-600 active:cursor-grabbing dark:hover:bg-neutral-700"
+          aria-label="Drag to assign"
+        >
           <GripVertical className="h-4 w-4" />
         </button>
         <div className="min-w-0 flex-1">
@@ -121,6 +127,60 @@ function WorkCenterDropZone({ id, children, className }: { id: string; children:
   return (
     <div ref={setNodeRef} className={cn('border-t border-neutral-100 dark:border-neutral-800', isOver && 'bg-primary-50 dark:bg-primary-600/10', className)}>
       {children}
+    </div>
+  );
+}
+
+// Real Acumatica routing carries legacy reference numbers (e.g. "30.01") forward into the operation
+// description for continuity when a bridge-organized sub-sequence gets converted — this is the only
+// place that description can be captured, so surface it inline rather than silently creating blank
+// sub-sequences (Jul 27 call).
+function AddSubSequenceControl({ onAdd, pending }: { onAdd: (description?: string) => void; pending: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState('');
+
+  if (!open) {
+    return (
+      <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>
+        <Plus className="h-3 w-3" /> Sub-sequence
+      </Button>
+    );
+  }
+
+  function submit() {
+    onAdd(value.trim() || undefined);
+    setValue('');
+    setOpen(false);
+  }
+
+  return (
+    <div className="flex items-center gap-1">
+      <Input
+        autoFocus
+        className="h-7 w-40 text-xs"
+        placeholder="Legacy ref # — optional"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') submit();
+          if (e.key === 'Escape') {
+            setValue('');
+            setOpen(false);
+          }
+        }}
+      />
+      <Button size="sm" variant="ghost" disabled={pending} onClick={submit}>
+        Add
+      </Button>
+      <button
+        onClick={() => {
+          setValue('');
+          setOpen(false);
+        }}
+        className="text-xs text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+      >
+        Cancel
+      </button>
     </div>
   );
 }
@@ -174,6 +234,8 @@ export function EbomBuilder() {
   const [expandedWorkCenterIds, setExpandedWorkCenterIds] = useState<Set<number> | null>(null);
   const [showAllWorkCenters, setShowAllWorkCenters] = useState(false);
   const [showAllUnassigned, setShowAllUnassigned] = useState(false);
+  const [unassignedFilter, setUnassignedFilter] = useState('');
+  const [unassignedSort, setUnassignedSort] = useState<'partNumber' | 'description'>('partNumber');
   const [draftDismissed, setDraftDismissed] = useState(false);
 
   const branches = useBranches();
@@ -207,6 +269,8 @@ export function EbomBuilder() {
     setExpandedWorkCenterIds(null);
     setShowAllWorkCenters(false);
     setShowAllUnassigned(false);
+    setUnassignedFilter('');
+    setUnassignedSort('partNumber');
     setDraftDismissed(false);
   }, [selectedNode?.partNumber, branch]);
 
@@ -309,7 +373,13 @@ export function EbomBuilder() {
   const allWorkCenters = mbomView.data ?? [];
   const visibleWorkCenters = showAllWorkCenters ? allWorkCenters : allWorkCenters.slice(0, WORK_CENTERS_VISIBLE_DEFAULT);
   const allUnassigned = unassigned.data ?? [];
-  const visibleUnassigned = showAllUnassigned ? allUnassigned : allUnassigned.slice(0, UNASSIGNED_VISIBLE_DEFAULT);
+  const filteredUnassigned = allUnassigned
+    .filter((p) => {
+      const needle = unassignedFilter.trim().toLowerCase();
+      return !needle || p.componentPartNumber.toLowerCase().includes(needle) || (p.description ?? '').toLowerCase().includes(needle);
+    })
+    .sort((a, b) => (unassignedSort === 'description' ? (a.description ?? '').localeCompare(b.description ?? '') : a.componentPartNumber.localeCompare(b.componentPartNumber)));
+  const visibleUnassigned = showAllUnassigned ? filteredUnassigned : filteredUnassigned.slice(0, UNASSIGNED_VISIBLE_DEFAULT);
   const hasUnassignedParts = allUnassigned.length > 0;
 
   return (
@@ -387,17 +457,17 @@ export function EbomBuilder() {
       ) : (
         <>
           <Legend />
-          <div className="grid grid-cols-[340px_1fr] gap-4">
-            <div className="sticky top-0 h-[calc(100vh-8.5rem)] self-start overflow-y-auto rounded-2xl bg-white shadow-card dark:bg-neutral-900">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[340px_1fr]">
+            <div className="max-h-64 self-start overflow-y-auto rounded-2xl bg-white shadow-card dark:bg-neutral-900 lg:sticky lg:top-0 lg:h-[calc(100vh-8.5rem)] lg:max-h-none">
               <div className="p-3">
                 <Tree root={tree.data} selectedPartNumber={selectedNode?.partNumber ?? null} onSelect={(n) => setSelectedPartNumber(n.partNumber)} />
               </div>
             </div>
 
-            <div className="sticky top-0 h-[calc(100vh-8.5rem)] self-start overflow-y-auto rounded-2xl bg-white shadow-card dark:bg-neutral-900">
+            <div className="self-start overflow-y-auto rounded-2xl bg-white shadow-card dark:bg-neutral-900 lg:sticky lg:top-0 lg:h-[calc(100vh-8.5rem)]">
               {selectedNode && (
                 <>
-                  <div className="sticky top-0 z-10 bg-white px-4 pt-4 dark:bg-neutral-900">
+                  <div className="z-10 bg-white px-4 pt-4 dark:bg-neutral-900 lg:sticky lg:top-0">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h2 className="font-mono text-lg font-semibold tabular-nums">{selectedNode.partNumber}</h2>
@@ -583,7 +653,7 @@ export function EbomBuilder() {
                       </div>
                     ) : (
                       <DndContext onDragEnd={handleDragEnd}>
-                        <div className="mt-4 grid grid-cols-[1.3fr_1fr] gap-4">
+                        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[1.3fr_1fr]">
                         <div className="rounded-xl border border-neutral-100 dark:border-neutral-800">
                           <div className="border-b border-neutral-100 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wide text-neutral-400 dark:border-neutral-800">Work Centers</div>
                           <div className={cn(ROW_GRID, 'border-b border-neutral-100 bg-neutral-50 px-3 py-1 text-[11px] font-medium uppercase text-neutral-400 dark:border-neutral-800 dark:bg-neutral-800/40')}>
@@ -610,9 +680,7 @@ export function EbomBuilder() {
                                 <span className="shrink-0 font-mono text-xs font-normal tabular-nums text-neutral-400">({wc.components.length})</span>
                               </button>
                               <div className="flex shrink-0 items-center gap-3">
-                                <Button size="sm" variant="ghost" onClick={() => addSubSequence.mutate({ workCenterId: wc.id })}>
-                                  <Plus className="h-3 w-3" /> Sub-sequence
-                                </Button>
+                                <AddSubSequenceControl onAdd={(description) => addSubSequence.mutate({ workCenterId: wc.id, description })} pending={addSubSequence.isPending} />
                                 <button onClick={() => deleteWorkCenter.mutate(wc.id)} aria-label="Delete work center">
                                   <Trash2 className="h-3.5 w-3.5 text-neutral-400 hover:text-danger" />
                                 </button>
@@ -666,6 +734,35 @@ export function EbomBuilder() {
 
                         <div className="rounded-xl border border-neutral-100 dark:border-neutral-800">
                           <div className="border-b border-neutral-100 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wide text-neutral-400 dark:border-neutral-800">Unassigned Parts</div>
+                          {allUnassigned.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-2 border-b border-neutral-100 px-3 py-1.5 dark:border-neutral-800">
+                              <Input
+                                className="h-7 min-w-0 flex-1 text-xs"
+                                placeholder="Search part # or description…"
+                                value={unassignedFilter}
+                                onChange={(e) => setUnassignedFilter(e.target.value)}
+                              />
+                              <select
+                                value={unassignedSort}
+                                onChange={(e) => setUnassignedSort(e.target.value as 'partNumber' | 'description')}
+                                className="h-7 shrink-0 rounded-lg border border-neutral-300 bg-white px-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+                                title="Sort unassigned parts"
+                              >
+                                <option value="partNumber">Sort: Part #</option>
+                                <option value="description">Sort: Description</option>
+                              </select>
+                              {visibleUnassigned.length > 0 && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="shrink-0"
+                                  onClick={() => setSelectedUnassigned((prev) => new Set([...prev, ...visibleUnassigned.map((p) => p.componentPartNumber)]))}
+                                >
+                                  Select all shown ({visibleUnassigned.length})
+                                </Button>
+                              )}
+                            </div>
+                          )}
                           <div className={cn(ROW_GRID, 'border-b border-neutral-100 bg-neutral-50 px-3 py-1 text-[11px] font-medium uppercase text-neutral-400 dark:border-neutral-800 dark:bg-neutral-800/40')}>
                             <span>Component</span>
                             <span>Qty</span>
@@ -685,16 +782,17 @@ export function EbomBuilder() {
                         />
                       ))}
                       {allUnassigned.length === 0 && <p className="px-3 py-2 text-xs text-neutral-400">All parts assigned to a work center.</p>}
-                      {allUnassigned.length > UNASSIGNED_VISIBLE_DEFAULT && (
+                      {allUnassigned.length > 0 && filteredUnassigned.length === 0 && <p className="px-3 py-2 text-xs text-neutral-400">No unassigned parts match "{unassignedFilter}".</p>}
+                      {filteredUnassigned.length > UNASSIGNED_VISIBLE_DEFAULT && (
                         <div className="border-t border-neutral-100 px-3 py-2 dark:border-neutral-800">
                           <Button size="sm" variant="ghost" onClick={() => setShowAllUnassigned((v) => !v)}>
-                            {showAllUnassigned ? 'Show first 10' : `Show all ${allUnassigned.length} parts`}
+                            {showAllUnassigned ? 'Show first 10' : `Show all ${filteredUnassigned.length} parts`}
                           </Button>
                         </div>
                       )}
 
                       {selectedUnassigned.size > 0 && (
-                        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 rounded-b-xl border-t border-primary-100 bg-primary-50 px-3 py-2 text-xs dark:border-primary-900/40 dark:bg-neutral-800">
+                        <div className="z-10 flex flex-wrap items-center gap-2 rounded-b-xl border-t border-primary-100 bg-primary-50 px-3 py-2 text-xs dark:border-primary-900/40 dark:bg-neutral-800 lg:sticky lg:bottom-0">
                           <span className="font-medium text-neutral-700 dark:text-neutral-200">{selectedUnassigned.size} selected</span>
                           <select
                             value={moveTargetWorkCenterId}
@@ -723,7 +821,7 @@ export function EbomBuilder() {
                         </div>
 
                     <p className="mt-2 text-xs text-neutral-400">
-                      Note: Acumatica renumbers sub-sequences automatically when this MBOM is converted to a production order — the numbers shown here (10, 11, 12…) are this bridge's
+                      Note: Acumatica renumbers sub-sequences automatically when this MBOM is converted to a production order — the numbers shown here (10, 20, 30…) are this bridge's
                       own working numbers.
                     </p>
                   </DndContext>

@@ -102,4 +102,25 @@ export const OPEN_QUESTIONS: OpenQuestion[] = [
     currentAssumption: 'Not attempted in this build — cannot run against a real Acumatica sandbox without credentials, and the brief explicitly says not to skip ahead to this step with Section 3 items still unresolved.',
     status: 'unresolved',
   },
+  {
+    id: 'sjs-server-filtering',
+    area: 'Item filtering',
+    question: 'Which SJS-updated parts (Jul 27 call: seat pump, power/fluid designs) must still flow through to Server, vs. being filtered out by default? Rule explicitly flagged as not yet agreed on that same call.',
+    currentAssumption: 'Not built in this round — attribution (Serva vs. SJS) is never actually computed today (attribution_status stays UNKNOWN everywhere, see the attribution-fields question above), and building a filter on top of both an unresolved rule and a non-functional signal would just be guessing.',
+    status: 'unresolved',
+  },
+  {
+    id: 'revision-disposition-notify-config',
+    area: 'Revision handling',
+    question: 'Should "configurable notifications" on a revision disposition (No Impact / Use Up Stock / Scrap / Send for Rework) be a persistent admin-set default per disposition type, or chosen ad hoc by the reviewer each time?',
+    currentAssumption: 'Built as ad hoc per-decision role selection (a notifyRoles checkbox group on the decision form itself) — there is no other persistent notification-rules config table in this build (field_mapping_config is the only config-driven table, and it is for field mapping, not notifications).',
+    status: 'assumption-documented',
+  },
+  {
+    id: 'sales-role-scope',
+    area: 'Roles / permissions',
+    question: 'What should the Sales role actually be able to see/do in this app, beyond being a notification target for revision dispositions (Jul 27 call: "notify manufacturing and/or sales")?',
+    currentAssumption: 'Added as a notification-target-only stub — a real role/user exists and can read its own notifications, but has no dedicated pages, nav items, or other permissions.',
+    status: 'unresolved',
+  },
 ];

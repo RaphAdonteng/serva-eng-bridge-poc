@@ -5,7 +5,10 @@ import { requireRole } from '../middleware/auth.js';
 
 export function buildNotificationsRouter(db: Database): Router {
   const router = Router();
-  router.use(requireRole('engineer', 'manufacturer', 'admin'));
+  // 'sales' is a notification-target-only stub role (Jul 27 call: revision dispositions can notify
+  // manufacturing and/or sales) — it has no other pages/permissions, but still needs to read its own
+  // notifications, so it's included here even though it's absent from every other role-gated route.
+  router.use(requireRole('engineer', 'manufacturer', 'admin', 'sales'));
 
   router.get('/', async (req, res) => {
     res.json(await getNotifications(db, req.user!.id));

@@ -16,6 +16,7 @@
 //   6. In Sync                — an MBOM exists and revisions match
 import { eq, and, or, sql, desc } from 'drizzle-orm';
 import type { Database } from '../db/client.js';
+import type { RoleName } from '../auth/AuthProvider.js';
 import {
   bomLinesCurrent,
   itemsCurrent,
@@ -171,7 +172,7 @@ export async function classifyParent(db: Database, parentPartNumber: string, bra
 
 export interface GetQueueOptions {
   branch?: string;
-  viewerRole?: 'engineer' | 'manufacturer' | 'admin';
+  viewerRole?: RoleName;
 }
 
 // Engineering-gates-Manufacturer visibility: a Manufacturer's Track B queue excludes any parent that

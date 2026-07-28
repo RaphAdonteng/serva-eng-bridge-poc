@@ -233,7 +233,7 @@ export async function listSubSequences(db: Database, workCenterId: number) {
 // subsequence field and auto-renumbers on production-order conversion (surfaced as a UI note).
 export async function addSubSequence(db: Database, workCenterId: number, description: string | undefined) {
   const existing = await listSubSequences(db, workCenterId);
-  const nextSeq = existing.length === 0 ? 10 : Math.max(...existing.map((s) => s.sequenceNumber)) + 1;
+  const nextSeq = existing.length === 0 ? 10 : Math.max(...existing.map((s) => s.sequenceNumber)) + 10;
   const [row] = await db.insert(mbomSubSequences).values({ workCenterId, sequenceNumber: nextSeq, description: description ?? null }).returning();
   return row;
 }

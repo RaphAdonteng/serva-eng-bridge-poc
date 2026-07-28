@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api.js';
 
-export type RoleName = 'engineer' | 'manufacturer' | 'admin';
+export type RoleName = 'engineer' | 'manufacturer' | 'admin' | 'sales';
 
 export interface AuthenticatedUser {
   id: number;
@@ -49,4 +49,5 @@ export const DEV_USERS: { email: string; name: string; role: RoleName }[] = [
   { email: 'engineer@servagroup.com', name: 'James Mitchell', role: 'engineer' },
   { email: 'manufacturer@servagroup.com', name: 'Sarah Chen', role: 'manufacturer' },
   { email: 'admin@servagroup.com', name: 'Michael Torres', role: 'admin' },
+  { email: 'sales@servagroup.com', name: 'Dana Whitfield', role: 'sales' },
 ];

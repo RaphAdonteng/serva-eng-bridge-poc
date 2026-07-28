@@ -3,6 +3,7 @@ import type { Database } from '../db/client.js';
 import * as trackA from '../services/trackA.js';
 import { buildApprovedImportCsv } from '../services/exportCsv.js';
 import { upsertItemAttributes, deriveDefaults, VALUATION_METHODS } from '../services/itemAttributes.js';
+import { recordRevisionDisposition, getRevisionDispositionHistory } from '../services/revisionDisposition.js';
 import { requireRole } from '../middleware/auth.js';
 
 function sendError(res: import('express').Response, status: number, err: unknown) {
@@ -54,6 +55,19 @@ export function buildTrackARouter(db: Database): Router {
 
   router.get('/revisions/:partNumber', requireRole('engineer', 'admin'), async (req, res) => {
     res.json(await trackA.getItemRevisionHistory(db, req.params.partNumber));
+  });
+
+  router.post('/items/:partNumber/revision-disposition', requireRole('engineer', 'admin'), async (req, res) => {
+    try {
+      const row = await recordRevisionDisposition(db, { ...req.body, partNumber: req.params.partNumber, decidedBy: req.user!.displayName });
+      res.json(row);
+    } catch (err) {
+      sendError(res, 400, err);
+    }
+  });
+
+  router.get('/items/:partNumber/revision-disposition', requireRole('engineer', 'admin'), async (req, res) => {
+    res.json(await getRevisionDispositionHistory(db, req.params.partNumber));
   });
 
   router.put('/attributes/:partNumber', requireRole('engineer', 'admin'), async (req, res) => {

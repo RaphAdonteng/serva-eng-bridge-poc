@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Compass, Factory, ShieldCheck, Sun, Moon } from 'lucide-react';
+import { Compass, Factory, ShieldCheck, Handshake, Sun, Moon } from 'lucide-react';
 import { useAuthMutations, DEV_USERS, type RoleName } from '../lib/useAuth.js';
 import { useTheme } from '../lib/useTheme.js';
 
@@ -7,6 +7,7 @@ const ROLE_ICON: Record<RoleName, typeof Compass> = {
   engineer: Compass,
   manufacturer: Factory,
   admin: ShieldCheck,
+  sales: Handshake,
 };
 
 export function LoginPage() {
