@@ -13,6 +13,7 @@ import {
   useWorkCenterCandidates,
   useDeleteWorkCenter,
   useAddSubSequence,
+  useRemoveSubSequence,
   useAssignComponent,
   useAssignComponentsBulk,
   type ComponentAssignment,
@@ -24,6 +25,7 @@ import { Tabs } from '../components/ui/Tabs.js';
 import { Button } from '../components/ui/Button.js';
 import { Input } from '../components/ui/Input.js';
 import { Badge } from '../components/ui/Badge.js';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog.js';
 import { cn } from '../lib/cn.js';
 
 const WORK_CENTERS_VISIBLE_DEFAULT = 3;
@@ -237,6 +239,7 @@ export function EbomBuilder() {
   const [unassignedFilter, setUnassignedFilter] = useState('');
   const [unassignedSort, setUnassignedSort] = useState<'partNumber' | 'description'>('partNumber');
   const [draftDismissed, setDraftDismissed] = useState(false);
+  const [workCenterPendingDelete, setWorkCenterPendingDelete] = useState<{ id: number; name: string; componentCount: number } | null>(null);
 
   const branches = useBranches();
   const branchName = branches.data?.find((b) => b.code === branch)?.name ?? branch;
@@ -281,6 +284,7 @@ export function EbomBuilder() {
   const createWorkCenter = useCreateWorkCenter(selectedNode?.partNumber, branch);
   const deleteWorkCenter = useDeleteWorkCenter(selectedNode?.partNumber, branch);
   const addSubSequence = useAddSubSequence(selectedNode?.partNumber, branch);
+  const removeSubSequence = useRemoveSubSequence(selectedNode?.partNumber, branch);
   const assignComponent = useAssignComponent(selectedNode?.partNumber, branch);
   const assignComponentsBulk = useAssignComponentsBulk(selectedNode?.partNumber, branch);
   const createAcumaticaItem = useCreateAcumaticaItem();
@@ -681,7 +685,10 @@ export function EbomBuilder() {
                               </button>
                               <div className="flex shrink-0 items-center gap-3">
                                 <AddSubSequenceControl onAdd={(description) => addSubSequence.mutate({ workCenterId: wc.id, description })} pending={addSubSequence.isPending} />
-                                <button onClick={() => deleteWorkCenter.mutate(wc.id)} aria-label="Delete work center">
+                                <button
+                                  onClick={() => setWorkCenterPendingDelete({ id: wc.id, name: wc.name, componentCount: wc.components.length })}
+                                  aria-label="Delete work center"
+                                >
                                   <Trash2 className="h-3.5 w-3.5 text-neutral-400 hover:text-danger" />
                                 </button>
                               </div>
@@ -693,9 +700,14 @@ export function EbomBuilder() {
                                   const seqComponents = wc.components.filter((c) => c.subSequenceId === seq.id);
                                   return (
                                     <WorkCenterDropZone key={seq.id} id={`seq-${seq.id}`} className="border-t-0">
-                                      <div className="border-t border-dashed border-neutral-100 px-3 pl-6 py-1 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-                                        Sub-sequence <span className="font-mono tabular-nums">{seq.sequenceNumber}</span>
-                                        {seq.description ? ` — ${seq.description}` : ''}
+                                      <div className="flex items-center justify-between border-t border-dashed border-neutral-100 px-3 pl-6 py-1 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+                                        <span>
+                                          Sub-sequence <span className="font-mono tabular-nums">{seq.sequenceNumber}</span>
+                                          {seq.description ? ` — ${seq.description}` : ''}
+                                        </span>
+                                        <button onClick={() => removeSubSequence.mutate(seq.id)} aria-label="Remove sub-sequence" title="Remove sub-sequence">
+                                          <Trash2 className="h-3 w-3 shrink-0 text-neutral-400 hover:text-danger" />
+                                        </button>
                                       </div>
                                       {seqComponents.map((c) => (
                                         <ComponentRow key={c.id} c={c} />
@@ -821,7 +833,7 @@ export function EbomBuilder() {
                         </div>
 
                     <p className="mt-2 text-xs text-neutral-400">
-                      Note: Acumatica renumbers sub-sequences automatically when this MBOM is converted to a production order — the numbers shown here (10, 20, 30…) are this bridge's
+                      Note: Acumatica renumbers sub-sequences automatically when this MBOM is converted to a production order — the numbers shown here (1, 2, 3…) are this bridge's
                       own working numbers.
                     </p>
                   </DndContext>
@@ -833,6 +845,22 @@ export function EbomBuilder() {
           </div>
         </>
       )}
+
+      <ConfirmDialog
+        open={Boolean(workCenterPendingDelete)}
+        onOpenChange={(open) => !open && setWorkCenterPendingDelete(null)}
+        title={`Delete "${workCenterPendingDelete?.name}"?`}
+        description={
+          workCenterPendingDelete && workCenterPendingDelete.componentCount > 0
+            ? `${workCenterPendingDelete.componentCount} part${workCenterPendingDelete.componentCount === 1 ? '' : 's'} currently assigned here will move back to Unassigned Parts, and its sub-sequences will be removed. This cannot be undone.`
+            : 'This work center has no parts assigned. This cannot be undone.'
+        }
+        pending={deleteWorkCenter.isPending}
+        onConfirm={() => {
+          if (!workCenterPendingDelete) return;
+          deleteWorkCenter.mutate(workCenterPendingDelete.id, { onSuccess: () => setWorkCenterPendingDelete(null) });
+        }}
+      />
     </div>
   );
 }

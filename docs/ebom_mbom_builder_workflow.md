@@ -143,13 +143,16 @@ after the real ones.
 **Sub-sequence numbers are always auto-assigned, never manually chosen.** A part landing on a work
 center — whether by a single drag onto the work center's general area, or a multi-select bulk move —
 always gets grouped into a fresh sub-sequence rather than sitting in an "Unsequenced" bucket. Numbers
-increment by 10 (10, 20, 30…), matching real Acumatica's own routing-operation numbering convention
-rather than a plain +1 counter:
+increment by 1 (1, 2, 3…), not by 10s like real Acumatica routing — that convention was tried first
+(matching Acumatica's own auto-numbering), but the Serva team found it unintuitive once gaps opened
+up from deleting sub-sequences (e.g. jumping straight from 10 to 40); plain 1-2-3 counting is easier
+to scan at a glance, and it's purely cosmetic anyway since Acumatica renumbers on its own regardless
+(see the note below):
 
 ```ts
 async function addSubSequence(db, workCenterId, description) {
   const existing = await listSubSequences(db, workCenterId);
-  const nextSeq = existing.length === 0 ? 10 : Math.max(...existing.map((s) => s.sequenceNumber)) + 10;
+  const nextSeq = existing.length === 0 ? 1 : Math.max(...existing.map((s) => s.sequenceNumber)) + 1;
   const [row] = await db.insert(mbomSubSequences).values({ workCenterId, sequenceNumber: nextSeq, description: description ?? null }).returning();
   return row;
 }

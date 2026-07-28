@@ -229,11 +229,14 @@ export async function listSubSequences(db: Database, workCenterId: number) {
   return db.select().from(mbomSubSequences).where(eq(mbomSubSequences.workCenterId, workCenterId)).orderBy(mbomSubSequences.sequenceNumber);
 }
 
-// Sequential numeric IDs (10, 11, 12...) under one work center — Acumatica has no native
-// subsequence field and auto-renumbers on production-order conversion (surfaced as a UI note).
+// Plain sequential numbers (1, 2, 3...) under one work center. Acumatica itself auto-numbers by
+// 10s (10, 20, 30...) on its own routing, but the Serva team found that convention unintuitive here
+// once gaps opened up from deletions — simple 1-2-3 counting is easier to scan at a glance, and
+// Acumatica has no native subsequence field anyway, auto-renumbering on production-order conversion
+// regardless of what we show here (surfaced as a UI note).
 export async function addSubSequence(db: Database, workCenterId: number, description: string | undefined) {
   const existing = await listSubSequences(db, workCenterId);
-  const nextSeq = existing.length === 0 ? 10 : Math.max(...existing.map((s) => s.sequenceNumber)) + 10;
+  const nextSeq = existing.length === 0 ? 1 : Math.max(...existing.map((s) => s.sequenceNumber)) + 1;
   const [row] = await db.insert(mbomSubSequences).values({ workCenterId, sequenceNumber: nextSeq, description: description ?? null }).returning();
   return row;
 }
