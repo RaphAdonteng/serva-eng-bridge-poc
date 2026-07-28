@@ -38,7 +38,7 @@ function findNode(node: TreeNodeData, partNumber: string): TreeNodeData | null {
   return null;
 }
 
-const ROW_GRID = 'grid grid-cols-[1fr_64px_160px_36px] items-center gap-x-3';
+const ROW_GRID = 'grid grid-cols-[1fr_48px_48px_28px] items-center gap-x-4';
 const EBOM_ROW_GRID = 'grid grid-cols-[140px_1fr_80px] items-center gap-x-3';
 
 function DraggablePart({
@@ -125,8 +125,6 @@ function WorkCenterDropZone({ id, children, className }: { id: string; children:
   );
 }
 
-const STORAGE_KEY = 'serva-bridge-ebom-builder';
-
 interface StoredSelection {
   branch: string;
   rootPartNumber: string;
@@ -134,16 +132,15 @@ interface StoredSelection {
   view: 'ebom' | 'mbom';
 }
 
-// Remembers which EBOM/branch/node/tab was open so switching to another page and back doesn't drop
-// the user back at the empty state — work-center/assignment data itself is already persisted
-// server-side, this is just restoring where they were looking.
+// Remembers which EBOM/branch/node/tab was open so switching to another page and back within the
+// same app session doesn't drop the user back at the empty state — work-center/assignment data
+// itself is already persisted server-side, this is just restoring where they were looking.
+// Deliberately an in-memory module-level variable, not localStorage: it should survive SPA
+// navigation (this module stays loaded) but reset on a hard refresh, same as any other in-app state.
+let inMemorySelection: StoredSelection | null = null;
+
 function loadStoredSelection(): StoredSelection | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as StoredSelection) : null;
-  } catch {
-    return null;
-  }
+  return inMemorySelection;
 }
 
 function Legend() {
@@ -191,8 +188,7 @@ export function EbomBuilder() {
   }, [tree.data, selectedPartNumber]);
 
   useEffect(() => {
-    const selection: StoredSelection = { branch, rootPartNumber, selectedPartNumber, view };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(selection));
+    inMemorySelection = { branch, rootPartNumber, selectedPartNumber, view };
   }, [branch, rootPartNumber, selectedPartNumber, view]);
 
   // Every M-BOM is branch/location-specific (one E-BOM, many branch M-BOMs — Jul 24 stakeholder
@@ -470,8 +466,8 @@ export function EbomBuilder() {
                     )}
 
                     {view === 'mbom' && branch && selectedNode.children.length > 0 && (
-                      <div className="mt-4 rounded-t-xl border border-b-0 border-neutral-100 dark:border-neutral-800">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 px-3 py-2 dark:border-neutral-800">
+                      <div className="mt-4 divide-y divide-neutral-100 rounded-xl border border-neutral-100 dark:divide-neutral-800 dark:border-neutral-800">
+                        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                           <span className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">M-BOM — Branch: {branchName}</span>
                           <div className="flex items-center gap-2">
                             <select
@@ -508,7 +504,7 @@ export function EbomBuilder() {
                         </div>
 
                         {selectedNode.mbomSyncStatus === 'missing' && (
-                          <div className="flex flex-wrap items-center gap-2 border-b border-danger-bg bg-danger-bg p-3 text-sm text-danger">
+                          <div className="flex flex-wrap items-center gap-2 bg-danger-bg p-3 text-sm text-danger">
                             <Ban className="h-4 w-4 shrink-0" />
                             <span>This item exists in Acumatica but has no M-BOM there yet.</span>
                             <Button
@@ -525,7 +521,7 @@ export function EbomBuilder() {
                         )}
 
                         {selectedNode.mbomSyncStatus === 'out_of_sync' && (
-                          <div className="flex flex-wrap items-center gap-2 border-b border-warning-bg bg-warning-bg p-3 text-sm text-warning">
+                          <div className="flex flex-wrap items-center gap-2 bg-warning-bg p-3 text-sm text-warning">
                             <AlertTriangle className="h-4 w-4 shrink-0" />
                             <span>Revision mismatch — this M-BOM is out of sync with Acumatica.</span>
                             <Button size="sm" variant="outline" disabled={createAcumaticaMbom.isPending} onClick={() => pushMbomToAcumatica('updated')}>
@@ -535,7 +531,7 @@ export function EbomBuilder() {
                         )}
 
                         {selectedNode.mbomSyncStatus === 'in_sync' && pushStatus.data?.hasLocalChangesSincePush && !draftDismissed && (
-                          <div className="flex flex-wrap items-center gap-2 border-b border-info-bg bg-info-bg p-3 text-sm text-info">
+                          <div className="flex flex-wrap items-center gap-2 bg-info-bg p-3 text-sm text-info">
                             <AlertTriangle className="h-4 w-4 shrink-0" />
                             <span>Work centers or sequences have changed locally since this was last pushed to Acumatica.</span>
                             <Button size="sm" variant="outline" disabled={createAcumaticaMbom.isPending} onClick={() => pushMbomToAcumatica('updated')}>
@@ -546,13 +542,6 @@ export function EbomBuilder() {
                             </Button>
                           </div>
                         )}
-
-                        <div className={cn(ROW_GRID, 'border-b-0 bg-neutral-50 px-3 py-1.5 text-[11px] font-medium uppercase text-neutral-400 dark:bg-neutral-800/40')}>
-                          <span>Component</span>
-                          <span>Qty</span>
-                          <span>UoM</span>
-                          <span />
-                        </div>
                       </div>
                     )}
                   </div>
@@ -594,7 +583,15 @@ export function EbomBuilder() {
                       </div>
                     ) : (
                       <DndContext onDragEnd={handleDragEnd}>
-                        <div className="rounded-b-xl border-x border-b border-neutral-100 dark:border-neutral-800">
+                        <div className="mt-4 grid grid-cols-[1.3fr_1fr] gap-4">
+                        <div className="rounded-xl border border-neutral-100 dark:border-neutral-800">
+                          <div className="border-b border-neutral-100 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wide text-neutral-400 dark:border-neutral-800">Work Centers</div>
+                          <div className={cn(ROW_GRID, 'border-b border-neutral-100 bg-neutral-50 px-3 py-1 text-[11px] font-medium uppercase text-neutral-400 dark:border-neutral-800 dark:bg-neutral-800/40')}>
+                            <span>Component</span>
+                            <span>Qty</span>
+                            <span>UoM</span>
+                            <span />
+                          </div>
                           {visibleWorkCenters.map((wc) => {
                         const unsequenced = wc.components.filter((c) => c.subSequenceId == null);
                         const expanded = expandedWorkCenterIds?.has(wc.id) ?? false;
@@ -665,8 +662,16 @@ export function EbomBuilder() {
                           </Button>
                         </div>
                       )}
+                        </div>
 
-                      <div className="border-t border-neutral-100 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wide text-neutral-400 dark:border-neutral-800">Unassigned Parts</div>
+                        <div className="rounded-xl border border-neutral-100 dark:border-neutral-800">
+                          <div className="border-b border-neutral-100 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wide text-neutral-400 dark:border-neutral-800">Unassigned Parts</div>
+                          <div className={cn(ROW_GRID, 'border-b border-neutral-100 bg-neutral-50 px-3 py-1 text-[11px] font-medium uppercase text-neutral-400 dark:border-neutral-800 dark:bg-neutral-800/40')}>
+                            <span>Component</span>
+                            <span>Qty</span>
+                            <span>UoM</span>
+                            <span />
+                          </div>
                       {visibleUnassigned.map((p) => (
                         <DraggablePart
                           key={p.componentPartNumber}
@@ -689,7 +694,7 @@ export function EbomBuilder() {
                       )}
 
                       {selectedUnassigned.size > 0 && (
-                        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 rounded-b-2xl border-t border-primary-100 bg-primary-50 px-3 py-2 text-xs dark:border-primary-900/40 dark:bg-neutral-800">
+                        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 rounded-b-xl border-t border-primary-100 bg-primary-50 px-3 py-2 text-xs dark:border-primary-900/40 dark:bg-neutral-800">
                           <span className="font-medium text-neutral-700 dark:text-neutral-200">{selectedUnassigned.size} selected</span>
                           <select
                             value={moveTargetWorkCenterId}
@@ -714,7 +719,8 @@ export function EbomBuilder() {
                           </button>
                         </div>
                       )}
-                    </div>
+                        </div>
+                        </div>
 
                     <p className="mt-2 text-xs text-neutral-400">
                       Note: Acumatica renumbers sub-sequences automatically when this MBOM is converted to a production order — the numbers shown here (10, 11, 12…) are this bridge's
