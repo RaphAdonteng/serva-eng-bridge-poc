@@ -241,26 +241,50 @@ export interface MbomImportError {
   message: string;
 }
 
+export interface MbomNewItem {
+  partNumber: string;
+  description: string | null;
+}
+
+export interface MbomNewEbomLine {
+  parentPartNumber: string;
+  componentPartNumber: string;
+  quantityPer: number;
+  uom: string | null;
+}
+
 export interface MbomImportPreview {
+  rootPartNumber: string;
+  isNewRoot: boolean;
   totalRows: number;
   changedCount: number;
   unchangedCount: number;
+  newItems: MbomNewItem[];
+  newEbomLines: MbomNewEbomLine[];
   newWorkCenters: { code: string; name: string }[];
   newSubSequences: { workCenterCode: string; sequenceNumber: number }[];
   errors: MbomImportError[];
   readOnlyEdits: MbomImportError[];
+  assignmentsIgnored: boolean;
   sample: { parentPartNumber: string; componentPartNumber: string; before: string; after: string }[];
 }
 
+// No rootPartNumber — the uploaded file is the source of truth for what it's importing (its Level-1
+// rows' shared Parent value). branch is optional: pass '' / omit when nothing is selected yet, since
+// EBOM structure alone doesn't need one; only the MBOM work-center assignment part does.
 export function usePreviewMbomImport() {
   return useMutation({
-    mutationFn: ({ rootPartNumber, branch, file }: { rootPartNumber: string; branch: string; file: File }) =>
-      uploadMbomFile<MbomImportPreview>(`/ebom-builder/mbom-import/${encodeURIComponent(rootPartNumber)}/preview?branch=${encodeURIComponent(branch)}`, file),
+    mutationFn: ({ branch, file }: { branch?: string; file: File }) =>
+      uploadMbomFile<MbomImportPreview>(`/ebom-builder/mbom-import/preview${branch ? `?branch=${encodeURIComponent(branch)}` : ''}`, file),
   });
 }
 
 export interface MbomImportResult {
+  rootPartNumber: string;
+  isNewRoot: boolean;
   appliedCount: number;
+  newItemsCreated: number;
+  newEbomLinesCreated: number;
   newWorkCentersCreated: number;
   newSubSequencesCreated: number;
 }
@@ -268,8 +292,8 @@ export interface MbomImportResult {
 export function useApplyMbomImport() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ rootPartNumber, branch, file }: { rootPartNumber: string; branch: string; file: File }) =>
-      uploadMbomFile<MbomImportResult>(`/ebom-builder/mbom-import/${encodeURIComponent(rootPartNumber)}?branch=${encodeURIComponent(branch)}`, file),
+    mutationFn: ({ branch, file }: { branch?: string; file: File }) =>
+      uploadMbomFile<MbomImportResult>(`/ebom-builder/mbom-import${branch ? `?branch=${encodeURIComponent(branch)}` : ''}`, file),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ebom-builder'] });
     },

@@ -8,7 +8,7 @@
 import ExcelJS from 'exceljs';
 import { eq, and, inArray } from 'drizzle-orm';
 import type { Database } from '../db/client.js';
-import { bomLinesCurrent, itemsCurrent, mbomComponentAssignments, mbomSubSequences } from '../db/schema.js';
+import { bomLinesCurrent, itemsCurrent, importBatches, mbomComponentAssignments, mbomSubSequences } from '../db/schema.js';
 import {
   getEbomTree,
   listWorkCenters,
@@ -181,16 +181,24 @@ export async function buildMbomWorkbook(db: Database, rootPartNumber: string, br
 
 export interface MbomImportRow {
   rowNumber: number;
+  // Level column — used only to derive the file's root (every Level-1 row shares one Parent value);
+  // never otherwise trusted (a hand-edited Level column can't corrupt anything else).
+  depth: number;
   parentPartNumber: string;
+  // Read only to name a brand-new parent item (planMbomImport) — ignored for a parent that already
+  // exists, same as componentDescription below.
+  parentDescription: string | null;
   componentPartNumber: string;
+  componentDescription: string | null;
   workCenterCode: string | null;
   workCenterName: string | null;
   sequenceNumber: number | null;
   subSequenceDescription: string | null;
   isOutsideProcess: boolean;
-  // Read for the "you edited a read-only column" nudge only (planMbomImport) — never applied. Qty/
-  // UoM always come fresh from the EBOM, exactly like the live drag-and-drop UI enforces (a Jul 27
-  // call constraint: "changes to material or quantity must happen at the production order stage").
+  // Read for the "you edited a read-only column" nudge (an already-existing edge) or as the
+  // required initial value (a brand-new edge) — see planMbomImport. Qty/UoM on an *existing* edge
+  // always come fresh from the EBOM, exactly like the live drag-and-drop UI enforces (a Jul 27 call
+  // constraint: "changes to material or quantity must happen at the production order stage").
   quantityPer: number | null;
   uom: string | null;
 }
@@ -217,6 +225,10 @@ export async function parseMbomWorkbook(buffer: Buffer): Promise<MbomImportRow[]
     const componentPartNumber = str(cell('componentPartNumber'));
     if (!parentPartNumber || !componentPartNumber) return; // fully blank row
 
+    const depthRaw = cell('depth');
+    const depth = depthRaw === null || depthRaw === undefined || depthRaw === '' ? 0 : Number(depthRaw);
+    const parentDescription = str(cell('parentDescription')) || null;
+    const componentDescription = str(cell('componentDescription')) || null;
     const workCenterCode = str(cell('workCenterCode')) || null;
     const workCenterName = str(cell('workCenterName')) || null;
     const seqRaw = cell('sequenceNumber');
@@ -227,7 +239,21 @@ export async function parseMbomWorkbook(buffer: Buffer): Promise<MbomImportRow[]
     const quantityPer = qtyRaw === null || qtyRaw === undefined || qtyRaw === '' ? null : Number(qtyRaw);
     const uom = str(cell('uom')) || null;
 
-    rows.push({ rowNumber, parentPartNumber, componentPartNumber, workCenterCode, workCenterName, sequenceNumber, subSequenceDescription, isOutsideProcess, quantityPer, uom });
+    rows.push({
+      rowNumber,
+      depth,
+      parentPartNumber,
+      parentDescription,
+      componentPartNumber,
+      componentDescription,
+      workCenterCode,
+      workCenterName,
+      sequenceNumber,
+      subSequenceDescription,
+      isOutsideProcess,
+      quantityPer,
+      uom,
+    });
   });
   return rows;
 }
@@ -240,28 +266,145 @@ export interface MbomImportError {
 }
 
 interface MbomImportPlanRow extends MbomImportRow {
-  changed: boolean;
+  isNewEdge: boolean;
+  assignmentChanged: boolean;
+  changed: boolean; // isNewEdge || assignmentChanged — "this row requires some write"
   before: string;
   after: string;
 }
 
+export interface MbomNewItem {
+  partNumber: string;
+  description: string | null;
+}
+
+export interface MbomNewEbomLine {
+  parentPartNumber: string;
+  componentPartNumber: string;
+  quantityPer: number;
+  uom: string | null;
+}
+
 interface MbomImportPlan {
+  rootPartNumber: string;
+  isNewRoot: boolean;
   errors: MbomImportError[];
   planRows: MbomImportPlanRow[]; // valid rows only, in file order
+  newItems: MbomNewItem[];
+  newEbomLines: MbomNewEbomLine[];
   newWorkCenters: { code: string; name: string }[];
   newSubSequences: { workCenterCode: string; sequenceNumber: number }[];
   readOnlyEdits: MbomImportError[]; // informational only — never blocks, never applied
+  assignmentsIgnored: boolean; // true if work-center columns were filled in but no branch was given
+}
+
+// Every Level-1 row shares one Parent value in a valid export — that's the file's root. This is the
+// only place "Level" is ever trusted; it lets a brand-new product be imported without the server
+// already knowing its root part number up front.
+function deriveRootPartNumber(rows: MbomImportRow[]): string {
+  const level1Parents = new Set(rows.filter((r) => r.depth === 1).map((r) => r.parentPartNumber));
+  if (level1Parents.size === 0) {
+    throw new Error('Could not determine a root product: no row has Level = 1. Was the "Level" column edited or removed?');
+  }
+  if (level1Parents.size > 1) {
+    throw new Error(`Could not determine a single root product: Level-1 rows have different Parent values (${[...level1Parents].join(', ')}).`);
+  }
+  return [...level1Parents][0];
+}
+
+interface CurrentEdgeState {
+  quantityPer: number;
+  uom: string | null;
+  workCenterCode: string | null;
+  sequenceNumber: number | null;
+  isOutsideProcess: boolean;
+}
+
+// Looks up exactly the (parent, component) pairs the file mentions, rather than walking the tree
+// from a known root (getMbomExportRows) — this is what lets a pair that doesn't exist yet (a new
+// product, or a new part under an existing one) come back as "not found" instead of throwing. Batched
+// by distinct parent part numbers rather than one query per row (a 1000-row BOM has maybe 50-100
+// distinct parents). Work-center/assignment lookups are skipped entirely when no branch is given —
+// that data is branch-scoped and irrelevant to a structure-only import.
+async function getCurrentStateForKeys(
+  db: Database,
+  keys: { parentPartNumber: string; componentPartNumber: string }[],
+  branch: string | null,
+): Promise<Map<string, CurrentEdgeState>> {
+  const parents = [...new Set(keys.map((k) => k.parentPartNumber))];
+  const lines = parents.length ? await db.select().from(bomLinesCurrent).where(inArray(bomLinesCurrent.parentPartNumber, parents)) : [];
+  const lineByKey = new Map(lines.map((l) => [`${l.parentPartNumber}::${l.componentPartNumber}`, l]));
+
+  let assignmentByKey = new Map<string, typeof mbomComponentAssignments.$inferSelect>();
+  let workCenterById = new Map<number, { code: string | null }>();
+  let subSeqById = new Map<number, typeof mbomSubSequences.$inferSelect>();
+  if (branch) {
+    const assignments = parents.length
+      ? await db
+          .select()
+          .from(mbomComponentAssignments)
+          .where(and(inArray(mbomComponentAssignments.parentPartNumber, parents), eq(mbomComponentAssignments.branch, branch)))
+      : [];
+    assignmentByKey = new Map(assignments.map((a) => [`${a.parentPartNumber}::${a.componentPartNumber}`, a]));
+    workCenterById = new Map((await listWorkCenters(db, branch)).map((wc) => [wc.id, { code: wc.code }]));
+    const subSeqIds = [...new Set(assignments.map((a) => a.subSequenceId).filter((id): id is number => id != null))];
+    const subSeqs = subSeqIds.length ? await db.select().from(mbomSubSequences).where(inArray(mbomSubSequences.id, subSeqIds)) : [];
+    subSeqById = new Map(subSeqs.map((s) => [s.id, s]));
+  }
+
+  const result = new Map<string, CurrentEdgeState>();
+  for (const { parentPartNumber, componentPartNumber } of keys) {
+    const key = `${parentPartNumber}::${componentPartNumber}`;
+    const line = lineByKey.get(key);
+    if (!line) continue; // absent from the map => caller treats this as a brand-new edge
+    const a = assignmentByKey.get(key);
+    const wc = a?.workCenterId != null ? workCenterById.get(a.workCenterId) : undefined;
+    const subSeq = a?.subSequenceId != null ? subSeqById.get(a.subSequenceId) : undefined;
+    result.set(key, {
+      quantityPer: Number(line.quantityPer),
+      uom: line.uom,
+      workCenterCode: wc?.code ?? null,
+      sequenceNumber: subSeq?.sequenceNumber ?? null,
+      isOutsideProcess: a?.isOutsideProcess ?? false,
+    });
+  }
+  return result;
 }
 
 // Shared by preview and apply so both enforce exactly the same rules — apply always re-derives this
 // itself from the freshly re-parsed file rather than trusting anything the client held onto from an
 // earlier preview call (same "never trust client state for a commit" precedent as
 // trackA.recordDecision's Approve path re-validating regardless of what the UI already checked).
-async function planMbomImport(db: Database, rootPartNumber: string, branch: string, rows: MbomImportRow[]): Promise<MbomImportPlan> {
-  const currentRows = await getMbomExportRows(db, rootPartNumber, branch);
-  const currentByKey = new Map(currentRows.map((r) => [`${r.parentPartNumber}::${r.componentPartNumber}`, r]));
+//
+// branch is optional: EBOM structure (items_current/bom_lines_current) has no branch column at all,
+// only the MBOM work-center assignment does. With no branch, every row's Work Center/Sub-Sequence
+// columns are ignored outright (assignmentsIgnored is set) and only structure (new items/edges) is
+// planned — this is what lets "Import from Excel" stay enabled with nothing loaded and no branch
+// picked.
+async function planMbomImport(db: Database, branch: string | null, rows: MbomImportRow[]): Promise<MbomImportPlan> {
+  const rootPartNumber = deriveRootPartNumber(rows);
 
-  const existingWorkCenters = await listWorkCenters(db, branch);
+  const allPartNumbers = new Set<string>();
+  for (const row of rows) {
+    allPartNumbers.add(row.parentPartNumber);
+    allPartNumbers.add(row.componentPartNumber);
+  }
+  const existingItems = allPartNumbers.size
+    ? await db
+        .select({ partNumber: itemsCurrent.partNumber })
+        .from(itemsCurrent)
+        .where(inArray(itemsCurrent.partNumber, [...allPartNumbers]))
+    : [];
+  const existingItemSet = new Set(existingItems.map((i) => i.partNumber));
+  const isNewRoot = !existingItemSet.has(rootPartNumber);
+
+  const currentByKey = await getCurrentStateForKeys(
+    db,
+    rows.map((r) => ({ parentPartNumber: r.parentPartNumber, componentPartNumber: r.componentPartNumber })),
+    branch,
+  );
+
+  const existingWorkCenters = branch ? await listWorkCenters(db, branch) : [];
   const existingCodeSet = new Set(existingWorkCenters.filter((wc) => wc.code).map((wc) => wc.code as string));
   const existingSubSeqPairs = new Set<string>();
   for (const wc of existingWorkCenters) {
@@ -275,6 +418,9 @@ async function planMbomImport(db: Database, rootPartNumber: string, branch: stri
   const seenKeys = new Set<string>();
   const newWorkCenters = new Map<string, string>();
   const newSubSequences = new Set<string>();
+  const newItems = new Map<string, string | null>();
+  const newEbomLines: MbomNewEbomLine[] = [];
+  let assignmentsIgnored = false;
 
   const label = (workCenterCode: string | null, sequenceNumber: number | null) =>
     workCenterCode ? `${workCenterCode}${sequenceNumber != null ? ` / seq ${sequenceNumber}` : ''}` : 'Unassigned';
@@ -283,134 +429,220 @@ async function planMbomImport(db: Database, rootPartNumber: string, branch: stri
     const key = `${row.parentPartNumber}::${row.componentPartNumber}`;
     const err = (message: string) => errors.push({ row: row.rowNumber, parentPartNumber: row.parentPartNumber, componentPartNumber: row.componentPartNumber, message });
 
-    const current = currentByKey.get(key);
-    if (!current) {
-      err('This component is not part of the current EBOM tree for this parent/branch.');
-      continue;
-    }
     if (seenKeys.has(key)) {
       err('Duplicate row for this parent/component pair.');
       continue;
     }
-    if (row.sequenceNumber != null && !row.workCenterCode) {
-      err('Sub-Sequence # is set but Work Center Code is blank.');
-      continue;
-    }
-    if (row.sequenceNumber != null && (!Number.isInteger(row.sequenceNumber) || row.sequenceNumber <= 0)) {
-      err('Sub-Sequence # must be a positive whole number.');
-      continue;
-    }
     seenKeys.add(key);
 
-    // Qty/UoM are always re-synced fresh from the EBOM and never applied from the sheet (matches
-    // the live drag-and-drop UI's own constraint) — but silently ignoring an edited cell with no
-    // feedback reads as a bug ("I changed it, why did nothing happen?"), so flag it instead.
-    const qtyEdited = row.quantityPer != null && Math.abs(row.quantityPer - current.quantityPer) > 1e-9;
-    const uomEdited = row.uom != null && row.uom !== (current.uom ?? '');
-    if (qtyEdited || uomEdited) {
-      const parts = [qtyEdited ? `Qty ${row.quantityPer} → actual ${current.quantityPer}` : null, uomEdited ? `UoM "${row.uom}" → actual "${current.uom ?? ''}"` : null].filter(Boolean);
-      readOnlyEdits.push({
-        row: row.rowNumber,
-        parentPartNumber: row.parentPartNumber,
-        componentPartNumber: row.componentPartNumber,
-        message: `Qty/UoM are read-only and always come from the EBOM — this edit will be ignored (${parts.join(', ')}).`,
-      });
+    const current = currentByKey.get(key);
+    const isNewEdge = !current;
+
+    if (isNewEdge) {
+      if (row.quantityPer == null || !(row.quantityPer > 0)) {
+        err('Qty is required (and must be a positive number) to create a new EBOM line for a part number not yet in the system.');
+        continue;
+      }
+    } else {
+      // Qty/UoM on an existing edge are always re-synced fresh from the EBOM and never applied from
+      // the sheet (matches the live drag-and-drop UI's own constraint) — but silently ignoring an
+      // edited cell with no feedback reads as a bug ("I changed it, why did nothing happen?").
+      const qtyEdited = row.quantityPer != null && Math.abs(row.quantityPer - current.quantityPer) > 1e-9;
+      const uomEdited = row.uom != null && row.uom !== (current.uom ?? '');
+      if (qtyEdited || uomEdited) {
+        const parts = [qtyEdited ? `Qty ${row.quantityPer} → actual ${current.quantityPer}` : null, uomEdited ? `UoM "${row.uom}" → actual "${current.uom ?? ''}"` : null].filter(Boolean);
+        readOnlyEdits.push({
+          row: row.rowNumber,
+          parentPartNumber: row.parentPartNumber,
+          componentPartNumber: row.componentPartNumber,
+          message: `Qty/UoM are read-only and always come from the EBOM — this edit will be ignored (${parts.join(', ')}).`,
+        });
+      }
     }
 
-    if (row.workCenterCode && !existingCodeSet.has(row.workCenterCode)) {
-      newWorkCenters.set(row.workCenterCode, row.workCenterName || row.workCenterCode);
-    }
-    if (row.workCenterCode && row.sequenceNumber != null && !existingSubSeqPairs.has(`${row.workCenterCode}::${row.sequenceNumber}`)) {
-      newSubSequences.add(`${row.workCenterCode}::${row.sequenceNumber}`);
+    if (branch) {
+      if (row.sequenceNumber != null && !row.workCenterCode) {
+        err('Sub-Sequence # is set but Work Center Code is blank.');
+        continue;
+      }
+      if (row.sequenceNumber != null && (!Number.isInteger(row.sequenceNumber) || row.sequenceNumber <= 0)) {
+        err('Sub-Sequence # must be a positive whole number.');
+        continue;
+      }
+      if (row.workCenterCode && !existingCodeSet.has(row.workCenterCode)) {
+        newWorkCenters.set(row.workCenterCode, row.workCenterName || row.workCenterCode);
+      }
+      if (row.workCenterCode && row.sequenceNumber != null && !existingSubSeqPairs.has(`${row.workCenterCode}::${row.sequenceNumber}`)) {
+        newSubSequences.add(`${row.workCenterCode}::${row.sequenceNumber}`);
+      }
+    } else if (row.workCenterCode) {
+      assignmentsIgnored = true;
     }
 
-    const before = label(current.workCenterCode, current.sequenceNumber);
-    const after = label(row.workCenterCode, row.sequenceNumber);
-    const changed = before !== after || Boolean(current.isOutsideProcess) !== row.isOutsideProcess;
-    planRows.push({ ...row, changed, before, after });
+    const before = isNewEdge ? '(new)' : label(current.workCenterCode, current.sequenceNumber);
+    const after = !branch ? (isNewEdge ? 'New part — no branch selected' : before) : label(row.workCenterCode, row.sequenceNumber);
+    const assignmentChanged = branch
+      ? isNewEdge
+        ? Boolean(row.workCenterCode)
+        : before !== after || Boolean(current!.isOutsideProcess) !== row.isOutsideProcess
+      : false;
+    const changed = isNewEdge || assignmentChanged;
+
+    planRows.push({ ...row, isNewEdge, assignmentChanged, changed, before, after });
+
+    if (isNewEdge) {
+      newEbomLines.push({ parentPartNumber: row.parentPartNumber, componentPartNumber: row.componentPartNumber, quantityPer: row.quantityPer as number, uom: row.uom });
+      if (!existingItemSet.has(row.parentPartNumber) && !newItems.has(row.parentPartNumber)) newItems.set(row.parentPartNumber, row.parentDescription);
+      if (!existingItemSet.has(row.componentPartNumber) && !newItems.has(row.componentPartNumber)) newItems.set(row.componentPartNumber, row.componentDescription);
+    }
   }
 
   return {
+    rootPartNumber,
+    isNewRoot,
     errors,
     planRows,
+    newItems: [...newItems.entries()].map(([partNumber, description]) => ({ partNumber, description })),
+    newEbomLines,
     newWorkCenters: [...newWorkCenters.entries()].map(([code, name]) => ({ code, name })),
     newSubSequences: [...newSubSequences].map((k) => {
       const [workCenterCode, seq] = k.split('::');
       return { workCenterCode, sequenceNumber: Number(seq) };
     }),
     readOnlyEdits,
+    assignmentsIgnored,
   };
 }
 
 export interface MbomImportPreview {
+  rootPartNumber: string;
+  isNewRoot: boolean;
   totalRows: number;
   changedCount: number;
   unchangedCount: number;
+  newItems: MbomNewItem[];
+  newEbomLines: MbomNewEbomLine[];
   newWorkCenters: { code: string; name: string }[];
   newSubSequences: { workCenterCode: string; sequenceNumber: number }[];
   errors: MbomImportError[];
   readOnlyEdits: MbomImportError[];
+  assignmentsIgnored: boolean;
   sample: { parentPartNumber: string; componentPartNumber: string; before: string; after: string }[];
 }
 
-export async function previewMbomImport(db: Database, rootPartNumber: string, branch: string, rows: MbomImportRow[]): Promise<MbomImportPreview> {
-  const plan = await planMbomImport(db, rootPartNumber, branch, rows);
+export async function previewMbomImport(db: Database, branch: string | null, rows: MbomImportRow[]): Promise<MbomImportPreview> {
+  const plan = await planMbomImport(db, branch, rows);
   const changed = plan.planRows.filter((r) => r.changed);
   return {
+    rootPartNumber: plan.rootPartNumber,
+    isNewRoot: plan.isNewRoot,
     totalRows: rows.length,
     changedCount: changed.length,
     unchangedCount: plan.planRows.length - changed.length,
+    newItems: plan.newItems,
+    newEbomLines: plan.newEbomLines,
     newWorkCenters: plan.newWorkCenters,
     newSubSequences: plan.newSubSequences,
     errors: plan.errors,
     readOnlyEdits: plan.readOnlyEdits,
+    assignmentsIgnored: plan.assignmentsIgnored,
     sample: changed.slice(0, 25).map((r) => ({ parentPartNumber: r.parentPartNumber, componentPartNumber: r.componentPartNumber, before: r.before, after: r.after })),
   };
 }
 
 export interface MbomImportResult {
+  rootPartNumber: string;
+  isNewRoot: boolean;
   appliedCount: number;
+  newItemsCreated: number;
+  newEbomLinesCreated: number;
   newWorkCentersCreated: number;
   newSubSequencesCreated: number;
 }
 
-export async function applyMbomImport(db: Database, rootPartNumber: string, branch: string, rows: MbomImportRow[], actor: string): Promise<MbomImportResult> {
-  const plan = await planMbomImport(db, rootPartNumber, branch, rows);
+export async function applyMbomImport(db: Database, branch: string | null, rows: MbomImportRow[], actor: string): Promise<MbomImportResult> {
+  const plan = await planMbomImport(db, branch, rows);
   if (plan.errors.length > 0) {
     throw new Error(`Cannot apply: ${plan.errors.length} row(s) have errors. Fix and re-upload.`);
   }
 
   const changedRows = plan.planRows.filter((r) => r.changed);
+  const assignmentRows = plan.planRows.filter((r) => r.assignmentChanged);
 
   await db.transaction(async (tx) => {
-    const workCenterByCode = new Map((await listWorkCenters(tx, branch)).filter((wc) => wc.code).map((wc) => [wc.code as string, wc]));
+    // New EBOM structure (items + edges) is branch-independent — created regardless of whether a
+    // branch was picked, mirroring how items_current/bom_lines_current have no branch column at all.
+    if (plan.newItems.length > 0 || plan.newEbomLines.length > 0) {
+      const batchId = `EXCEL-IMPORT-${Date.now()}`;
+      await tx
+        .insert(importBatches)
+        .values({ batchId, sourceExtractId: 'EXCEL_IMPORT', sourceDate: new Date().toISOString().slice(0, 10), status: 'COMPLETE', ingestedBy: actor })
+        .onConflictDoNothing();
 
-    for (const { code, name } of plan.newWorkCenters) {
-      const created = await createWorkCenter(tx, branch, name, actor, code, 'pending_review');
-      workCenterByCode.set(code, created);
+      for (const { partNumber, description } of plan.newItems) {
+        await tx
+          .insert(itemsCurrent)
+          .values({ partNumber, latestBatchId: batchId, normalizedKeyHash: `excel-import-${partNumber}`, description1: description, firstSeenBatchId: batchId, lastSeenBatchId: batchId })
+          .onConflictDoNothing();
+      }
+      for (const line of plan.newEbomLines) {
+        await tx
+          .insert(bomLinesCurrent)
+          .values({
+            parentPartNumber: line.parentPartNumber,
+            componentPartNumber: line.componentPartNumber,
+            bomSequence: `EXCEL-${line.parentPartNumber}-${line.componentPartNumber}`,
+            quantityPer: String(line.quantityPer),
+            uom: line.uom,
+            latestBatchId: batchId,
+            firstSeenBatchId: batchId,
+            lastSeenBatchId: batchId,
+          })
+          .onConflictDoNothing();
+      }
     }
 
-    for (const row of changedRows) {
-      let workCenterId: number | null = null;
-      let subSequenceId: number | null = null;
-      if (row.workCenterCode) {
-        const wc = workCenterByCode.get(row.workCenterCode);
-        if (!wc) throw new Error(`Internal error: work center "${row.workCenterCode}" was not resolved.`);
-        workCenterId = wc.id;
-        if (row.sequenceNumber != null) {
-          const subSeq = await getOrCreateSubSequenceByNumber(tx, wc.id, row.sequenceNumber, row.subSequenceDescription ?? undefined);
-          subSequenceId = subSeq.id;
-        }
+    // Work-center/sub-sequence assignment is branch-scoped — skipped entirely with no branch given
+    // (assignmentRows is always empty in that case, since assignmentChanged can only be true when
+    // branch is truthy — see planMbomImport).
+    if (branch) {
+      const workCenterByCode = new Map((await listWorkCenters(tx, branch)).filter((wc) => wc.code).map((wc) => [wc.code as string, wc]));
+
+      for (const { code, name } of plan.newWorkCenters) {
+        const created = await createWorkCenter(tx, branch, name, actor, code, 'pending_review');
+        workCenterByCode.set(code, created);
       }
-      await assignComponent(tx, { parentPartNumber: row.parentPartNumber, branch, componentPartNumber: row.componentPartNumber, workCenterId, subSequenceId, isOutsideProcess: row.isOutsideProcess }, actor);
+
+      for (const row of assignmentRows) {
+        let workCenterId: number | null = null;
+        let subSequenceId: number | null = null;
+        if (row.workCenterCode) {
+          const wc = workCenterByCode.get(row.workCenterCode);
+          if (!wc) throw new Error(`Internal error: work center "${row.workCenterCode}" was not resolved.`);
+          workCenterId = wc.id;
+          if (row.sequenceNumber != null) {
+            const subSeq = await getOrCreateSubSequenceByNumber(tx, wc.id, row.sequenceNumber, row.subSequenceDescription ?? undefined);
+            subSequenceId = subSeq.id;
+          }
+        }
+        await assignComponent(tx, { parentPartNumber: row.parentPartNumber, branch, componentPartNumber: row.componentPartNumber, workCenterId, subSequenceId, isOutsideProcess: row.isOutsideProcess }, actor);
+      }
     }
   });
 
-  if (plan.newWorkCenters.length > 0) {
-    const message = `${plan.newWorkCenters.length} new work center(s) were created from an MBOM Excel import for ${rootPartNumber} (branch ${branch}) and need review: ${plan.newWorkCenters.map((w) => w.code).join(', ')}.`;
-    await notifyRole(db, 'manufacturer', { type: 'WORK_CENTER_PENDING_REVIEW', entityType: 'work_center', entityKey: rootPartNumber, message });
-    await notifyRole(db, 'admin', { type: 'WORK_CENTER_PENDING_REVIEW', entityType: 'work_center', entityKey: rootPartNumber, message });
+  if (branch && plan.newWorkCenters.length > 0) {
+    const message = `${plan.newWorkCenters.length} new work center(s) were created from an MBOM Excel import for ${plan.rootPartNumber} (branch ${branch}) and need review: ${plan.newWorkCenters.map((w) => w.code).join(', ')}.`;
+    await notifyRole(db, 'manufacturer', { type: 'WORK_CENTER_PENDING_REVIEW', entityType: 'work_center', entityKey: plan.rootPartNumber, message });
+    await notifyRole(db, 'admin', { type: 'WORK_CENTER_PENDING_REVIEW', entityType: 'work_center', entityKey: plan.rootPartNumber, message });
   }
 
-  return { appliedCount: changedRows.length, newWorkCentersCreated: plan.newWorkCenters.length, newSubSequencesCreated: plan.newSubSequences.length };
+  return {
+    rootPartNumber: plan.rootPartNumber,
+    isNewRoot: plan.isNewRoot,
+    appliedCount: changedRows.length,
+    newItemsCreated: plan.newItems.length,
+    newEbomLinesCreated: plan.newEbomLines.length,
+    newWorkCentersCreated: plan.newWorkCenters.length,
+    newSubSequencesCreated: plan.newSubSequences.length,
+  };
 }

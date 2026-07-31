@@ -1,11 +1,14 @@
+import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, ListChecks, Settings, LogOut, Search, Bell, ChevronDown, Sun, Moon, ScrollText, UploadCloud, GitBranch, Database } from 'lucide-react';
+import { LayoutDashboard, ListChecks, Settings, LogOut, Search, Bell, ChevronDown, ChevronLeft, ChevronRight, Sun, Moon, ScrollText, UploadCloud, GitBranch, Database } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useAuth } from '../lib/useAuth.js';
 import { useTheme } from '../lib/useTheme.js';
 import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead } from '../lib/notifications.js';
 import { cn } from '../lib/cn.js';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from './ui/DropdownMenu.js';
+
+const SIDEBAR_COLLAPSED_KEY = 'serva-bridge-sidebar-collapsed';
 
 const NAV_BY_ROLE: Record<string, { to: string; label: string; icon: typeof LayoutDashboard }[]> = {
   engineer: [
@@ -75,21 +78,21 @@ function NotificationBell() {
           )}
         </div>
         <DropdownMenuSeparator className="my-0" />
-        <div className="max-h-80 overflow-y-auto p-1.5">
+        <div className="max-h-80 space-y-1 overflow-y-auto p-1.5">
           {items && items.length > 0 ? (
             items.map((n) => (
               <button
                 key={n.id}
                 onClick={() => !n.read && markRead.mutate(n.id)}
                 className={cn(
-                  'flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800',
+                  'flex w-full items-start gap-2 rounded-lg px-2.5 py-2.5 text-left text-xs transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800',
                   !n.read && 'bg-primary-50 dark:bg-primary-600/10',
                 )}
               >
                 {!n.read && <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-600" />}
                 <span className={cn('flex-1', n.read && 'pl-3.5 text-neutral-500 dark:text-neutral-400', !n.read && 'text-neutral-800 dark:text-neutral-100')}>
                   {n.message}
-                  <div className="mt-0.5 text-[11px] text-neutral-400">{formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}</div>
+                  <div className="mt-1 text-[11px] text-neutral-400">{formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}</div>
                 </span>
               </button>
             ))
@@ -102,20 +105,22 @@ function NotificationBell() {
   );
 }
 
-function NavItem({ to, label, icon: Icon }: { to: string; label: string; icon: typeof LayoutDashboard }) {
+function NavItem({ to, label, icon: Icon, collapsed }: { to: string; label: string; icon: typeof LayoutDashboard; collapsed?: boolean }) {
   return (
     <NavLink
       to={to}
       end={to === '/engineering' || to === '/manufacturing' || to === '/admin'}
+      title={collapsed ? label : undefined}
       className={({ isActive }) =>
         cn(
           'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800',
+          collapsed && 'justify-center px-0',
           isActive && 'bg-primary-600 text-white shadow-card hover:bg-primary-600 dark:bg-primary-600 dark:hover:bg-primary-600',
         )
       }
     >
-      <Icon className="h-4 w-4" />
-      {label}
+      <Icon className="h-4 w-4 shrink-0" />
+      {!collapsed && label}
     </NavLink>
   );
 }
@@ -123,6 +128,15 @@ function NavItem({ to, label, icon: Icon }: { to: string; label: string; icon: t
 export function AppShell() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1');
+
+  function toggleCollapsed() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? '1' : '0');
+      return next;
+    });
+  }
 
   // Hard navigation, not react-router's navigate(): logout must land on a completely fresh app boot
   // (fresh QueryClient, no chance of a stale cached user racing the redirect and bouncing back).
@@ -136,31 +150,59 @@ export function AppShell() {
   return (
     <div className="flex h-screen items-stretch p-3">
       <div className="flex w-full overflow-hidden rounded-3xl bg-white shadow-floating dark:bg-neutral-900">
-        <aside className="flex w-64 shrink-0 flex-col border-r border-neutral-100 dark:border-neutral-800">
-          <div className="flex h-16 items-center gap-2.5 px-5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 font-display text-sm font-bold text-white">
+        <aside className={cn('flex shrink-0 flex-col border-r border-neutral-100 transition-[width] duration-200 dark:border-neutral-800', collapsed ? 'w-[4.5rem]' : 'w-64')}>
+          <div className={cn('flex h-16 items-center gap-2.5 px-5', collapsed && 'justify-center px-0')}>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-600 font-display text-sm font-bold text-white">
               SB
             </div>
-            <div className="leading-tight">
-              <div className="font-display text-sm font-semibold text-neutral-900 dark:text-white">Serva Bridge</div>
-              <div className="text-[11px] uppercase tracking-wide text-neutral-400">{primaryRole}</div>
-            </div>
+            {!collapsed && (
+              <div className="min-w-0 flex-1 leading-tight">
+                <div className="truncate font-display text-sm font-semibold text-neutral-900 dark:text-white">Serva Bridge</div>
+                <div className="truncate text-[11px] uppercase tracking-wide text-neutral-400">{primaryRole}</div>
+              </div>
+            )}
+            {!collapsed && (
+              <button
+                type="button"
+                aria-label="Collapse sidebar"
+                onClick={toggleCollapsed}
+                className="shrink-0 rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+            )}
           </div>
+          {collapsed && (
+            <div className="flex justify-center pb-1">
+              <button
+                type="button"
+                aria-label="Expand sidebar"
+                onClick={toggleCollapsed}
+                className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
 
           <div className="flex-1 overflow-y-auto px-3 pb-4 pt-2">
-            <div className="px-2.5 pb-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">Main menu</div>
+            {!collapsed && <div className="px-2.5 pb-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">Main menu</div>}
             <nav className="flex flex-col gap-1">
               {navItems.map((item) => (
-                <NavItem key={item.to} {...item} />
+                <NavItem key={item.to} {...item} collapsed={collapsed} />
               ))}
             </nav>
 
             {systemNavItems.length > 0 && (
               <>
-                <div className="mt-5 px-2.5 pb-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">System</div>
+                {collapsed ? (
+                  <div className="mx-2 mt-3 border-t border-neutral-100 pt-3 dark:border-neutral-800" />
+                ) : (
+                  <div className="mt-5 px-2.5 pb-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">System</div>
+                )}
                 <nav className="flex flex-col gap-1">
                   {systemNavItems.map((item) => (
-                    <NavItem key={item.to} {...item} />
+                    <NavItem key={item.to} {...item} collapsed={collapsed} />
                   ))}
                 </nav>
               </>
@@ -169,10 +211,14 @@ export function AppShell() {
 
           <div className="border-t border-neutral-100 p-3 dark:border-neutral-800">
             <button
-              className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-danger dark:text-neutral-400 dark:hover:bg-neutral-800"
+              title={collapsed ? 'Switch user' : undefined}
+              className={cn(
+                'flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-danger dark:text-neutral-400 dark:hover:bg-neutral-800',
+                collapsed && 'justify-center px-0',
+              )}
               onClick={switchUser}
             >
-              <LogOut className="h-4 w-4" /> Switch user
+              <LogOut className="h-4 w-4 shrink-0" /> {!collapsed && 'Switch user'}
             </button>
           </div>
         </aside>

@@ -139,23 +139,28 @@ export function buildEbomBuilderRouter(db: Database): Router {
     }
   });
 
-  router.post('/mbom-import/:rootPartNumber/preview', writeRoles, upload.single('file'), async (req, res) => {
+  // No :rootPartNumber here (unlike export) — the uploaded file is the source of truth for what
+  // it's importing (see deriveRootPartNumber in mbomExcel.ts), which is what lets this same
+  // endpoint bring in a product that isn't in the system yet. branch is optional: EBOM structure
+  // has no branch column at all, only the MBOM work-center assignment does, so a structure-only
+  // import (or one for a brand-new product) can be applied with no branch selected.
+  router.post('/mbom-import/preview', writeRoles, upload.single('file'), async (req, res) => {
     try {
       if (!req.file) return sendError(res, 400, 'No file was uploaded.');
-      const branch = (req.query.branch as string) || ebomBuilder.DEFAULT_BRANCH;
+      const branch = (req.query.branch as string) || null;
       const rows = await parseMbomWorkbook(req.file.buffer);
-      res.json(await previewMbomImport(db, req.params.rootPartNumber, branch, rows));
+      res.json(await previewMbomImport(db, branch, rows));
     } catch (err) {
       sendError(res, 400, err);
     }
   });
 
-  router.post('/mbom-import/:rootPartNumber', writeRoles, upload.single('file'), async (req, res) => {
+  router.post('/mbom-import', writeRoles, upload.single('file'), async (req, res) => {
     try {
       if (!req.file) return sendError(res, 400, 'No file was uploaded.');
-      const branch = (req.query.branch as string) || ebomBuilder.DEFAULT_BRANCH;
+      const branch = (req.query.branch as string) || null;
       const rows = await parseMbomWorkbook(req.file.buffer);
-      res.json(await applyMbomImport(db, req.params.rootPartNumber, branch, rows, req.user!.displayName));
+      res.json(await applyMbomImport(db, branch, rows, req.user!.displayName));
     } catch (err) {
       sendError(res, 400, err);
     }

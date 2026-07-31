@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DndContext, useDraggable, useDroppable, type DragEndEvent } from '@dnd-kit/core';
-import { Plus, Trash2, Wand2, AlertTriangle, Flag, GripVertical, CheckCircle2, XCircle, Ban, ChevronDown, ChevronRight, PackageSearch, Loader2, Download, Upload } from 'lucide-react';
+import { Plus, Trash2, Wand2, AlertTriangle, Flag, GripVertical, CheckCircle2, XCircle, Ban, ChevronDown, ChevronRight, PackageSearch, Loader2, Download, Upload, Sparkles } from 'lucide-react';
 import {
   useBranches,
   useEbomRoots,
@@ -131,6 +131,57 @@ function ComponentRow({ c }: { c: ComponentAssignment }) {
   );
 }
 
+// Drag-to-resize a left column's pixel width, persisted so the user's chosen layout sticks around.
+// Delta-based (not tracking a container rect) so it works the same regardless of which split it's
+// attached to — the tree/detail split and the MBOM view's Work Centers/Unassigned Parts split both
+// use this same hook.
+function useResizableWidth(storageKey: string, defaultWidth: number, min: number, max: number) {
+  const [width, setWidth] = useState<number>(() => {
+    const stored = Number(localStorage.getItem(storageKey));
+    return Number.isFinite(stored) && stored > 0 ? stored : defaultWidth;
+  });
+  const [isDragging, setIsDragging] = useState(false);
+
+  function startDrag(e: React.MouseEvent) {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startWidth = width;
+    setIsDragging(true);
+
+    function clamp(next: number) {
+      return Math.min(max, Math.max(min, next));
+    }
+    function onMouseMove(ev: MouseEvent) {
+      setWidth(clamp(startWidth + (ev.clientX - startX)));
+    }
+    function onMouseUp(ev: MouseEvent) {
+      const next = clamp(startWidth + (ev.clientX - startX));
+      localStorage.setItem(storageKey, String(next));
+      setIsDragging(false);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    }
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+  }
+
+  return { width, isDragging, startDrag };
+}
+
+function ResizeHandle({ onMouseDown, isDragging, className }: { onMouseDown: (e: React.MouseEvent) => void; isDragging: boolean; className?: string }) {
+  return (
+    <div
+      onMouseDown={onMouseDown}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Drag to resize"
+      className={cn('hidden w-2 cursor-col-resize items-stretch justify-center', className)}
+    >
+      <div className={cn('w-px bg-neutral-200 transition-colors dark:bg-neutral-800', isDragging && 'bg-primary-500 dark:bg-primary-500')} />
+    </div>
+  );
+}
+
 function WorkCenterDropZone({ id, children, className }: { id: string; children: React.ReactNode; className?: string }) {
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
@@ -251,6 +302,9 @@ export function EbomBuilder() {
   const [importPreview, setImportPreview] = useState<MbomImportPreview | null>(null);
   const [importFile, setImportFile] = useState<File | null>(null);
   const importFileInputRef = useRef<HTMLInputElement>(null);
+
+  const treePanel = useResizableWidth('serva-bridge-ebom-tree-width', 340, 240, 640);
+  const workCentersPanel = useResizableWidth('serva-bridge-ebom-workcenters-width', 480, 320, 900);
 
   const branches = useBranches();
   const branchName = branches.data?.find((b) => b.code === branch)?.name ?? branch;
@@ -390,37 +444,52 @@ export function EbomBuilder() {
     );
   }
 
-  // Export/import operate on the whole loaded root's tree for the selected branch — every level,
-  // not just whatever node happens to be selected in the tree view right now.
+  // Export always operates on the whole loaded root's tree for the selected branch — needs both.
   function handleExportMbomExcel() {
     if (!tree.data || !branch) return;
     exportMbomExcel.mutate({ rootPartNumber: tree.data.partNumber, branch });
   }
 
+  // Import is deliberately independent of both — the uploaded file itself says what root it
+  // describes (its Level-1 rows' shared Parent value), so it can bring in a brand-new product with
+  // nothing loaded, or new parts under an existing one, not just reorganize what's already shown.
+  // Branch is only needed for the Work Center/Sub-Sequence columns; with none selected those columns
+  // are simply ignored (surfaced in the preview), EBOM structure still imports fine.
   function handleImportFileSelected(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = ''; // allow re-selecting the same file again later
-    if (!file || !tree.data || !branch) return;
+    if (!file) return;
     setImportFile(file);
-    previewMbomImport.mutate(
-      { rootPartNumber: tree.data.partNumber, branch, file },
-      { onSuccess: (preview) => setImportPreview(preview) },
-    );
+    previewMbomImport.mutate({ branch: branch || undefined, file }, { onSuccess: (preview) => setImportPreview(preview) });
   }
 
   function handleApplyMbomImport() {
-    if (!importFile || !tree.data || !branch) return;
+    if (!importFile) return;
     applyMbomImport.mutate(
-      { rootPartNumber: tree.data.partNumber, branch, file: importFile },
+      { branch: branch || undefined, file: importFile },
       {
         onSuccess: (result) => {
           setImportPreview(null);
           setImportFile(null);
+          // Jump straight to what was just imported — otherwise a newly-created product is invisible
+          // until the user thinks to go look it up by part number themselves.
+          if (result.isNewRoot || result.newItemsCreated > 0 || result.newEbomLinesCreated > 0) {
+            setRootInput(result.rootPartNumber);
+            setRootPartNumber(result.rootPartNumber);
+            setSelectedPartNumber(null);
+          }
+          const descriptionParts = [
+            result.isNewRoot ? `created new product ${result.rootPartNumber}` : null,
+            result.newItemsCreated > 0 ? `${result.newItemsCreated} new item(s)` : null,
+            result.newEbomLinesCreated > 0 ? `${result.newEbomLinesCreated} new EBOM line(s)` : null,
+            result.appliedCount > 0 ? `${result.appliedCount} assignment${result.appliedCount === 1 ? '' : 's'} updated` : null,
+            result.newWorkCentersCreated > 0 ? `${result.newWorkCentersCreated} new work center(s) pending review` : null,
+          ].filter(Boolean);
           toast({
             title: 'MBOM import applied',
             description:
-              `${result.appliedCount} assignment${result.appliedCount === 1 ? '' : 's'} updated` +
-              (result.newWorkCentersCreated > 0 ? `, ${result.newWorkCentersCreated} new work center(s) created pending review.` : '.'),
+              (descriptionParts.length > 0 ? descriptionParts.join(', ') : 'No changes were needed.') +
+              (result.newItemsCreated > 0 ? '. New items should be reviewed in Item Review before they are pushed to Acumatica.' : '.'),
           });
         },
       },
@@ -499,8 +568,8 @@ export function EbomBuilder() {
           <Button
             variant="outline"
             size="sm"
-            disabled={!tree.data || !branch || previewMbomImport.isPending}
-            title={!tree.data ? 'Load an EBOM first' : !branch ? 'Select a branch first' : 'Upload an edited MBOM Excel file to bulk-apply changes'}
+            disabled={previewMbomImport.isPending}
+            title="Upload an MBOM Excel file — bulk-apply work-center changes to what's loaded, or bring in a new product/parts that aren't in the system yet"
             onClick={() => importFileInputRef.current?.click()}
           >
             <Download className="h-3.5 w-3.5" /> {previewMbomImport.isPending ? 'Reading…' : 'Import from Excel'}
@@ -533,12 +602,17 @@ export function EbomBuilder() {
       ) : (
         <>
           <Legend />
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[340px_1fr]">
+          <div
+            className="grid grid-cols-1 gap-4 lg:grid-cols-[var(--tree-panel-width)_auto_1fr] lg:gap-0"
+            style={{ '--tree-panel-width': `${treePanel.width}px` } as React.CSSProperties}
+          >
             <div className="max-h-64 self-start overflow-y-auto rounded-2xl bg-white shadow-card dark:bg-neutral-900 lg:sticky lg:top-0 lg:h-[calc(100vh-8.5rem)] lg:max-h-none">
               <div className="p-3">
                 <Tree root={tree.data} selectedPartNumber={selectedNode?.partNumber ?? null} onSelect={(n) => setSelectedPartNumber(n.partNumber)} />
               </div>
             </div>
+
+            <ResizeHandle onMouseDown={treePanel.startDrag} isDragging={treePanel.isDragging} className="lg:mx-2 lg:flex" />
 
             <div className="self-start overflow-y-auto rounded-2xl bg-white shadow-card dark:bg-neutral-900 lg:sticky lg:top-0 lg:h-[calc(100vh-8.5rem)]">
               {selectedNode && (
@@ -729,7 +803,10 @@ export function EbomBuilder() {
                       </div>
                     ) : (
                       <DndContext onDragEnd={handleDragEnd}>
-                        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[1.3fr_1fr]">
+                        <div
+                          className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[var(--wc-panel-width)_auto_1fr] md:gap-0"
+                          style={{ '--wc-panel-width': `${workCentersPanel.width}px` } as React.CSSProperties}
+                        >
                         <div className="rounded-xl border border-neutral-100 dark:border-neutral-800">
                           <div className="border-b border-neutral-100 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wide text-neutral-400 dark:border-neutral-800">Work Centers</div>
                           <div className={cn(ROW_GRID, 'border-b border-neutral-100 bg-neutral-50 px-3 py-1 text-[11px] font-medium uppercase text-neutral-400 dark:border-neutral-800 dark:bg-neutral-800/40')}>
@@ -833,6 +910,8 @@ export function EbomBuilder() {
                         </div>
                       )}
                         </div>
+
+                        <ResizeHandle onMouseDown={workCentersPanel.startDrag} isDragging={workCentersPanel.isDragging} className="md:mx-2 md:flex" />
 
                         <div className="rounded-xl border border-neutral-100 dark:border-neutral-800">
                           <div className="border-b border-neutral-100 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wide text-neutral-400 dark:border-neutral-800">Unassigned Parts</div>
@@ -991,6 +1070,43 @@ export function EbomBuilder() {
                     <div className="text-xs text-neutral-500">Errors</div>
                   </div>
                 </div>
+
+                {importPreview.isNewRoot && (
+                  <div className="mt-4 rounded-xl bg-info-bg p-3 text-sm text-info">
+                    <div className="flex items-center gap-1.5 font-medium">
+                      <Sparkles className="h-4 w-4 shrink-0" /> This will create a new product: <span className="font-mono">{importPreview.rootPartNumber}</span>
+                    </div>
+                  </div>
+                )}
+
+                {importPreview.newItems.length > 0 && (
+                  <div className="mt-4 rounded-xl bg-info-bg p-3 text-sm text-info">
+                    <div className="flex items-center gap-1.5 font-medium">
+                      <Sparkles className="h-4 w-4 shrink-0" /> {importPreview.newItems.length} new item(s) will be created:
+                    </div>
+                    <ul className="mt-1 max-h-40 space-y-1 overflow-y-auto text-xs">
+                      {importPreview.newItems.map((i) => (
+                        <li key={i.partNumber}>
+                          <span className="font-mono">{i.partNumber}</span>
+                          {i.description ? ` — ${i.description}` : ''}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-1 text-xs">Review these in Item Review before pushing them to Acumatica.</p>
+                  </div>
+                )}
+
+                {importPreview.newEbomLines.length > 0 && (
+                  <p className="mt-2 text-xs text-neutral-500">{importPreview.newEbomLines.length} new EBOM line(s) will be created.</p>
+                )}
+
+                {importPreview.assignmentsIgnored && (
+                  <div className="mt-4 rounded-xl bg-warning-bg p-3 text-sm text-warning">
+                    <div className="flex items-center gap-1.5 font-medium">
+                      <AlertTriangle className="h-4 w-4 shrink-0" /> No branch selected — Work Center/Sub-Sequence columns in this file will be ignored. Only EBOM structure will be imported.
+                    </div>
+                  </div>
+                )}
 
                 {importPreview.newWorkCenters.length > 0 && (
                   <div className="mt-4 rounded-xl bg-warning-bg p-3 text-sm text-warning">
