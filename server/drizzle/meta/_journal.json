@@ -43,6 +43,13 @@
       "when": 1785242168040,
       "tag": "0005_yummy_red_ghost",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1785501147917,
+      "tag": "0006_spotty_dark_beast",
+      "breakpoints": true
     }
   ]
 }

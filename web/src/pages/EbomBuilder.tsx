@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DndContext, useDraggable, useDroppable, type DragEndEvent } from '@dnd-kit/core';
-import { Plus, Trash2, Wand2, AlertTriangle, Flag, GripVertical, CheckCircle2, XCircle, Ban, ChevronDown, ChevronRight, PackageSearch, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Wand2, AlertTriangle, Flag, GripVertical, CheckCircle2, XCircle, Ban, ChevronDown, ChevronRight, PackageSearch, Loader2, Download, Upload } from 'lucide-react';
 import {
   useBranches,
   useEbomRoots,
@@ -16,7 +16,13 @@ import {
   useRemoveSubSequence,
   useAssignComponent,
   useAssignComponentsBulk,
+  useExportMbomExcel,
+  usePreviewMbomImport,
+  useApplyMbomImport,
+  useApproveWorkCenter,
+  useRejectWorkCenter,
   type ComponentAssignment,
+  type MbomImportPreview,
 } from '../lib/ebomBuilder.js';
 import { useCreateAcumaticaItem, useCreateAcumaticaMbom, useMbomPushStatus } from '../lib/acumatica.js';
 import { useToast } from '../components/ui/Toast.js';
@@ -26,6 +32,7 @@ import { Button } from '../components/ui/Button.js';
 import { Input } from '../components/ui/Input.js';
 import { Badge } from '../components/ui/Badge.js';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog.js';
+import { Sheet, SheetContent } from '../components/ui/Sheet.js';
 import { cn } from '../lib/cn.js';
 
 const WORK_CENTERS_VISIBLE_DEFAULT = 3;
@@ -240,6 +247,10 @@ export function EbomBuilder() {
   const [unassignedSort, setUnassignedSort] = useState<'partNumber' | 'description'>('partNumber');
   const [draftDismissed, setDraftDismissed] = useState(false);
   const [workCenterPendingDelete, setWorkCenterPendingDelete] = useState<{ id: number; name: string; componentCount: number } | null>(null);
+  const [workCenterPendingReject, setWorkCenterPendingReject] = useState<{ id: number; name: string; componentCount: number } | null>(null);
+  const [importPreview, setImportPreview] = useState<MbomImportPreview | null>(null);
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const importFileInputRef = useRef<HTMLInputElement>(null);
 
   const branches = useBranches();
   const branchName = branches.data?.find((b) => b.code === branch)?.name ?? branch;
@@ -289,6 +300,11 @@ export function EbomBuilder() {
   const assignComponentsBulk = useAssignComponentsBulk(selectedNode?.partNumber, branch);
   const createAcumaticaItem = useCreateAcumaticaItem();
   const createAcumaticaMbom = useCreateAcumaticaMbom();
+  const exportMbomExcel = useExportMbomExcel();
+  const previewMbomImport = usePreviewMbomImport();
+  const applyMbomImport = useApplyMbomImport();
+  const approveWorkCenter = useApproveWorkCenter();
+  const rejectWorkCenter = useRejectWorkCenter();
   const toast = useToast();
 
   // First 3 work centers (by real sequence — see deriveWorkCenterSortOrder) start expanded so the
@@ -374,6 +390,43 @@ export function EbomBuilder() {
     );
   }
 
+  // Export/import operate on the whole loaded root's tree for the selected branch — every level,
+  // not just whatever node happens to be selected in the tree view right now.
+  function handleExportMbomExcel() {
+    if (!tree.data || !branch) return;
+    exportMbomExcel.mutate({ rootPartNumber: tree.data.partNumber, branch });
+  }
+
+  function handleImportFileSelected(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // allow re-selecting the same file again later
+    if (!file || !tree.data || !branch) return;
+    setImportFile(file);
+    previewMbomImport.mutate(
+      { rootPartNumber: tree.data.partNumber, branch, file },
+      { onSuccess: (preview) => setImportPreview(preview) },
+    );
+  }
+
+  function handleApplyMbomImport() {
+    if (!importFile || !tree.data || !branch) return;
+    applyMbomImport.mutate(
+      { rootPartNumber: tree.data.partNumber, branch, file: importFile },
+      {
+        onSuccess: (result) => {
+          setImportPreview(null);
+          setImportFile(null);
+          toast({
+            title: 'MBOM import applied',
+            description:
+              `${result.appliedCount} assignment${result.appliedCount === 1 ? '' : 's'} updated` +
+              (result.newWorkCentersCreated > 0 ? `, ${result.newWorkCentersCreated} new work center(s) created pending review.` : '.'),
+          });
+        },
+      },
+    );
+  }
+
   const allWorkCenters = mbomView.data ?? [];
   const visibleWorkCenters = showAllWorkCenters ? allWorkCenters : allWorkCenters.slice(0, WORK_CENTERS_VISIBLE_DEFAULT);
   const allUnassigned = unassigned.data ?? [];
@@ -434,6 +487,25 @@ export function EbomBuilder() {
               </option>
             ))}
           </select>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!tree.data || !branch || exportMbomExcel.isPending}
+            title={!tree.data ? 'Load an EBOM first' : !branch ? 'Select a branch first' : 'Export the whole nested MBOM for this branch to Excel'}
+            onClick={handleExportMbomExcel}
+          >
+            <Upload className="h-3.5 w-3.5" /> {exportMbomExcel.isPending ? 'Exporting…' : 'Export to Excel'}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!tree.data || !branch || previewMbomImport.isPending}
+            title={!tree.data ? 'Load an EBOM first' : !branch ? 'Select a branch first' : 'Upload an edited MBOM Excel file to bulk-apply changes'}
+            onClick={() => importFileInputRef.current?.click()}
+          >
+            <Download className="h-3.5 w-3.5" /> {previewMbomImport.isPending ? 'Reading…' : 'Import from Excel'}
+          </Button>
+          <input ref={importFileInputRef} type="file" accept=".xlsx" className="hidden" onChange={handleImportFileSelected} />
         </div>
       </div>
 
@@ -682,8 +754,26 @@ export function EbomBuilder() {
                                   {wc.name}
                                 </span>
                                 <span className="shrink-0 font-mono text-xs font-normal tabular-nums text-neutral-400">({wc.components.length})</span>
+                                {wc.reviewStatus === 'pending_review' && (
+                                  <Badge tone="warning" className="shrink-0">
+                                    Pending Review
+                                  </Badge>
+                                )}
                               </button>
                               <div className="flex shrink-0 items-center gap-3">
+                                {wc.reviewStatus === 'pending_review' && (
+                                  <>
+                                    <Button size="sm" variant="ghost" disabled={approveWorkCenter.isPending} onClick={() => approveWorkCenter.mutate(wc.id)}>
+                                      Approve
+                                    </Button>
+                                    <button
+                                      onClick={() => setWorkCenterPendingReject({ id: wc.id, name: wc.name, componentCount: wc.components.length })}
+                                      className="text-xs font-medium text-danger hover:underline"
+                                    >
+                                      Reject
+                                    </button>
+                                  </>
+                                )}
                                 <AddSubSequenceControl onAdd={(description) => addSubSequence.mutate({ workCenterId: wc.id, description })} pending={addSubSequence.isPending} />
                                 <button
                                   onClick={() => setWorkCenterPendingDelete({ id: wc.id, name: wc.name, componentCount: wc.components.length })}
@@ -861,6 +951,129 @@ export function EbomBuilder() {
           deleteWorkCenter.mutate(workCenterPendingDelete.id, { onSuccess: () => setWorkCenterPendingDelete(null) });
         }}
       />
+
+      <ConfirmDialog
+        open={Boolean(workCenterPendingReject)}
+        onOpenChange={(open) => !open && setWorkCenterPendingReject(null)}
+        title={`Reject "${workCenterPendingReject?.name}"?`}
+        confirmLabel="Reject"
+        description={
+          workCenterPendingReject && workCenterPendingReject.componentCount > 0
+            ? `This work center was auto-created by an Excel import and hasn't been approved. Rejecting removes it — ${workCenterPendingReject.componentCount} part${workCenterPendingReject.componentCount === 1 ? '' : 's'} currently assigned here will move back to Unassigned Parts. This cannot be undone.`
+            : "This work center was auto-created by an Excel import and hasn't been approved. It has no parts assigned. This cannot be undone."
+        }
+        pending={rejectWorkCenter.isPending}
+        onConfirm={() => {
+          if (!workCenterPendingReject) return;
+          rejectWorkCenter.mutate(workCenterPendingReject.id, { onSuccess: () => setWorkCenterPendingReject(null) });
+        }}
+      />
+
+      <Sheet open={Boolean(importPreview)} onOpenChange={(open) => !open && setImportPreview(null)}>
+        <SheetContent onClose={() => setImportPreview(null)}>
+          <div className="flex-1 overflow-y-auto p-6">
+            {importPreview && (
+              <>
+                <h2 className="font-display text-lg font-semibold text-neutral-900 dark:text-white">Import Preview</h2>
+                <p className="mt-1 text-sm text-neutral-500">{importFile?.name}</p>
+
+                <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+                  <div className="rounded-xl bg-neutral-50 p-3 dark:bg-neutral-800">
+                    <div className="text-2xl font-semibold text-neutral-900 dark:text-white">{importPreview.changedCount}</div>
+                    <div className="text-xs text-neutral-500">Changed</div>
+                  </div>
+                  <div className="rounded-xl bg-neutral-50 p-3 dark:bg-neutral-800">
+                    <div className="text-2xl font-semibold text-neutral-900 dark:text-white">{importPreview.unchangedCount}</div>
+                    <div className="text-xs text-neutral-500">Unchanged</div>
+                  </div>
+                  <div className={cn('rounded-xl p-3', importPreview.errors.length > 0 ? 'bg-danger-bg' : 'bg-neutral-50 dark:bg-neutral-800')}>
+                    <div className={cn('text-2xl font-semibold', importPreview.errors.length > 0 ? 'text-danger' : 'text-neutral-900 dark:text-white')}>{importPreview.errors.length}</div>
+                    <div className="text-xs text-neutral-500">Errors</div>
+                  </div>
+                </div>
+
+                {importPreview.newWorkCenters.length > 0 && (
+                  <div className="mt-4 rounded-xl bg-warning-bg p-3 text-sm text-warning">
+                    <div className="flex items-center gap-1.5 font-medium">
+                      <AlertTriangle className="h-4 w-4 shrink-0" /> {importPreview.newWorkCenters.length} new work center(s) will be created, pending review:
+                    </div>
+                    <ul className="mt-1 list-inside list-disc">
+                      {importPreview.newWorkCenters.map((wc) => (
+                        <li key={wc.code}>
+                          <span className="font-mono">{wc.code}</span> — {wc.name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {importPreview.newSubSequences.length > 0 && (
+                  <p className="mt-2 text-xs text-neutral-500">{importPreview.newSubSequences.length} new sub-sequence(s) will be created.</p>
+                )}
+
+                {importPreview.errors.length > 0 && (
+                  <div className="mt-4">
+                    <h3 className="text-sm font-semibold text-danger">Errors — fix these in the sheet and re-upload</h3>
+                    <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto rounded-xl border border-danger-bg p-2 text-xs text-danger">
+                      {importPreview.errors.map((e, i) => (
+                        <li key={i}>
+                          Row {e.row} ({e.parentPartNumber} / {e.componentPartNumber}): {e.message}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {importPreview.readOnlyEdits.length > 0 && (
+                  <div className="mt-4 rounded-xl bg-info-bg p-3 text-sm text-info">
+                    <div className="flex items-center gap-1.5 font-medium">
+                      <AlertTriangle className="h-4 w-4 shrink-0" /> {importPreview.readOnlyEdits.length} row(s) edited a read-only column — these edits are ignored:
+                    </div>
+                    <ul className="mt-1 max-h-40 space-y-1 overflow-y-auto text-xs">
+                      {importPreview.readOnlyEdits.map((e, i) => (
+                        <li key={i}>
+                          Row {e.row} ({e.parentPartNumber} / {e.componentPartNumber}): {e.message}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {importPreview.sample.length > 0 && (
+                  <div className="mt-4">
+                    <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">Sample of changes</h3>
+                    <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto rounded-xl border border-neutral-100 p-2 text-xs dark:border-neutral-800">
+                      {importPreview.sample.map((s, i) => (
+                        <li key={i}>
+                          <span className="font-mono">{s.componentPartNumber}</span> (under <span className="font-mono">{s.parentPartNumber}</span>): {s.before} → {s.after}
+                        </li>
+                      ))}
+                    </ul>
+                    {importPreview.changedCount > importPreview.sample.length && (
+                      <p className="mt-1 text-xs text-neutral-400">+ {importPreview.changedCount - importPreview.sample.length} more not shown</p>
+                    )}
+                  </div>
+                )}
+
+                <div className="mt-6 flex items-center gap-2">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={importPreview.errors.length > 0 || importPreview.changedCount === 0 || applyMbomImport.isPending}
+                    title={importPreview.errors.length > 0 ? 'Fix errors before applying' : undefined}
+                    onClick={handleApplyMbomImport}
+                  >
+                    {applyMbomImport.isPending ? 'Applying…' : `Apply Import (${importPreview.changedCount} change${importPreview.changedCount === 1 ? '' : 's'})`}
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => setImportPreview(null)}>
+                    Cancel
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

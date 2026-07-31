@@ -3,7 +3,8 @@
 // branch-scoped work centers with sub-sequences via drag-and-drop. Does not modify Track A/B.
 import { eq, and, inArray, sql } from 'drizzle-orm';
 import type { Database } from '../db/client.js';
-import { itemsCurrent, bomLinesCurrent, acumaticaItems, acumaticaMboms, workCenters, mbomSubSequences, mbomComponentAssignments } from '../db/schema.js';
+import { itemsCurrent, bomLinesCurrent, acumaticaItems, acumaticaMboms, workCenters, mbomSubSequences, mbomComponentAssignments, auditLog } from '../db/schema.js';
+import { notifyRole } from './notifications.js';
 
 // Real branch/warehouse codes confirmed via serva_project_brief.md (SharePoint, Section 3 — Branch
 // / Location Structure) and the live "Work Centers 20260726.xlsx" Acumatica Generic-Inquiry export
@@ -22,7 +23,7 @@ export const BRANCHES: BranchOption[] = [
   { code: '467', name: 'Greensburg' },
 ];
 
-function fullDescription(row: { description1: string | null; description2: string | null; description3: string | null }): string {
+export function fullDescription(row: { description1: string | null; description2: string | null; description3: string | null }): string {
   return [row.description1, row.description2, row.description3].filter((s) => s && s.length > 0).join(' ');
 }
 
@@ -180,14 +181,21 @@ export async function listWorkCenters(db: Database, branch: string = DEFAULT_BRA
   return db.select().from(workCenters).where(eq(workCenters.branch, branch)).orderBy(workCenters.sortOrder);
 }
 
-export async function createWorkCenter(db: Database, branch: string, name: string, actor: string, code?: string) {
+export async function createWorkCenter(
+  db: Database,
+  branch: string,
+  name: string,
+  actor: string,
+  code?: string,
+  reviewStatus: 'active' | 'pending_review' = 'active',
+) {
   const existing = await listWorkCenters(db, branch);
   // Codes without a recognizable numeric sequence (e.g. a name typed by hand with no real code)
   // fall back to appending after the real ones, well clear of any 05-70 range seen in the export.
   const sortOrder = deriveWorkCenterSortOrder(code) ?? 1000 + existing.length;
   const [row] = await db
     .insert(workCenters)
-    .values({ branch, name, code: code ?? null, sortOrder, createdBy: actor })
+    .values({ branch, name, code: code ?? null, sortOrder, createdBy: actor, reviewStatus })
     .returning();
   return row;
 }
@@ -223,6 +231,30 @@ export async function reorderWorkCenters(db: Database, orderedIds: number[]) {
   await Promise.all(orderedIds.map((id, index) => db.update(workCenters).set({ sortOrder: index }).where(eq(workCenters.id, id))));
 }
 
+// --- Work-center review queue (Excel bulk import can auto-create a work center for an unrecognized
+// code — held as 'pending_review' rather than trusted outright, see mbomExcel.ts) ---
+
+export async function listPendingWorkCenters(db: Database, branch: string) {
+  return db.select().from(workCenters).where(and(eq(workCenters.branch, branch), eq(workCenters.reviewStatus, 'pending_review'))).orderBy(workCenters.sortOrder);
+}
+
+export async function approveWorkCenter(db: Database, id: number, actor: string) {
+  const [row] = await db.update(workCenters).set({ reviewStatus: 'active' }).where(eq(workCenters.id, id)).returning();
+  if (!row) throw new Error(`Work center ${id} was not found.`);
+  await db.insert(auditLog).values({ track: 'A', entityType: 'work_center', entityKey: row.code ?? String(id), action: 'Approve Work Center', actor, afterState: { name: row.name, code: row.code, branch: row.branch } });
+  return row;
+}
+
+// Rejecting reuses deleteWorkCenter's existing, already-safe unassign behavior — a rejected work
+// center is removed exactly the same way a manually-deleted one is, its components fall back to
+// Unassigned Parts rather than being silently lost.
+export async function rejectWorkCenter(db: Database, id: number, actor: string) {
+  const [row] = await db.select().from(workCenters).where(eq(workCenters.id, id));
+  if (!row) throw new Error(`Work center ${id} was not found.`);
+  await deleteWorkCenter(db, id);
+  await db.insert(auditLog).values({ track: 'A', entityType: 'work_center', entityKey: row.code ?? String(id), action: 'Reject Work Center', actor, beforeState: { name: row.name, code: row.code, branch: row.branch } });
+}
+
 // --- Sub-sequences (Step 10) ---
 
 export async function listSubSequences(db: Database, workCenterId: number) {
@@ -244,6 +276,20 @@ export async function addSubSequence(db: Database, workCenterId: number, descrip
 export async function removeSubSequence(db: Database, id: number) {
   await db.update(mbomComponentAssignments).set({ subSequenceId: null }).where(eq(mbomComponentAssignments.subSequenceId, id));
   await db.delete(mbomSubSequences).where(eq(mbomSubSequences.id, id));
+}
+
+// Used only by the Excel bulk-import path (mbomExcel.ts) — unlike addSubSequence's always-auto-
+// increment, a spreadsheet is allowed to say exactly which sequence number a sub-sequence should
+// have (that's most of the point of offline bulk reordering), creating it if it doesn't exist yet
+// under that work center and reusing it if it does.
+export async function getOrCreateSubSequenceByNumber(db: Database, workCenterId: number, sequenceNumber: number, description: string | undefined) {
+  const [existing] = await db
+    .select()
+    .from(mbomSubSequences)
+    .where(and(eq(mbomSubSequences.workCenterId, workCenterId), eq(mbomSubSequences.sequenceNumber, sequenceNumber)));
+  if (existing) return existing;
+  const [row] = await db.insert(mbomSubSequences).values({ workCenterId, sequenceNumber, description: description ?? null }).returning();
+  return row;
 }
 
 // --- Component assignment (Step 9) ---

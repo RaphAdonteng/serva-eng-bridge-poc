@@ -422,6 +422,13 @@ export const mbomManufacturingSteps = pgTable(
 // parts per branch; sub-sequences are operations under a work center (Acumatica has no native
 // subsequence field and auto-renumbers on production-order conversion — sequenceNumber here is this
 // build's own bridge-side numbering, surfaced with a UI note per the revision plan).
+// 'pending_review' is only ever set by the Excel bulk-import path when a row references a work
+// center code that doesn't exist yet for the branch — auto-created so the import isn't blocked, but
+// held for a manufacturer/admin to explicitly approve or reject rather than trusting an unrecognized
+// code as a permanent new work center. Every other creation path (seed script, the UI's "add from
+// candidates" flow) uses the 'active' default.
+export const workCenterReviewStatusEnum = pgEnum('work_center_review_status', ['active', 'pending_review']);
+
 export const workCenters = pgTable(
   'work_centers',
   {
@@ -430,6 +437,7 @@ export const workCenters = pgTable(
     code: text('code'), // real Acumatica work center ID (e.g. CAL10WELDFAB), nullable for manually-created ones
     name: text('name').notNull(),
     sortOrder: integer('sort_order').notNull().default(0),
+    reviewStatus: workCenterReviewStatusEnum('review_status').notNull().default('active'),
     createdBy: text('created_by').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },

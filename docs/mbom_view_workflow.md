@@ -17,7 +17,7 @@ Acumatica's own naming. If a colleague's spec or conversation refers to "cost ce
 
 ```
 work_centers               -- branch-global: one row per real production work center
-  id, branch, code, name, sort_order, created_by, created_at
+  id, branch, code, name, sort_order, review_status ('active' | 'pending_review'), created_by, created_at
 
 mbom_sub_sequences          -- operations within a work center
   id, work_center_id (FK -> work_centers), sequence_number, description, created_at
@@ -27,6 +27,11 @@ mbom_component_assignments  -- one row per EBOM component under a (parent, branc
   work_center_id (FK, nullable), sub_sequence_id (FK, nullable),
   is_outside_process, updated_by, updated_at
 ```
+
+`review_status` defaults to `'active'` for every normal creation path (seed script, the UI's "add
+from candidates" flow). The only thing that ever creates a `'pending_review'` row is the Excel bulk
+import (§9) auto-creating a work center for a code it didn't recognize — see that section for the
+approve/reject flow.
 
 Key relationships and invariants:
 - **Work centers and sub-sequences are branch-global**, not tied to any one parent assembly. The
@@ -291,6 +296,12 @@ it set), but there's no actual outside-process handling/routing logic built on t
 | `GET /mbom-view/:parentPartNumber?branch=` | Work centers + their sub-sequences + assigned components, for this node |
 | `POST /assignments` | Assign **one** component `{parentPartNumber, branch, componentPartNumber, workCenterId?, subSequenceId?, isOutsideProcess?}` |
 | `POST /assignments/bulk` | Auto-sequence + assign **many** components at once `{parentPartNumber, branch, componentPartNumbers[], workCenterId}` |
+| `GET /work-centers/pending?branch=` | Work centers awaiting review (§9) |
+| `POST /work-centers/:id/approve` | Mark a pending work center `'active'` |
+| `POST /work-centers/:id/reject` | Reuses `deleteWorkCenter` — removes it, unassigns its components |
+| `GET /mbom-export/:rootPartNumber?branch=` | Download the whole nested MBOM as `.xlsx` (§9) |
+| `POST /mbom-import/:rootPartNumber/preview?branch=` | Upload (multipart `file`) → validation/diff, no writes (§9) |
+| `POST /mbom-import/:rootPartNumber?branch=` | Upload (multipart `file`) → re-validates and applies in a transaction (§9) |
 
 All mounted under `/api/ebom-builder`. Read routes: engineer/manufacturer/admin. Write routes:
 manufacturer/admin only.
@@ -303,3 +314,71 @@ fully in one work center/sub-sequence or unassigned, never partially in two plac
 real limitation of Acumatica's own routing model (confirmed on the Jul 27 call), and was specifically
 flagged as a possible real need for Calgary Electrical — worth revisiting if/when that team actually
 hits it, but not built in this version.
+
+## 9. Excel export/import (whole nested tree, per branch)
+
+Large MBOMs (up to ~1000 items across many sub-assembly levels) are impractical to reorganize by
+clicking through the drag-and-drop UI one sub-assembly at a time — the live MBOM view only ever shows
+one parent's direct children. `server/src/services/mbomExcel.ts` exports/imports the **entire**
+nested tree under a loaded root, for one branch, as a single spreadsheet.
+
+**Export** (`buildMbomWorkbook`): walks the whole tree via the existing `getEbomTree` (already
+cycle-guarded/depth-capped — reused as-is, not reimplemented), and for every distinct parent
+encountered at every level, gathers its full child list plus each child's current work
+center/sub-sequence/outside-process state into one flat row. One row per (parent, component) edge —
+the same identity key `mbom_component_assignments` itself uses, so a component reused under two
+different parents (this really happens — the branch-455 sample shares sub-assemblies with the
+WO75742 demo) gets two independent rows.
+
+Columns: `Level | Parent | Parent Description | Component | Component Description | Qty | UoM |
+Work Center Code | Work Center Name | Sub-Sequence # | Sub-Sequence Description | Outside Process`.
+Only the last four are ever read back on import — everything else is locked (soft cell protection,
+no password) and always re-derived fresh from the database, exactly like the live drag-and-drop UI
+never lets you edit quantity/UoM/structure. Rows carry an Excel outline level equal to their tree
+depth, and every level below the root's direct children starts collapsed — opening a 1000-row sheet
+shows a manageable top level first, with Excel's native +/- gutter to expand deeper branches on
+demand. The Work Center Code column has a dropdown (backed by a hidden reference sheet, not an
+inline list — branch work-center counts can exceed Excel's ~255-character inline-list limit) listing
+the branch's existing codes; typing a code that isn't on the list is still allowed on purpose (see
+below).
+
+**Reimport is a two-step, re-validated commit** (`parseMbomWorkbook` → `previewMbomImport` →
+`applyMbomImport`, `server/src/routes/ebomBuilder.ts`'s `/mbom-import/:rootPartNumber/preview` and
+`/mbom-import/:rootPartNumber`):
+- **Preview never writes anything** — it re-derives the tree's current state the same way export
+  does, diffs every row against it, and returns counts (changed/unchanged), which work
+  centers/sub-sequences would be newly created, and a row-level error list. The frontend
+  (`ImportPreviewSheet` in `EbomBuilder.tsx`) blocks the "Apply" button while any errors exist.
+- **Apply re-parses and re-validates the same uploaded file itself** rather than trusting whatever
+  the client held onto from the preview call, then applies every changed row inside one
+  `db.transaction(...)` — same "never trust client state for a commit" precedent as
+  `trackA.recordDecision`'s Approve path re-validating regardless of what the UI already checked.
+- **A row missing entirely from the sheet is a no-op, not an implicit unassign.** Deliberately
+  unassigning a component means uploading it with a blank Work Center Code cell, not deleting its
+  row — a trimmed/filtered/resorted 1000-row sheet silently mass-unassigning half a product was
+  judged too easy a mistake to make the alternative (missing row = "please unassign this") safe by
+  default.
+- **Sub-sequence numbers are fully author-defined on import** (`getOrCreateSubSequenceByNumber`,
+  distinct from the live UI's always-auto-increment `addSubSequence`) — typing sub-sequence `7`
+  under a work center that doesn't have one yet creates it with exactly that number. This is most of
+  the actual value of offline bulk editing: reordering/regrouping a huge tree without clicking
+  through the UI's one-sub-sequence-at-a-time flow.
+- **An unrecognized Work Center Code auto-creates a work center, but flagged `pending_review`**
+  rather than either silently trusting a typo as permanent or hard-rejecting the whole import over
+  one bad cell. `notifyRole` fires to `manufacturer` and `admin` when this happens (same two-line
+  pattern used everywhere else notifications are sent in this app). A pending work center still
+  shows normally in the live Work Centers list (with its assigned parts, exactly like any other) —
+  it just carries a "Pending Review" badge and inline Approve/Reject actions
+  (`approveWorkCenter`/`rejectWorkCenter` in `ebomBuilder.ts`). Reject reuses the existing
+  `deleteWorkCenter` — same unassign-first behavior as manually deleting any work center — behind
+  the same `ConfirmDialog` confirmation used for manual delete, since it's the identical underlying
+  operation.
+
+Real bugs worth knowing about if extending this: the per-parent assignment lookup must filter by
+`branch` as well as `parentPartNumber` — the same (parent, component) pair can have a completely
+different assignment row per branch, and omitting the branch filter silently pulled in another
+branch's work center/sub-sequence data during early testing. And a freshly-`workbook.xlsx.load()`ed
+worksheet has no memory of the `key`-based column layout used at export time (`sheet.columns = [...]`
+with `key`s is an authoring-time convenience, not something the `.xlsx` file format itself stores) —
+`parseMbomWorkbook` has to re-declare the same column/key layout on the loaded sheet before
+`row.getCell('someKey')` lookups work at all.

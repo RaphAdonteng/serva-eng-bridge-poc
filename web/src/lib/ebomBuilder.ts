@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from './api.js';
+import { api, ApiError } from './api.js';
 import type { TreeNodeData } from '../components/ui/Tree.js';
 
 export interface BranchOption {
@@ -50,6 +50,7 @@ export interface WorkCenter {
   code: string | null;
   name: string;
   sortOrder: number;
+  reviewStatus: 'active' | 'pending_review';
 }
 
 export function useWorkCenters(branch: string) {
@@ -195,5 +196,109 @@ export function useAssignComponentsBulk(parentPartNumber: string | undefined, br
   return useMutation({
     mutationFn: (input: AssignComponentsBulkInput) => api.post<AssignComponentsBulkResult>('/ebom-builder/assignments/bulk', input),
     onSuccess: invalidate,
+  });
+}
+
+// --- MBOM Excel export/import (whole nested tree under a root, one branch) ---
+// Bypasses the shared `api` helper for these two: it always sends/expects JSON, but a file download
+// needs a Blob response and a file upload needs a browser-set multipart Content-Type (not JSON).
+
+async function throwApiError(res: Response): Promise<never> {
+  const body = await res.json().catch(() => ({ error: res.statusText }));
+  throw new ApiError(body.error || res.statusText, res.status);
+}
+
+async function downloadMbomExcel(rootPartNumber: string, branch: string) {
+  const res = await fetch(`/api/ebom-builder/mbom-export/${encodeURIComponent(rootPartNumber)}?branch=${encodeURIComponent(branch)}`, { credentials: 'include' });
+  if (!res.ok) return throwApiError(res);
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `MBOM_${rootPartNumber}_${branch}.xlsx`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function uploadMbomFile<T>(path: string, file: File): Promise<T> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await fetch(`/api${path}`, { method: 'POST', credentials: 'include', body: formData });
+  if (!res.ok) return throwApiError(res);
+  return res.json();
+}
+
+export function useExportMbomExcel() {
+  return useMutation({
+    mutationFn: ({ rootPartNumber, branch }: { rootPartNumber: string; branch: string }) => downloadMbomExcel(rootPartNumber, branch),
+  });
+}
+
+export interface MbomImportError {
+  row: number;
+  parentPartNumber: string;
+  componentPartNumber: string;
+  message: string;
+}
+
+export interface MbomImportPreview {
+  totalRows: number;
+  changedCount: number;
+  unchangedCount: number;
+  newWorkCenters: { code: string; name: string }[];
+  newSubSequences: { workCenterCode: string; sequenceNumber: number }[];
+  errors: MbomImportError[];
+  readOnlyEdits: MbomImportError[];
+  sample: { parentPartNumber: string; componentPartNumber: string; before: string; after: string }[];
+}
+
+export function usePreviewMbomImport() {
+  return useMutation({
+    mutationFn: ({ rootPartNumber, branch, file }: { rootPartNumber: string; branch: string; file: File }) =>
+      uploadMbomFile<MbomImportPreview>(`/ebom-builder/mbom-import/${encodeURIComponent(rootPartNumber)}/preview?branch=${encodeURIComponent(branch)}`, file),
+  });
+}
+
+export interface MbomImportResult {
+  appliedCount: number;
+  newWorkCentersCreated: number;
+  newSubSequencesCreated: number;
+}
+
+export function useApplyMbomImport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ rootPartNumber, branch, file }: { rootPartNumber: string; branch: string; file: File }) =>
+      uploadMbomFile<MbomImportResult>(`/ebom-builder/mbom-import/${encodeURIComponent(rootPartNumber)}?branch=${encodeURIComponent(branch)}`, file),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['ebom-builder'] });
+    },
+  });
+}
+
+export function usePendingWorkCenters(branch: string) {
+  return useQuery<WorkCenter[]>({
+    queryKey: ['ebom-builder', 'work-centers-pending', branch],
+    queryFn: () => api.get(`/ebom-builder/work-centers/pending?branch=${encodeURIComponent(branch)}`),
+    enabled: Boolean(branch),
+  });
+}
+
+// Work-center approval affects whatever parent(s) reference it, not just the currently-viewed one —
+// broad invalidation (matches how a rejected work center's un-assigned parts could surface on any
+// parent's MBOM view) rather than the single-parent-scoped useInvalidateBuilder pattern above.
+export function useApproveWorkCenter() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api.post(`/ebom-builder/work-centers/${id}/approve`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ebom-builder'] }),
+  });
+}
+
+export function useRejectWorkCenter() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api.post(`/ebom-builder/work-centers/${id}/reject`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ebom-builder'] }),
   });
 }

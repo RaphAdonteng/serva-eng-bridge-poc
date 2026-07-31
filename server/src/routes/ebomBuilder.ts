@@ -1,11 +1,17 @@
 import { Router } from 'express';
+import multer from 'multer';
 import type { Database } from '../db/client.js';
 import * as ebomBuilder from '../services/ebomBuilder.js';
+import { buildMbomWorkbook, parseMbomWorkbook, previewMbomImport, applyMbomImport } from '../services/mbomExcel.js';
 import { requireRole } from '../middleware/auth.js';
 
 function sendError(res: import('express').Response, status: number, err: unknown) {
   res.status(status).json({ error: err instanceof Error ? err.message : String(err) });
 }
+
+// Memory storage: an MBOM workbook (even at ~1000 rows) is small, and the file is only ever parsed
+// in-process, never persisted to disk.
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
 
 export function buildEbomBuilderRouter(db: Database): Router {
   const router = Router();
@@ -44,6 +50,28 @@ export function buildEbomBuilderRouter(db: Database): Router {
   router.get('/work-centers/candidates', readRoles, async (req, res) => {
     const branch = (req.query.branch as string) || ebomBuilder.DEFAULT_BRANCH;
     res.json(await ebomBuilder.listWorkCenterCandidates(db, branch));
+  });
+
+  router.get('/work-centers/pending', readRoles, async (req, res) => {
+    const branch = (req.query.branch as string) || ebomBuilder.DEFAULT_BRANCH;
+    res.json(await ebomBuilder.listPendingWorkCenters(db, branch));
+  });
+
+  router.post('/work-centers/:id/approve', writeRoles, async (req, res) => {
+    try {
+      res.json(await ebomBuilder.approveWorkCenter(db, Number(req.params.id), req.user!.displayName));
+    } catch (err) {
+      sendError(res, 400, err);
+    }
+  });
+
+  router.post('/work-centers/:id/reject', writeRoles, async (req, res) => {
+    try {
+      await ebomBuilder.rejectWorkCenter(db, Number(req.params.id), req.user!.displayName);
+      res.json({ ok: true });
+    } catch (err) {
+      sendError(res, 400, err);
+    }
   });
 
   router.post('/work-centers', writeRoles, async (req, res) => {
@@ -92,6 +120,42 @@ export function buildEbomBuilderRouter(db: Database): Router {
   router.post('/assignments/bulk', writeRoles, async (req, res) => {
     try {
       res.json(await ebomBuilder.assignComponentsToWorkCenter(db, req.body, req.user!.displayName));
+    } catch (err) {
+      sendError(res, 400, err);
+    }
+  });
+
+  // --- MBOM Excel export/import (whole nested tree under a root, one branch at a time) ---
+
+  router.get('/mbom-export/:rootPartNumber', readRoles, async (req, res) => {
+    try {
+      const branch = (req.query.branch as string) || ebomBuilder.DEFAULT_BRANCH;
+      const buffer = await buildMbomWorkbook(db, req.params.rootPartNumber, branch);
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', `attachment; filename="MBOM_${req.params.rootPartNumber}_${branch}.xlsx"`);
+      res.send(Buffer.from(buffer));
+    } catch (err) {
+      sendError(res, 400, err);
+    }
+  });
+
+  router.post('/mbom-import/:rootPartNumber/preview', writeRoles, upload.single('file'), async (req, res) => {
+    try {
+      if (!req.file) return sendError(res, 400, 'No file was uploaded.');
+      const branch = (req.query.branch as string) || ebomBuilder.DEFAULT_BRANCH;
+      const rows = await parseMbomWorkbook(req.file.buffer);
+      res.json(await previewMbomImport(db, req.params.rootPartNumber, branch, rows));
+    } catch (err) {
+      sendError(res, 400, err);
+    }
+  });
+
+  router.post('/mbom-import/:rootPartNumber', writeRoles, upload.single('file'), async (req, res) => {
+    try {
+      if (!req.file) return sendError(res, 400, 'No file was uploaded.');
+      const branch = (req.query.branch as string) || ebomBuilder.DEFAULT_BRANCH;
+      const rows = await parseMbomWorkbook(req.file.buffer);
+      res.json(await applyMbomImport(db, req.params.rootPartNumber, branch, rows, req.user!.displayName));
     } catch (err) {
       sendError(res, 400, err);
     }
